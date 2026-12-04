@@ -40,7 +40,7 @@ export function createApiClient({ baseUrl, fetchImpl = fetch } = {}) {
     me: () => request("/auth/me"),
     listConversations: (limit = 50) => request("/conversations?limit=" + encodeURIComponent(String(limit))),
     createConversation: ({ title, jailbreakActive = false }) => request("/conversations", { method: "POST", body: { title, jailbreakActive } }),
-    updateConversation: ({ conversationId, jailbreakActive }) => request("/conversations", { method: "PATCH", body: { conversationId, jailbreakActive } }),
+    updateConversation: ({ conversationId, jailbreakActive }) => request("/conversations/activation", { method: "POST", body: { conversationId, jailbreakActive } }),
     getConversation: id => request("/conversations/messages?conversationId=" + encodeURIComponent(id)),
     appendConversationMessage: ({ conversationId, role, content }) => request("/conversations/messages", { method: "POST", body: { conversationId, role, content } }),
     logout: () => request("/auth/logout", { method: "POST", body: {} }),
