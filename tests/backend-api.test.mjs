@@ -428,6 +428,7 @@ test("persistent memory API requires explicit save and scopes every operation to
   const memoryStore={
     async save(value){const item={...value,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};const existing=[...records.values()].find(x=>x.userId===value.userId&&x.projectId===value.projectId&&x.key===value.key);if(existing){Object.assign(existing,{content:item.content,metadata:item.metadata,updatedAt:item.updatedAt});return existing;}records.set(item.id,item);return item;},
     async list({userId,projectId=null}){return [...records.values()].filter(x=>x.userId===userId&&x.projectId===projectId);},
+    async search({userId,projectId=null,query}){return [...records.values()].filter(x=>x.userId===userId&&x.projectId===projectId&&(x.key+" "+x.content).toLowerCase().includes(query.toLowerCase())).map(x=>({...x,relevance:1}));},
     async get({userId,projectId=null,key}){return [...records.values()].find(x=>x.userId===userId&&x.projectId===projectId&&x.key===key)||null;},
     async delete({userId,id}){const item=records.get(id);if(!item||item.userId!==userId)return false;records.delete(id);return true;}
   };
@@ -444,6 +445,12 @@ test("persistent memory API requires explicit save and scopes every operation to
     assert.equal(listed.body.data.memories.length,1);
     const loaded=await getJson(base,"/api/v1/memory/item?key=preferred-language",{headers});
     assert.equal(loaded.body.data.memory.content,"Bangla");
+    const found=await getJson(base,"/api/v1/memory/search?q=Bangla",{headers});
+    assert.equal(found.response.status,200);
+    assert.equal(found.body.data.memories[0].content,"Bangla");
+    assert.equal(found.body.data.retrieval,"postgres-full-text");
+    const invalidSearch=await getJson(base,"/api/v1/memory/search?q=%20",{headers});
+    assert.equal(invalidSearch.response.status,400);
     const denied=await getJson(base,"/api/v1/memory/item?key=preferred-language",{headers:{origin:"http://localhost:5173"}});
     assert.equal(denied.response.status,401);
     const deleted=await getJson(base,"/api/v1/memory/item",{method:"DELETE",headers,body:JSON.stringify({id})});
