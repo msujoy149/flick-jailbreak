@@ -64,7 +64,7 @@ export function createAppServer(options = {}) {
   const authService = options.authService ?? null;
   const secureCookies = options.secureCookies ?? process.env.NODE_ENV === "production";
 
-  return createHttpServer((req, res) => {
+  return createHttpServer(async (req, res) => {
     const requestId = randomUUID();
     res.setHeader("x-request-id", requestId);
 
