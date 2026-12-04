@@ -37,13 +37,25 @@ jobs:
           for file in "${files[@]}"; do
             test -s "$file" || { echo "Missing or empty: $file"; exit 1; }
           done
+      - name: Check README information architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          for heading in "## Vision" "## Capabilities" "## Workspace" "## Platforms & integrations" "## Design & user experience" "## Project status & roadmap" "## Documentation" "## Security & responsible use"; do
+            grep -Fq "$heading" README.md || { echo "Missing README section: $heading"; exit 1; }
+          done
+          if grep -Eq '^## Architecture$|href="#architecture"' README.md; then
+            echo "README must not contain the removed architecture section or navigation link"
+            exit 1
+          fi
       - name: Check whitespace errors
         run: git diff --check
-      - name: Verify immutable skill IDs
+      - name: Verify immutable skill IDs and registry count
         shell: bash
         run: |
           set -euo pipefail
           for id in $(seq -w 1 19); do
             grep -q "FSK-0${id}" docs/capabilities/CAPABILITY_REGISTRY.md
           done
-          test "$(grep -c '^| FSK-' docs/capabilities/CAPABILITY_REGISTRY.md)" -eq 79
+          count="$(grep -c '^| FSK-' docs/capabilities/CAPABILITY_REGISTRY.md)"
+          test "$count" -eq 79 || { echo "Expected 79 registry entries, found $count"; exit 1; }
