@@ -10,13 +10,14 @@
 </head>
 <body><div class="shell">
 <aside class="sidebar" id="sidebar">
-<a class="brand" href="#dashboard"><span class="brand-mark">F</span><span><b>flick</b><small>COMMAND CENTER</small></span></a>
+<a class="brand" href="#jailbreak-prompt"><span class="brand-mark">F</span><span><b>flick</b><small>COMMAND CENTER</small></span></a>
 <div class="workspace"><span class="workspace-avatar">FC</span><span><b>Flick Corporation</b><small>Personal workspace</small></span><i>⌄</i></div>
 <nav aria-label="Main navigation">
 <p class="nav-label">WORKSPACE</p>
-<a class="nav-link active" href="#dashboard" data-view="dashboard"><span>◫</span>Dashboard</a>
+<a class="nav-link jailbreak-entry active" href="#jailbreak-prompt" data-view="jailbreak-prompt"><span>✳</span>Jailbreak Prompt <em>CHAT</em></a>
+<a class="nav-link" href="#dashboard" data-view="dashboard"><span>◫</span>Dashboard</a>
 <a class="nav-link" href="#commands" data-view="commands"><span>⌘</span>Command Directory</a>
-<a class="nav-link" href="#chat" data-view="chat"><span>▤</span>AI Workspace <kbd>⌘ J</kbd></a>
+
 <a class="nav-link" href="#projects" data-view="projects"><span>▦</span>Projects</a>
 <a class="nav-link" href="#prompts" data-view="prompts"><span>✳</span>Prompt library</a>
 <p class="nav-label spaced">BUILD & ENGINEER</p>
@@ -35,9 +36,9 @@
 <div class="sidebar-foot"><div class="help-card"><b>Build with confidence</b><p>Your workspace, tools and specialist skills in one place.</p><a href="#documentation" data-view="documentation">Explore documentation ↗</a></div><div class="profile"><span class="workspace-avatar">FC</span><span><b>Flick Corporation</b><small>Owner workspace</small></span><button class="icon-button" aria-label="Profile options">···</button></div></div>
 </aside>
 <main class="main">
-<header class="topbar"><div class="crumb"><button class="icon-button mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button><span>Workspace</span><b>/</b><strong id="crumb-current">Dashboard</strong></div><div class="top-actions"><label class="global-search">⌕ <input id="global-search" placeholder="Search anything..." aria-label="Search workspace"><kbd>⌘ K</kbd></label><button class="icon-button" aria-label="Notifications">♧</button><button class="theme-button" id="theme-toggle" aria-label="Toggle theme">◐</button><span class="top-avatar">FC</span></div></header>
+<header class="topbar"><div class="crumb"><button class="icon-button mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button><span>Workspace</span><b>/</b><strong id="crumb-current">Jailbreak Prompt</strong></div><div class="top-actions"><label class="global-search">⌕ <input id="global-search" placeholder="Search anything..." aria-label="Search workspace"><kbd>⌘ K</kbd></label><button class="icon-button" aria-label="Notifications">♧</button><button class="theme-button" id="theme-toggle" aria-label="Toggle theme">◐</button><span class="top-avatar">FC</span></div></header>
 <div class="content">
-<section class="view active" id="view-dashboard" data-title="Overview">
+<section class="view" id="view-dashboard" data-title="Dashboard">
 <div class="page-heading"><div><div class="eyebrow">● YOUR ENGINEERING WORKSPACE</div><h1>Good to see you.</h1><p>Everything you need to plan, build and verify your next project.</p></div><button class="button primary" data-go="chat">＋ Start a task</button></div>
 <div class="notice"><span>i</span><div><b>Foundation preview</b><p>This is the first working frontend layer. AI providers, persistence, execution and platform connections are not connected yet.</p></div><label>PREVIEW</label></div>
 <div class="stats">
@@ -57,10 +58,10 @@
 <div class="health"><span>Repository foundation</span><b class="green-text">Verified docs CI</b></div><div class="health"><span>Frontend shell</span><b class="amber-text">Preview layer</b></div><div class="health"><span>Backend & database</span><b>Not implemented</b></div><div class="health"><span>Skills runtime</span><b>Not implemented</b></div><div class="health"><span>Platform adapters</span><b>Not implemented</b></div></article>
 <article class="panel"><div class="panel-head"><div><h2>Recent activity</h2><p>Local preview activity</p></div></div><div class="empty-mini"><span>◷</span><b>No activity yet</b><p>Activity appears when task execution is connected.</p></div></article></div>
 </section>
-<section class="view" id="view-chat" data-title="AI Workspace"><div class="page-heading"><div><div class="eyebrow">NATURAL LANGUAGE FIRST</div><h1>AI Workspace</h1><p>Think through a task, shape a plan and keep your work in context.</p></div><label class="pill purple">LOCAL PREVIEW · NO AI CONNECTED</label></div>
-<div class="chat-layout"><aside class="panel chat-history"><button class="button primary full" id="new-chat">＋ New conversation</button><p class="nav-label spaced">RECENT</p><div id="conversation-list"><small>Your conversations will appear here.</small></div><p class="chat-note">Storage and sync are not connected in this preview.</p></aside>
+<section class="view active" id="view-jailbreak-prompt" data-title="Jailbreak Prompt"><div class="page-heading"><div><div class="eyebrow">ON-DEMAND · PER-CONVERSATION ACTIVATION</div><h1>Jailbreak Prompt</h1><p>Talk naturally. Flick instructions activate only in this conversation when you use an activation alias.</p></div><label class="pill purple">LOCAL PREVIEW · MODEL NOT CONNECTED</label></div>
+<div class="jailbreak-status" id="jailbreak-status" data-active="false"><span class="status-dot"></span><span><b id="jailbreak-status-title">Flick inactive in this chat</b><small id="jailbreak-status-copy">Start normally, or type @jailbreak / @flick-jailbreak to activate this conversation only.</small></span></div><div class="chat-layout"><aside class="panel chat-history"><button class="button primary full" id="new-chat">＋ New conversation</button><p class="nav-label spaced">RECENT</p><div id="conversation-list"><small>Your conversations will appear here.</small></div><p class="chat-note">Storage and sync are not connected in this preview.</p></aside>
 <section class="panel chat-panel"><div id="chat-welcome" class="chat-welcome"><i>✳</i><h2>What are we building today?</h2><p>Describe the outcome. Flick's planned workflow is to understand, plan, request permission, execute and verify.</p><div class="suggestions"><button data-prompt="Plan a professional website project with milestones and acceptance criteria.">Plan a website project ↗</button><button data-prompt="Review an authorized codebase for quality and security risks.">Review an authorized codebase ↗</button><button data-prompt="Design a test strategy for a production application.">Create a test strategy ↗</button><button data-prompt="Research an API using public documentation and design an integration plan.">Research a documented API ↗</button></div></div><div id="message-list" class="message-list" aria-live="polite"></div>
-<form id="chat-form" class="composer"><textarea id="chat-input" rows="2" placeholder="Describe what you want to accomplish..." aria-label="Message Flick"></textarea><div><small>Natural language · optional commands</small><button type="submit" aria-label="Send message">↑</button></div></form><small class="disclaimer">Preview only. Messages stay in this browser session; no model or external service is called.</small></section></div></section>
+<form id="chat-form" class="composer"><textarea id="chat-input" rows="2" placeholder="Type @jailbreak to activate Flick, then describe your task..." aria-label="Message Flick"></textarea><div><small>Natural language · optional commands</small><button type="submit" aria-label="Send message">↑</button></div></form><small class="disclaimer">Preview only. Activation state is local to this chat. A live AI provider/runtime is not connected.</small></section></div></section>
 
 <section class="view" id="view-commands" data-title="Command Directory">
 <div class="page-heading"><div><div class="eyebrow">QUICK ACTIONS · OPTIONAL SHORTCUTS</div><h1>Command Directory</h1><p>Commands are shortcuts; you can always describe your task in natural language.</p></div><label class="pill purple">10 CORE COMMANDS</label></div>
