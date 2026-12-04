@@ -70,6 +70,8 @@ $("#check-ai-gateway").addEventListener("click",async()=>{
   }
 });
 
+if(apiBaseInput.value.trim()){void refreshProviders();void refreshAuth();}
+
 // Developer utilities run entirely in the current browser tab.
 $(".dev-tool-tab").forEach(tab=>tab.addEventListener("click",()=>{$(".dev-tool-tab").forEach(x=>{const active=x===tab;x.classList.toggle("active",active);x.setAttribute("aria-selected",String(active));});$(".dev-tool-panel").forEach(panel=>{const active=panel.dataset.panel===tab.dataset.tool;panel.hidden=!active;panel.classList.toggle("active",active);});}));
 let jsonOutput="",base64Output="",urlOutput="";
