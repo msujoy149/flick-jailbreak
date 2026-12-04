@@ -100,7 +100,7 @@ for(const skill of registry.skills){
 }
 await writeFile(path.join(claudeAppRoot,"README.md"),claudeReadme);
 
-const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false}))};
+const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude-app",format:"anthropic-custom-skill-zip",output:"dist/platforms/claude-app/zips",support:"package-generated",liveVerified:false}]};
 await mkdir(path.join(root,"dist","platforms"),{recursive:true});
 await writeFile(path.join(root,"dist","platforms","manifest.json"),JSON.stringify(manifest,null,2)+"\n");
 console.log("Generated "+built.length+" platform skill files across "+targets.length+" targets and "+registry.skills.length+" Claude upload ZIPs.");
