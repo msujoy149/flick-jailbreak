@@ -25,3 +25,15 @@
 .skill-module-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 .skill-module-actions a{display:inline-flex;align-items:center}
 .skill-module-panel .muted{border-top:1px solid var(--line);padding-top:13px}
+
+/* On-demand Jailbreak Prompt entry and chat-scoped activation state */
+.nav-link.jailbreak-entry{background:linear-gradient(110deg,#342d55,#25243a);border:1px solid #514779;color:#e5ddff;font-weight:700;margin-bottom:9px}
+.nav-link.jailbreak-entry>span{color:#c6b8ff}
+.nav-link.jailbreak-entry em{font:700 8px "DM Sans";letter-spacing:.7px;color:#d9d0ff;background:#4a416c;padding:4px 6px;border-radius:5px}
+.jailbreak-status{display:flex;align-items:center;gap:12px;padding:13px 16px;margin:-8px 0 15px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.jailbreak-status>span:last-child{display:flex;flex-direction:column;gap:4px}
+.jailbreak-status b{font-size:11px}
+.jailbreak-status small{font-size:9px;color:var(--muted)}
+.status-dot{width:9px;height:9px;border-radius:50%;background:#87909e;box-shadow:0 0 0 4px #87909e22}
+.jailbreak-status[data-active="true"]{border-color:#3a8d70;background:color-mix(in srgb,var(--surface) 88%,#2a9d70)}
+.jailbreak-status[data-active="true"] .status-dot{background:#39c58a;box-shadow:0 0 0 4px #39c58a25}
