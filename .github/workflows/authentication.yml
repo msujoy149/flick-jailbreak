@@ -1,0 +1,28 @@
+name: Authentication Foundation CI
+
+on:
+  push:
+    branches: [feat/authentication-foundation]
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/auth.mjs"
+      - "tests/auth.test.mjs"
+      - "package.json"
+      - "docs/AUTHENTICATION.md"
+      - ".github/workflows/authentication.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  auth-tests:
+    name: Auth unit and regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax and full test suite
+        run: npm run check
