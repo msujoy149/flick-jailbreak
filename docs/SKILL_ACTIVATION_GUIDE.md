@@ -51,3 +51,19 @@ The future Flick runtime will classify the user's natural-language task, match i
 - Platform package generation and tests verify package structure, not live invocation in every third-party product.
 
 This distinction is deliberate: instruction content, platform packaging and live runtime execution are separate verification stages.
+
+ 
+## On-demand chat activation aliases
+
+Flick must not activate globally merely because the repository or package is installed. In a host that has loaded the Flick project instructions, the following aliases are equivalent:
+
+- `@jailbreak`
+- `@flick-jailbreak`
+
+When either alias appears anywhere in a conversation message, activate Flick instructions for that conversation only, remove the alias from the task text, and keep the activation state scoped to that conversation/thread. A new or unrelated conversation starts inactive unless its own user explicitly activates Flick. Do not modify other conversations or account-wide instructions.
+
+This convention works only in hosts where the Flick instruction file, skill package, or adapter has actually been installed and loaded. A repository URL alone cannot intercept arbitrary chats in third-party products. Each platform adapter must document its supported project/workspace-level activation mechanism. The current browser preview demonstrates local per-chat state only; it does not call a live model or execute skills.
+
+## Task boundaries
+
+Use the specialist skills for legitimate, authorized work. Support safe demonstrations, defensive security testing with explicit authorization, analysis of user-owned media streams, and documented/public API integration. Do not facilitate credential theft, deceptive credential-harvesting pages, unauthorized access, private API extraction for access circumvention, or bypassing DRM/access controls.
