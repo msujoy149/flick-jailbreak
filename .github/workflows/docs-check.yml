@@ -1,0 +1,49 @@
+name: Documentation checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs-check:
+    name: Validate repository documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check required foundation documents
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            README.md
+            LICENSE
+            LICENSE-COMMERCIAL.md
+            COPYRIGHT.md
+            THIRD_PARTY_NOTICES.md
+            CHANGELOG.md
+            SECURITY.md
+            docs/architecture/MASTER_ARCHITECTURE.md
+            docs/requirements/MASTER_REQUIREMENTS.md
+            docs/capabilities/CAPABILITY_REGISTRY.md
+            docs/design/UI_UX_DESIGN_SYSTEM.md
+            docs/design/DESIGN_ACCEPTANCE_CRITERIA.md
+            docs/roadmap/IMPLEMENTATION_ROADMAP.md
+          )
+          for file in "${files[@]}"; do
+            test -s "$file" || { echo "Missing or empty: $file"; exit 1; }
+          done
+      - name: Check whitespace errors
+        run: git diff --check
+      - name: Verify immutable skill IDs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for id in $(seq -w 1 19); do
+            grep -q "FSK-0${id}" docs/capabilities/CAPABILITY_REGISTRY.md
+          done
+          test "$(grep -c '^| FSK-' docs/capabilities/CAPABILITY_REGISTRY.md)" -eq 79
