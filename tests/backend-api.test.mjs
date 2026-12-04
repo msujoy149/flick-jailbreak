@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createAppServer } from "../backend/server.mjs";
-import { createAuthService, createMemoryAuthStore } from "../backend/auth.mjs";
+import { createAuthService, createMemoryAuthStore, createMemoryRateLimitStore } from "../backend/auth.mjs";
 
 async function withServer(fn, options = {}) {
   const server = createAppServer({ allowedOrigins: ["http://localhost:5173"], ...options });
@@ -220,4 +220,27 @@ test("auth endpoints reject malformed and oversized JSON bodies", async () => {
     assert.equal(oversized.response.status, 413);
     assert.equal(oversized.body.error.code, "PAYLOAD_TOO_LARGE");
   }, { authService });
+});
+
+
+test("auth endpoints enforce the configured request limit and return Retry-After", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  const rateLimitStore = createMemoryRateLimitStore();
+  await withServer(async base => {
+    const first = await getJson(base, "/api/v1/auth/me");
+    assert.equal(first.response.status, 401);
+    const second = await getJson(base, "/api/v1/auth/me");
+    assert.equal(second.response.status, 429);
+    assert.equal(second.body.error.code, "AUTH_RATE_LIMITED");
+    assert.ok(Number(second.response.headers.get("retry-after")) >= 1);
+  }, { authService, rateLimitStore, authRateLimit: { limit: 1, windowMs: 60_000 } });
+});
+
+test("production auth fails closed when shared rate limiting is not configured", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  await withServer(async base => {
+    const { response, body } = await getJson(base, "/api/v1/auth/me");
+    assert.equal(response.status, 503);
+    assert.equal(body.error.code, "RATE_LIMIT_NOT_CONFIGURED");
+  }, { authService, rateLimitStore: null });
 });
