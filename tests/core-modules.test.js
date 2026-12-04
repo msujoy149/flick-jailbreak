@@ -66,8 +66,8 @@ test("Code Lab prepares a local engineering prompt without claiming execution", 
 test("Security Center requires an explicit authorized-scope confirmation", () => {
   assert.match(html, /id="security-confirm"/);
   assert.match(html, /id="prepare-security-brief" disabled/);
-  assert.match(main, /$("#security-confirm").checked/);
-  assert.match(html, /No live scan is performed/);
+  assert.ok(main.includes('$("#security-confirm").checked'));
+  assert.match(main, /No live scan has been performed/);
 });
 test("Settings exposes a locally persisted reduced-motion preference and reset", () => {
   assert.match(html, /id="reduced-motion-setting"/);
