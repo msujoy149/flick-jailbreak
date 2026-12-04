@@ -4,6 +4,7 @@ import { readFile, access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { inflateRawSync } from "node:zlib";
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const registry=JSON.parse(await readFile(path.join(root,"skills/registry.json"),"utf8"));
 test("platform builder generates Codex, Claude Code and Muse Code bundles",async()=>{
@@ -15,6 +16,7 @@ test("platform builder generates Codex, Claude Code and Muse Code bundles",async
  await access(path.join(root,"dist/platforms/antigravity/.agents/skills"));
  await access(path.join(root,"dist/platforms/antigravity/AGENTS.md"));
  await access(path.join(root,"dist/platforms/claude-app/zips"));
+ await access(path.join(root,"dist/platforms/chatgpt/zips"));
 });
 test("generated skill metadata follows host requirements and preserves instructions",async()=>{
  const sample=registry.skills[0];
@@ -28,7 +30,7 @@ test("generated skill metadata follows host requirements and preserves instructi
 });
 test("platform manifest does not claim live verification",async()=>{
  const manifest=JSON.parse(await readFile(path.join(root,"dist/platforms/manifest.json"),"utf8"));
- assert.deepEqual(manifest.targets.map(t=>t.id),["codex","claude-code","muse-code","gemini-cli","antigravity","claude-app"]);
+ assert.deepEqual(manifest.targets.map(t=>t.id),["codex","claude-code","muse-code","gemini-cli","antigravity","claude-app","chatgpt"]);
  assert.ok(manifest.targets.every(t=>t.liveVerified===false));
  const rules=await readFile(path.join(root,"dist/platforms/antigravity/AGENTS.md"),"utf8");
  assert.match(rules,/Required workflow/);
@@ -41,6 +43,25 @@ test("Claude app exports one valid ZIP per canonical skill with skill.md at arch
  const zip=await readFile(path.join(dir,slug+".zip"));
  assert.equal(zip.readUInt32LE(0),0x04034b50);
  assert.ok(zip.includes(Buffer.from(slug+"/skill.md")));
+ const files=await (await import("node:fs/promises")).readdir(dir);
+ assert.equal(files.filter(name=>name.endsWith(".zip")).length,registry.skills.length);
+});
+
+test("ChatGPT exports valid Agent Skills ZIPs with uppercase SKILL.md and one ZIP per skill",async()=>{
+ const dir=path.join(root,"dist/platforms/chatgpt/zips");
+ const sample=registry.skills[0];
+ const slug=(sample.id+"-"+sample.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ const zip=await readFile(path.join(dir,slug+".zip"));
+ assert.equal(zip.readUInt32LE(0),0x04034b50);
+ const nameLength=zip.readUInt16LE(26);
+ const extraLength=zip.readUInt16LE(28);
+ const compressedSize=zip.readUInt32LE(18);
+ const name=zip.subarray(30,30+nameLength).toString("utf8");
+ assert.equal(name,slug+"/SKILL.md");
+ const start=30+nameLength+extraLength;
+ const skillText=inflateRawSync(zip.subarray(start,start+compressedSize)).toString("utf8");
+ assert.match(skillText,/^---\nname: [a-z0-9-]+\ndescription: ".+"\n---\n/);
+ assert.match(skillText,/## Required workflow/);
  const files=await (await import("node:fs/promises")).readdir(dir);
  assert.equal(files.filter(name=>name.endsWith(".zip")).length,registry.skills.length);
 });

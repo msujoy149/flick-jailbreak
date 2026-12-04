@@ -10,6 +10,7 @@ Flick keeps one canonical skill source in skills/registry.json and generates hos
 | Muse Code | .agents/skills | Implemented by build script | Not yet live-verified |
 | Claude Code | `.claude/skills` | Implemented by build script | Not yet live-verified |
 | Claude app | `zips/*.zip` | One ZIP per canonical skill, with `skill.md` | Not yet live-verified |
+| ChatGPT | `zips/*.zip` | One ZIP per canonical skill, with `SKILL.md` | Not yet live-verified |
 
 Codex, Muse Code and Antigravity discover workspace skills from `.agents/skills`. Antigravity also loads workspace guidance from `AGENTS.md`; this adapter emits persistent project guardrails separately from on-demand skill instructions. Claude Code uses `.claude/skills`; Gemini CLI uses `.gemini/skills`. The generated files transform only metadata required by the host format; the canonical instruction body is preserved.
 
@@ -39,7 +40,7 @@ Generated bundles are written to dist/platforms/. Copy the relevant generated sk
 
 ## Official format references
 
-- Codex and ChatGPT skill format: https://learn.chatgpt.com/docs/build-skills
+- ChatGPT Skills availability and upload: https://help.openai.com/en/articles/20001066-skills-in-chatgpt\n- ChatGPT and Codex Agent Skills format: https://learn.chatgpt.com/docs/build-skills\n- OpenAI API Skills: https://developers.openai.com/api/docs/guides/tools-skills
 - Claude Agent Skills: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
 - Claude custom skill upload: https://support.claude.com/en/articles/12512198-how-to-create-custom-skills
 - Use skills in Claude: https://support.claude.com/en/articles/12512180-use-skills-in-claude

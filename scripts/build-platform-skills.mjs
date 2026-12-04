@@ -100,7 +100,29 @@ for(const skill of registry.skills){
 }
 await writeFile(path.join(claudeAppRoot,"README.md"),claudeReadme);
 
-const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude-app",format:"anthropic-custom-skill-zip",output:"dist/platforms/claude-app/zips",support:"package-generated",liveVerified:false}]};
+
+const chatgptRoot=path.join(root,"dist","platforms","chatgpt","zips");
+await mkdir(chatgptRoot,{recursive:true});
+for(const skill of registry.skills){
+ const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
+ const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
+ const slug=safeName(skill.id+"-"+skill.name);
+ const description=("Use for "+skill.scope.toLowerCase()+". Activate when the user requests work in this specialist area.").slice(0,200);
+ const skillText=["---","name: "+slug,"description: "+quote(description),"---","",body.trimEnd(),""].join("\n");
+ const zip=makeZip([[slug+"/SKILL.md",skillText]]);
+ await writeFile(path.join(chatgptRoot,slug+".zip"),zip);
+}
+await writeFile(path.join(root,"dist","platforms","chatgpt","README.md"),[
+ "# ChatGPT Skills upload package",
+ "",
+ "This folder contains one ZIP per canonical Flick skill. In an eligible ChatGPT workspace, open Plugins → Skills → Add → Upload from your computer and upload each ZIP as-is.",
+ "",
+ "Skills availability and uploading depend on ChatGPT plan, workspace configuration and administrator permissions. The generated archives are format-packaged; this build does not upload them to an account or verify runtime activation.",
+ "",
+ "Review each skill before uploading. ChatGPT scans uploaded skills and may mark some as Needs Review or Blocked."
+].join("\n")+"\n");
+
+const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude-app",format:"anthropic-custom-skill-zip",output:"dist/platforms/claude-app/zips",support:"package-generated",liveVerified:false},{id:"chatgpt",format:"openai-agent-skill-zip",output:"dist/platforms/chatgpt/zips",support:"package-generated",liveVerified:false}]};
 await mkdir(path.join(root,"dist","platforms"),{recursive:true});
 await writeFile(path.join(root,"dist","platforms","manifest.json"),JSON.stringify(manifest,null,2)+"\n");
-console.log("Generated "+built.length+" platform skill files across "+targets.length+" targets and "+registry.skills.length+" Claude upload ZIPs.");
+console.log("Generated "+built.length+" platform skill files across "+targets.length+" targets and "+registry.skills.length+" Claude plus "+registry.skills.length+" ChatGPT upload ZIPs.");
