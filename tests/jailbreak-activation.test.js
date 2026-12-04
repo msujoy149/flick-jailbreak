@@ -10,21 +10,21 @@ test("Jailbreak Prompt is the first workspace navigation item and opens the chat
   const jailbreak = html.indexOf('data-view="jailbreak-prompt"');
   const dashboard = html.indexOf('data-view="dashboard"');
   assert.ok(jailbreak >= 0 && dashboard > jailbreak);
-  assert.match(html, /id="view-jailbreak-prompt"/);
-  assert.match(html, /id="chat-form"/);
+  assert.ok(html.includes('id="view-jailbreak-prompt"'));
+  assert.ok(html.includes('id="chat-form"'));
 });
 
 test("both activation aliases are recognized in any position in a message", () => {
-  assert.match(main, /\\(\\^\\|\\\\s\\)@\\(jailbreak\\|flick-jailbreak\\)/);
-  assert.match(main, /text\\.replace\\(activation/);
-  assert.match(html, /@jailbreak \\/ @flick-jailbreak/);
+  assert.ok(main.includes(String.raw\`const activation=/(^|\s)@(jailbreak|flick-jailbreak)\b/ig;\`));
+  assert.ok(main.includes("text.replace(activation"));
+  assert.ok(html.includes("@jailbreak / @flick-jailbreak"));
 });
 
 test("activation is chat-scoped and resets for a new conversation", () => {
-  assert.match(main, /jailbreakActive=false/);
-  assert.match(main, /jailbreakActive=true/);
-  assert.match(main, /Only this conversation is marked active/);
-  assert.match(main, /jailbreakActive=false;updateJailbreakStatus\\(\\)/);
+  assert.ok(main.includes("jailbreakActive=false"));
+  assert.ok(main.includes("jailbreakActive=true"));
+  assert.ok(main.includes("Only this conversation is marked active"));
+  assert.ok(main.includes("jailbreakActive=false;updateJailbreakStatus()"));
 });
 
 test("documentation forbids global activation and explains host installation requirement", () => {
