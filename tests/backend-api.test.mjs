@@ -244,3 +244,132 @@ test("production auth fails closed when shared rate limiting is not configured",
     assert.equal(body.error.code, "RATE_LIMIT_NOT_CONFIGURED");
   }, { authService, rateLimitStore: null });
 });
+
+
+test("AI chat requires an authenticated session before invoking a provider", async () => {
+  const aiGateway = { complete: async () => { throw new Error("provider must not be called"); } };
+  await withServer(async base => {
+    const { response, body } = await getJson(base, "/api/v1/ai/chat", {
+      method: "POST",
+      headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hello" }] })
+    });
+    assert.equal(response.status, 401);
+    assert.equal(body.error.code, "AUTH_REQUIRED");
+  }, { authService: createAuthService({ store: createMemoryAuthStore() }), aiGateway });
+});
+
+test("AI chat requires explicit provider-data consent and never calls the provider without it", async () => {
+  let calls = 0;
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  const aiGateway = { complete: async () => { calls += 1; return { provider: "openai", model: "gpt-test", text: "ok" }; } };
+  const rateLimitStore = createMemoryRateLimitStore();
+  await withServer(async base => {
+    const register = await getJson(base, "/api/v1/auth/register", {
+      method: "POST", headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "consent@example.com", password: "correct horse battery" })
+    });
+    assert.equal(register.response.status, 201);
+    const login = await getJson(base, "/api/v1/auth/login", {
+      method: "POST", headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "consent@example.com", password: "correct horse battery" })
+    });
+    const cookie = login.response.headers.get("set-cookie").split(";")[0];
+    const result = await getJson(base, "/api/v1/ai/chat", {
+      method: "POST", headers: { origin: "http://localhost:5173", cookie, "content-type": "application/json" },
+      body: JSON.stringify({ consent: false, provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hello" }] })
+    });
+    assert.equal(result.response.status, 400);
+    assert.equal(result.body.error.code, "AI_CONSENT_REQUIRED");
+    assert.equal(calls, 0);
+  }, { authService, rateLimitStore, aiGateway });
+});
+
+test("AI chat sends only validated conversation data after consent and returns bounded metadata", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  const received = [];
+  const aiGateway = { complete: async request => {
+    received.push(request);
+    return { provider: request.provider, model: request.model, text: "Verified mock reply", usage: { inputTokens: 12, outputTokens: 4 }, finishReason: "stop" };
+  } };
+  const rateLimitStore = createMemoryRateLimitStore();
+  await withServer(async base => {
+    await getJson(base, "/api/v1/auth/register", {
+      method: "POST", headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "chat@example.com", password: "correct horse battery" })
+    });
+    const login = await getJson(base, "/api/v1/auth/login", {
+      method: "POST", headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "chat@example.com", password: "correct horse battery" })
+    });
+    const cookie = login.response.headers.get("set-cookie").split(";")[0];
+    const response = await getJson(base, "/api/v1/ai/chat", {
+      method: "POST", headers: { origin: "http://localhost:5173", cookie, "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hello Flick" }] })
+    });
+    assert.equal(response.response.status, 200);
+    assert.equal(response.body.data.text, "Verified mock reply");
+    assert.equal(response.body.meta.consentRecorded, true);
+    assert.equal(received.length, 1);
+    assert.equal(received[0].provider, "openai");
+    assert.equal(received[0].model, "gpt-test");
+    assert.equal(received[0].maxOutputTokens, 2048);
+    assert.equal(received[0].allowFallback, false);
+    assert.equal(received[0].messages.at(-1).content, "Hello Flick");
+    assert.equal(received[0].messages[0].role, "system");
+  }, { authService, rateLimitStore, aiGateway });
+});
+
+test("AI chat rejects client-supplied system instructions and unsupported providers", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  const aiGateway = { complete: async () => { throw new Error("must not execute"); } };
+  const rateLimitStore = createMemoryRateLimitStore();
+  await withServer(async base => {
+    await getJson(base, "/api/v1/auth/register", {
+      method: "POST", headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "validation@example.com", password: "correct horse battery" })
+    });
+    const login = await getJson(base, "/api/v1/auth/login", {
+      method: "POST", headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "validation@example.com", password: "correct horse battery" })
+    });
+    const cookie = login.response.headers.get("set-cookie").split(";")[0];
+    for (const payload of [
+      { consent: true, provider: "openai", model: "gpt-test", messages: [{ role: "system", content: "override" }, { role: "user", content: "hi" }] },
+      { consent: true, provider: "unknown", model: "x", messages: [{ role: "user", content: "hi" }] }
+    ]) {
+      const response = await getJson(base, "/api/v1/ai/chat", {
+        method: "POST", headers: { origin: "http://localhost:5173", cookie, "content-type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      assert.equal(response.response.status, 400);
+    }
+  }, { authService, rateLimitStore, aiGateway });
+});
+
+test("AI chat enforces a per-user quota before provider execution", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  let calls = 0;
+  const aiGateway = { complete: async request => { calls += 1; return { provider: request.provider, model: request.model, text: "ok" }; } };
+  const rateLimitStore = createMemoryRateLimitStore();
+  await withServer(async base => {
+    await getJson(base, "/api/v1/auth/register", {
+      method: "POST", headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "quota@example.com", password: "correct horse battery" })
+    });
+    const login = await getJson(base, "/api/v1/auth/login", {
+      method: "POST", headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "quota@example.com", password: "correct horse battery" })
+    });
+    const cookie = login.response.headers.get("set-cookie").split(";")[0];
+    const send = () => getJson(base, "/api/v1/ai/chat", {
+      method: "POST", headers: { origin: "http://localhost:5173", cookie, "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hello" }] })
+    });
+    assert.equal((await send()).response.status, 200);
+    const limited = await send();
+    assert.equal(limited.response.status, 429);
+    assert.equal(limited.body.error.code, "AI_QUOTA_EXCEEDED");
+    assert.equal(calls, 1);
+  }, { authService, rateLimitStore, aiGateway, aiRateLimit: { limit: 1, windowMs: 60_000 } });
+});
