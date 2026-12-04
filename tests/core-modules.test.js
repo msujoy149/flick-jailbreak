@@ -91,7 +91,7 @@ test("Developer Tools provides four browser-local utilities with no network exec
 
 test("conversation history switches between independent chats and preserves activation state", () => {
   assert.match(main, /function saveActiveConversation\(\)/);
-  assert.match(main, /function ensureConversation\(title\)/);
+  assert.match(main, /async function ensureConversation\(title,initialActivation=false\)/);
   assert.match(main, /function openConversation\(id\)/);
   assert.match(main, /data-conversation-id/);
   assert.match(main, /#conversation-list"\)\.addEventListener\("click"/);

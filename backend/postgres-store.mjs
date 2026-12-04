@@ -100,3 +100,77 @@ export function createPostgresMemoryStore(pool) {
     }
   };
 }
+
+
+function mapConversation(row) {
+  if (!row) return null;
+  return { id: row.id, userId: row.user_id, title: row.title, jailbreakActive: row.jailbreak_active, createdAt: new Date(row.created_at).toISOString(), updatedAt: new Date(row.updated_at).toISOString() };
+}
+function mapConversationMessage(row) {
+  if (!row) return null;
+  return { id: row.id, conversationId: row.conversation_id, userId: row.user_id, role: row.role, content: row.content, createdAt: new Date(row.created_at).toISOString() };
+}
+
+/** Durable conversation store. Every query is scoped to the authenticated owner. */
+export function createPostgresConversationStore(pool) {
+  if (!pool || typeof pool.query !== "function") throw new TypeError("A PostgreSQL-compatible pool with query() is required.");
+  return {
+    async create({ id, userId, title, jailbreakActive = false }) {
+      const normalizedTitle = String(title ?? "").trim();
+      if (!id || !userId || !normalizedTitle || normalizedTitle.length > 200) throw new TypeError("id, userId and a title of 1-200 characters are required.");
+      const result = await pool.query(
+        "INSERT INTO conversations (id,user_id,title,jailbreak_active) VALUES ($1,$2,$3,$4) RETURNING id,user_id,title,jailbreak_active,created_at,updated_at",
+        [id,userId,normalizedTitle,jailbreakActive === true]
+      );
+      return mapConversation(result.rows[0]);
+    },
+    async list({ userId, limit = 50 } = {}) {
+      if (!userId) throw new TypeError("userId is required.");
+      const safeLimit = Math.max(1, Math.min(100, Number.isInteger(limit) ? limit : 50));
+      const result = await pool.query(
+        "SELECT id,user_id,title,jailbreak_active,created_at,updated_at FROM conversations WHERE user_id=$1 ORDER BY updated_at DESC LIMIT $2",
+        [userId,safeLimit]
+      );
+      return result.rows.map(mapConversation);
+    },
+    async get({ userId, id, messageLimit = 100 }) {
+      if (!userId || !id) throw new TypeError("userId and id are required.");
+      const conversationResult = await pool.query(
+        "SELECT id,user_id,title,jailbreak_active,created_at,updated_at FROM conversations WHERE user_id=$1 AND id=$2 LIMIT 1",
+        [userId,id]
+      );
+      const conversation = mapConversation(conversationResult.rows[0]);
+      if (!conversation) return null;
+      const safeLimit = Math.max(1, Math.min(200, Number.isInteger(messageLimit) ? messageLimit : 100));
+      const messagesResult = await pool.query(
+        "SELECT id,conversation_id,user_id,role,content,created_at FROM conversation_messages WHERE user_id=$1 AND conversation_id=$2 ORDER BY created_at ASC,id ASC LIMIT $3",
+        [userId,id,safeLimit]
+      );
+      return { ...conversation, messages: messagesResult.rows.map(mapConversationMessage) };
+    },
+    async appendMessage({ id, conversationId, userId, role, content }) {
+      if (!id || !conversationId || !userId || !["user","assistant"].includes(role) || typeof content !== "string" || !content.trim() || content.length > 20_000) {
+        throw new TypeError("A valid message ID, owner, conversation, role and 1-20,000 character content are required.");
+      }
+      const result = await pool.query(
+        "WITH owned AS (UPDATE conversations SET updated_at=NOW() WHERE id=$1 AND user_id=$2 RETURNING id) INSERT INTO conversation_messages (id,conversation_id,user_id,role,content) SELECT $3,id,$2,$4,$5 FROM owned RETURNING id,conversation_id,user_id,role,content,created_at",
+        [conversationId,userId,id,role,content]
+      );
+      if (!result.rows[0]) return null;
+      return mapConversationMessage(result.rows[0]);
+    },
+    async setJailbreakActive({ userId, id, active }) {
+      if (!userId || !id || typeof active !== "boolean") throw new TypeError("userId, id and boolean active are required.");
+      const result = await pool.query(
+        "UPDATE conversations SET jailbreak_active=$3,updated_at=NOW() WHERE user_id=$1 AND id=$2 RETURNING id,user_id,title,jailbreak_active,created_at,updated_at",
+        [userId,id,active]
+      );
+      return mapConversation(result.rows[0]);
+    },
+    async delete({ userId, id }) {
+      if (!userId || !id) throw new TypeError("userId and id are required.");
+      const result = await pool.query("DELETE FROM conversations WHERE user_id=$1 AND id=$2 RETURNING id", [userId,id]);
+      return (result.rowCount ?? 0) > 0;
+    }
+  };
+}

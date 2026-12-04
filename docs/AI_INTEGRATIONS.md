@@ -139,3 +139,50 @@ The browser now has a credentialed API client for registration, login, current-u
 Deployment constraint: use a same-site frontend/API origin topology (for example, sibling subdomains under the same registrable domain) while the current session cookie is `SameSite=Lax`. A truly cross-site frontend/API deployment will require a separately reviewed cookie/CSRF design. The current backend CLI startup also still needs a production database-pool/bootstrap integration before durable authentication is production-ready.
 
 Verification state: API client unit tests are added; automated CI and real-provider tests must pass before this integration is marked verified. No live provider credentials or requests are included in repository tests.
+
+
+## Persistent conversation API (backend foundation)
+
+The backend now defines authenticated owner-scoped conversation endpoints:
+
+- `GET /api/v1/conversations?limit=50` — list the signed-in user's conversations.
+- `POST /api/v1/conversations` — create a conversation with a title and optional activation flag.
+- `GET /api/v1/conversations/messages?conversationId=...` — load a conversation and its messages.
+- `POST /api/v1/conversations/messages` — append a user or assistant message.
+
+The PostgreSQL schema is in `database/migrations/0003_conversations.sql`; the adapter is `createPostgresConversationStore(pool)`. Queries scope reads, writes and deletes by authenticated user ID, and the message table enforces the conversation-owner pair with a composite foreign key. The API fails closed if durable storage is not injected.
+
+**Not yet production-wired:** `startServer()` does not create a PostgreSQL pool from environment variables. The host must inject a configured pool into `createAppServer({ authPool })` or `startServer({ authPool })`; production pool creation, migration execution, backup/restore and live database verification remain release blockers. The browser client exposes the conversation API helpers, but the workspace has not yet switched its history UI to server synchronization.
+
+
+## PostgreSQL production runtime (implemented; live database verification pending)
+
+The API CLI now initializes PostgreSQL before listening when `DATABASE_URL` is configured, and production startup fails closed if it is absent.
+
+- Runtime: `database/runtime.mjs`
+- Driver: optional `pg` peer dependency; install it in the deployment image with `npm install pg`.
+- Pool settings: `PG_POOL_MAX` (default 10, max 100), `PG_IDLE_TIMEOUT_MS` (default 30000), `PG_CONNECTION_TIMEOUT_MS` (default 5000), `PG_APPLICATION_NAME`.
+- TLS: `DATABASE_SSL=disable|require|verify-full`; production defaults to `verify-full`. Use `verify-full` when the database provider supplies a trusted CA chain.
+- Migrations: ordered SQL files under `database/migrations`; applied with a PostgreSQL advisory lock and SHA-256 checksum ledger in `schema_migrations`. An applied migration whose contents change stops startup.
+- Readiness: `GET /api/v1/health/ready` checks the database connection and returns HTTP 503 when it is unavailable.
+- Shutdown: SIGTERM/SIGINT stop accepting requests and close the pool after active requests finish.
+
+Required deployment secrets/configuration: `DATABASE_URL`, `DATABASE_SSL`, `CORS_ORIGINS`, provider API keys, and a same-site frontend/API deployment topology compatible with the HttpOnly `SameSite=Lax` session cookie.
+
+Operational requirements not yet implemented: managed backups/PITR, restore drills, connection-pool metrics, alerting, database role separation, network allowlisting, and a live PostgreSQL integration run. Do not mark production persistence LIVE VERIFIED until those checks pass.
+
+
+## Explicit persistent memory API (Phase 5 foundation)
+
+The authenticated API now exposes owner-scoped CRUD for explicitly saved memories:
+
+- `GET /api/v1/memory?limit=50&projectId=...` — list memories for the signed-in owner and optional project scope.
+- `POST /api/v1/memory` — explicitly save or update a memory by `key`; accepts `content`, optional `projectId` and JSON `metadata`.
+- `GET /api/v1/memory/item?key=...` — retrieve one memory within the owner and project scope.
+- `DELETE /api/v1/memory/item` — delete by memory `id` in the authenticated owner scope.
+
+All endpoints require a valid HttpOnly session, approved Origin, shared rate-limit storage and the configured PostgreSQL memory store. The API enforces input-size limits and never permits a caller to choose the owner ID. Upsert uniqueness is scoped by user, project and key.
+
+**User control boundary:** this is an explicit memory store, not automatic transcript mining or semantic inference. A client or future UI must only call the save endpoint after the user intentionally chooses to save a fact. Conversation history is not automatically copied into memory. Memory review, edit UX, semantic retrieval/ranking, embeddings, retention controls and browser integration are separate follow-up work.
+
+Verification currently covers API behavior with test doubles and the existing PostgreSQL adapter query tests. A live PostgreSQL run and browser end-to-end validation are still required before production claims.

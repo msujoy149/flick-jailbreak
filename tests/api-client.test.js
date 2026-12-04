@@ -51,3 +51,29 @@ test("API errors retain safe status and request identifiers", async () => {
   });
   await assert.rejects(client.me(), error => error.status === 401 && error.code === "AUTH_REQUIRED" && error.requestId === "req-1");
 });
+
+
+test("persistent conversation helpers use encoded IDs and authenticated JSON requests", async () => {
+  const calls=[];
+  const client=createApiClient({baseUrl:"https://api.example.com",fetchImpl:async(url,options)=>{
+    calls.push({url,options});
+    return new Response(JSON.stringify({data:{conversation:{id:"c1"},message:{id:"m1"}}}),{status:200});
+  }});
+  await client.getConversation("id/with spaces");
+  await client.appendConversationMessage({conversationId:"c1",role:"user",content:"hello"});
+  assert.equal(calls[0].url,"https://api.example.com/api/v1/conversations/messages?conversationId=id%2Fwith%20spaces");
+  assert.equal(JSON.parse(calls[1].options.body).conversationId,"c1");
+  assert.equal(calls[1].options.credentials,"include");
+  await client.updateConversation({conversationId:"c1",jailbreakActive:true});
+  assert.equal(calls[2].url,"https://api.example.com/api/v1/conversations/activation");
+  assert.equal(calls[2].options.method,"POST");
+  assert.deepEqual(JSON.parse(calls[2].options.body),{conversationId:"c1",jailbreakActive:true});
+  await client.listMemories({projectId:"project 1",limit:20});
+  assert.equal(calls[3].url,"https://api.example.com/api/v1/memory?limit=20&projectId=project%201");
+  await client.getMemory({key:"favorite color",projectId:"project 1"});
+  assert.equal(calls[4].url,"https://api.example.com/api/v1/memory/item?key=favorite%20color&projectId=project%201");
+  await client.saveMemory({key:"language",content:"Bangla"});
+  assert.equal(calls[5].options.method,"POST");
+  await client.deleteMemory("m1");
+  assert.equal(calls[6].options.method,"DELETE");
+});

@@ -28,3 +28,8 @@ The application-checks workflow runs npm ci, npm run check, and npm run build. A
 5. Implement sandboxed execution workers and audit logging before enabling code execution.
 6. Add browser E2E, accessibility, responsive screenshot and compatibility suites.
 7. Implement platform adapters only against documented and tested extension mechanisms.
+
+
+## Persistent history API foundation
+
+The backend exposes authenticated owner-scoped conversation list/create/load/append endpoints backed by a PostgreSQL adapter and migration `0003_conversations.sql`. API client helper methods are available. UI synchronization is pending, and durable endpoints remain unavailable until the host injects a configured PostgreSQL pool. No claim of production persistence is made until database bootstrap, migration, restore and cross-user isolation tests are verified.

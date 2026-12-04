@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { createConfiguredAiGateway } from "../ai/gateway.mjs";
 import { clearSessionCookie, createAuthService, createMemoryRateLimitStore, sessionCookie } from "./auth.mjs";
-import { createPostgresAuthStore, createPostgresRateLimitStore } from "./postgres-store.mjs";
+import { createPostgresAuthStore, createPostgresRateLimitStore, createPostgresConversationStore, createPostgresMemoryStore } from "./postgres-store.mjs";
+import { createPostgresPool, runPostgresMigrations, closePostgresPool } from "../database/runtime.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(await readFile(resolve(here, "../package.json"), "utf8"));
@@ -20,7 +21,16 @@ const ROUTES = [
   { method: "POST", path: `${API_PREFIX}/auth/login`, purpose: "Create an authenticated session" },
   { method: "GET", path: `${API_PREFIX}/auth/me`, purpose: "Get the current authenticated user" },
   { method: "POST", path: `${API_PREFIX}/auth/logout`, purpose: "Revoke the current session" },
-  { method: "POST", path: `${API_PREFIX}/ai/chat`, purpose: "Authenticated, consent-gated AI chat completion" }
+  { method: "POST", path: `${API_PREFIX}/ai/chat`, purpose: "Authenticated, consent-gated AI chat completion" },
+  { method: "GET", path: `${API_PREFIX}/conversations`, purpose: "List the authenticated user’s conversations" },
+  { method: "POST", path: `${API_PREFIX}/conversations`, purpose: "Create a conversation" },
+  { method: "POST", path: `${API_PREFIX}/conversations/activation`, purpose: "Update conversation activation state" },
+  { method: "GET", path: `${API_PREFIX}/conversations/messages`, purpose: "Read an owner-scoped conversation history" },
+  { method: "POST", path: `${API_PREFIX}/conversations/messages`, purpose: "Append an owner-scoped conversation message" },
+  { method: "GET", path: `${API_PREFIX}/memory`, purpose: "List explicitly saved owner-scoped memories" },
+  { method: "POST", path: `${API_PREFIX}/memory`, purpose: "Save or update an explicitly selected memory" },
+  { method: "GET", path: `${API_PREFIX}/memory/item`, purpose: "Read one owner-scoped memory by key" },
+  { method: "DELETE", path: `${API_PREFIX}/memory/item`, purpose: "Delete one owner-scoped memory" }
 ];
 
 function json(res, status, payload, headers = {}) {
@@ -64,6 +74,8 @@ export function createAppServer(options = {}) {
   const aiGateway = options.aiGateway ?? createConfiguredAiGateway({ env: aiEnv });
   const aiDefaultProvider = aiEnv.AI_DEFAULT_PROVIDER ?? null;
   const authPool = options.authPool ?? null;
+  const conversationStore = options.conversationStore ?? (authPool ? createPostgresConversationStore(authPool) : null);
+  const memoryStore = options.memoryStore ?? (authPool ? createPostgresMemoryStore(authPool) : null);
   const authService = options.authService ?? (authPool ? createAuthService({ store: createPostgresAuthStore(authPool) }) : null);
   const rateLimitStore = options.rateLimitStore === null ? null : (options.rateLimitStore ?? (authPool ? createPostgresRateLimitStore(authPool) : (process.env.NODE_ENV === "production" ? null : createMemoryRateLimitStore())));
   const authRateLimit = options.authRateLimit ?? { limit: 10, windowMs: 15 * 60 * 1000 };
@@ -96,13 +108,15 @@ export function createAppServer(options = {}) {
     }
 
     let pathname;
+    let requestUrl;
     try {
-      pathname = new URL(req.url ?? "/", "http://localhost").pathname.replace(/\/$/, "") || "/";
+      requestUrl = new URL(req.url ?? "/", "http://localhost");
+      pathname = requestUrl.pathname.replace(/\/$/, "") || "/";
     } catch {
       return error(res, 400, "INVALID_URL", "The request URL is invalid.", requestId, undefined);
     }
 
-    const route = ROUTES.find(item => item.path === pathname);
+    const route = ROUTES.find(item => item.path === pathname && (item.method === req.method || (req.method === "HEAD" && item.method === "GET"))) ?? ROUTES.find(item => item.path === pathname);
     if (!route) return error(res, 404, "ROUTE_NOT_FOUND", "The requested API route does not exist.", requestId);
     if (req.method !== route.method && !(req.method === "HEAD" && route.method === "GET")) {
       res.setHeader("allow", route.method + ", OPTIONS");
@@ -150,6 +164,110 @@ export function createAppServer(options = {}) {
         return error(res, cause.status ?? 500, cause.code ?? "AUTH_ERROR", cause.status ? cause.message : "Authentication request failed.", requestId);
       }
     }
+    if (pathname.startsWith(`${API_PREFIX}/memory`)) {
+      if (!authService) return error(res, 503, "AUTH_NOT_CONFIGURED", "Authentication storage is not configured.", requestId);
+      if (!memoryStore) return error(res, 503, "MEMORY_STORE_NOT_CONFIGURED", "Persistent memory storage is not configured.", requestId);
+      if (!rateLimitStore) return error(res, 503, "RATE_LIMIT_NOT_CONFIGURED", "A shared memory rate-limit store is required.", requestId);
+      if (!origin || !allowedOrigins.has(origin)) return error(res, 403, "ORIGIN_NOT_ALLOWED", "Memory requests require an approved browser origin.", requestId);
+      const token = readCookie(req, authService.cookieName ?? "flick_session");
+      let user;
+      try { user = await authService.authenticate(token); }
+      catch { return error(res, 503, "AUTH_UNAVAILABLE", "Authentication could not be verified.", requestId); }
+      if (!user) return error(res, 401, "AUTH_REQUIRED", "A valid session is required.", requestId);
+      try {
+        const quota = await rateLimitStore.consume({ key: "memory-user:" + user.id, limit: 120, windowMs: 60 * 60 * 1000 });
+        if (!quota.allowed) return error(res, 429, "MEMORY_QUOTA_EXCEEDED", "Memory request quota reached.", requestId);
+        const projectId = requestUrl.searchParams.get("projectId") || null;
+        if (projectId && projectId.length > 128) return error(res, 400, "INVALID_PROJECT_ID", "projectId must be 1-128 characters.", requestId);
+        if (pathname === `${API_PREFIX}/memory` && req.method === "GET") {
+          const limit = Number(requestUrl.searchParams.get("limit") ?? 50);
+          const memories = await memoryStore.list({ userId: user.id, projectId, limit });
+          return json(res, 200, { data: { memories }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/memory` && req.method === "POST") {
+          const body = await readJsonBody(req, 24 * 1024);
+          const key = typeof body.key === "string" ? body.key.trim() : "";
+          const content = typeof body.content === "string" ? body.content.trim() : "";
+          const scope = body.projectId === undefined ? projectId : body.projectId;
+          if (!key || key.length > 120 || !content || content.length > 10_000 || (scope !== null && (typeof scope !== "string" || !scope.trim() || scope.length > 128))) return error(res, 400, "INVALID_MEMORY", "A key (1-120 characters), content (1-10,000 characters) and optional valid projectId are required.", requestId);
+          if (body.metadata !== undefined && (!body.metadata || typeof body.metadata !== "object" || Array.isArray(body.metadata) || JSON.stringify(body.metadata).length > 4_000)) return error(res, 400, "INVALID_MEMORY_METADATA", "metadata must be a JSON object no larger than 4,000 characters.", requestId);
+          const memory = await memoryStore.save({ id: randomUUID(), userId: user.id, projectId: scope || null, key, content, metadata: body.metadata ?? {} });
+          return json(res, 201, { data: { memory }, meta: { requestId, explicitSave: true } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/memory/item` && req.method === "GET") {
+          const key = requestUrl.searchParams.get("key");
+          if (!key || key.length > 120) return error(res, 400, "INVALID_MEMORY_KEY", "A valid memory key is required.", requestId);
+          const memory = await memoryStore.get({ userId: user.id, projectId, key });
+          if (!memory) return error(res, 404, "MEMORY_NOT_FOUND", "Memory not found.", requestId);
+          return json(res, 200, { data: { memory }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/memory/item` && req.method === "DELETE") {
+          const body = await readJsonBody(req);
+          if (typeof body.id !== "string" || !body.id || body.id.length > 128) return error(res, 400, "INVALID_MEMORY_ID", "A valid memory id is required.", requestId);
+          const deleted = await memoryStore.delete({ userId: user.id, id: body.id });
+          if (!deleted) return error(res, 404, "MEMORY_NOT_FOUND", "Memory not found.", requestId);
+          return json(res, 200, { data: { deleted: true, id: body.id }, meta: { requestId } }, commonHeaders);
+        }
+        res.setHeader("allow", "GET, POST, DELETE, OPTIONS");
+        return error(res, 405, "METHOD_NOT_ALLOWED", "The HTTP method is not supported for this route.", requestId);
+      } catch { return error(res, 500, "MEMORY_STORE_ERROR", "The memory could not be saved, loaded or deleted.", requestId); }
+    }
+    if (pathname.startsWith(`${API_PREFIX}/conversations`)) {
+      if (!authService) return error(res, 503, "AUTH_NOT_CONFIGURED", "Authentication storage is not configured.", requestId);
+      if (!conversationStore) return error(res, 503, "CONVERSATION_STORE_NOT_CONFIGURED", "Persistent conversation storage is not configured.", requestId);
+      if (!rateLimitStore) return error(res, 503, "RATE_LIMIT_NOT_CONFIGURED", "A shared conversation rate-limit store is required.", requestId);
+      if (!origin || !allowedOrigins.has(origin)) return error(res, 403, "ORIGIN_NOT_ALLOWED", "Conversation requests require an approved browser origin.", requestId);
+      const token = readCookie(req, authService.cookieName ?? "flick_session");
+      let user;
+      try { user = await authService.authenticate(token); }
+      catch { return error(res, 503, "AUTH_UNAVAILABLE", "Authentication could not be verified.", requestId); }
+      if (!user) return error(res, 401, "AUTH_REQUIRED", "A valid session is required.", requestId);
+      try {
+        const quota = await rateLimitStore.consume({ key: "conversation-user:" + user.id, limit: 300, windowMs: 60 * 60 * 1000 });
+        if (!quota.allowed) return error(res, 429, "CONVERSATION_QUOTA_EXCEEDED", "Conversation request quota reached.", requestId);
+        if (pathname === `${API_PREFIX}/conversations` && req.method === "GET") {
+          const limit = Number(requestUrl.searchParams.get("limit") ?? 50);
+          const conversations = await conversationStore.list({ userId: user.id, limit });
+          return json(res, 200, { data: { conversations }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/conversations` && req.method === "POST") {
+          const body = await readJsonBody(req);
+          const title = typeof body.title === "string" ? body.title.trim() : "";
+          if (!title || title.length > 200) return error(res, 400, "INVALID_CONVERSATION", "A title of 1-200 characters is required.", requestId);
+          const conversation = await conversationStore.create({ id: randomUUID(), userId: user.id, title, jailbreakActive: body.jailbreakActive === true });
+          return json(res, 201, { data: { conversation }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/conversations/activation` && req.method === "POST") {
+          const body = await readJsonBody(req);
+          if (typeof body.conversationId !== "string" || !body.conversationId || typeof body.jailbreakActive !== "boolean") {
+            return error(res, 400, "INVALID_CONVERSATION", "A conversationId and boolean jailbreakActive value are required.", requestId);
+          }
+          const conversation = await conversationStore.setJailbreakActive({ userId: user.id, id: body.conversationId, active: body.jailbreakActive });
+          if (!conversation) return error(res, 404, "CONVERSATION_NOT_FOUND", "Conversation not found.", requestId);
+          return json(res, 200, { data: { conversation }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/conversations/messages` && req.method === "GET") {
+          const conversationId = requestUrl.searchParams.get("conversationId");
+          if (!conversationId || conversationId.length > 128) return error(res, 400, "INVALID_CONVERSATION_ID", "A valid conversationId query parameter is required.", requestId);
+          const conversation = await conversationStore.get({ userId: user.id, id: conversationId });
+          if (!conversation) return error(res, 404, "CONVERSATION_NOT_FOUND", "Conversation not found.", requestId);
+          return json(res, 200, { data: { conversation }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/conversations/messages` && req.method === "POST") {
+          const body = await readJsonBody(req, 24 * 1024);
+          if (typeof body.conversationId !== "string" || !body.conversationId || !["user","assistant"].includes(body.role) || typeof body.content !== "string" || !body.content.trim() || body.content.length > 20_000) {
+            return error(res, 400, "INVALID_MESSAGE", "A conversationId, valid role and 1-20,000 character message are required.", requestId);
+          }
+          const message = await conversationStore.appendMessage({ id: randomUUID(), conversationId: body.conversationId, userId: user.id, role: body.role, content: body.content });
+          if (!message) return error(res, 404, "CONVERSATION_NOT_FOUND", "Conversation not found.", requestId);
+          return json(res, 201, { data: { message }, meta: { requestId } }, commonHeaders);
+        }
+        res.setHeader("allow", "GET, POST, OPTIONS");
+        return error(res, 405, "METHOD_NOT_ALLOWED", "The HTTP method is not supported for this route.", requestId);
+      } catch (cause) {
+        return error(res, 500, "CONVERSATION_STORE_ERROR", "The conversation could not be saved or loaded.", requestId);
+      }
+    }
     if (pathname === `${API_PREFIX}/ai/chat`) {
       if (!authService) return error(res, 503, "AUTH_NOT_CONFIGURED", "Authentication storage is not configured.", requestId);
       if (!rateLimitStore) return error(res, 503, "RATE_LIMIT_NOT_CONFIGURED", "A shared AI rate-limit store is required.", requestId);
@@ -188,7 +306,11 @@ export function createAppServer(options = {}) {
       return json(res, 200, { data: { status: "ok", service: serviceName, requestId } }, commonHeaders);
     }
     if (pathname === `${API_PREFIX}/health/ready`) {
-      return json(res, 200, { data: { status: "ready", checks: { process: "ok", configuration: "ok" }, requestId } }, commonHeaders);
+      if (authPool) {
+        try { await authPool.query("SELECT 1"); }
+        catch { return json(res, 503, { data: { status: "not_ready", checks: { process: "ok", database: "error" }, requestId } }, commonHeaders); }
+      }
+      return json(res, 200, { data: { status: "ready", checks: { process: "ok", database: authPool ? "ok" : "not_configured" }, requestId } }, commonHeaders);
     }
     if (pathname === `${API_PREFIX}/meta`) {
       return json(res, 200, {
@@ -226,11 +348,41 @@ export function startServer(options = {}) {
   server.listen(port, host, () => {
     const address = server.address();
     const actualPort = typeof address === "object" && address ? address.port : port;
-    process.stdout.write(`Flick API listening on http://${host}:${actualPort}\n`);
+    process.stdout.write(`Flick API listening on http://${host}:${actualPort}
+`);
   });
   return server;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  startServer();
+  const production = process.env.NODE_ENV === "production";
+  let pool = null;
+  try {
+    if (process.env.DATABASE_URL || production) {
+      pool = await createPostgresPool();
+      await pool.query("SELECT 1");
+      const result = await runPostgresMigrations(pool);
+      process.stdout.write(`PostgreSQL ready; migrations checked: ${result.checked}; newly applied: ${result.applied.length}\n`);
+    }
+    if (production && !pool) throw new Error("Production startup requires DATABASE_URL.");
+    const server = startServer({ authPool: pool });
+    const shutdown = async signal => {
+      process.stdout.write(`Received ${signal}; shutting down gracefully\n`);
+      server.close(async () => {
+        try { await closePostgresPool(pool); process.exitCode = 0; }
+        catch (error) { process.stderr.write(`Database shutdown failed: ${error.message}\n`); process.exitCode = 1; }
+      });
+    };
+    process.once("SIGTERM", () => void shutdown("SIGTERM"));
+    process.once("SIGINT", () => void shutdown("SIGINT"));
+    server.on("error", async error => {
+      process.stderr.write(`API server error: ${error.message}\n`);
+      await closePostgresPool(pool).catch(() => {});
+      process.exitCode = 1;
+    });
+  } catch (error) {
+    process.stderr.write(`Flick API startup failed: ${error.message}\n`);
+    await closePostgresPool(pool).catch(() => {});
+    process.exitCode = 1;
+  }
 }

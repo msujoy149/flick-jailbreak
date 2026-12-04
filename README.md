@@ -162,7 +162,7 @@ npm run build
 Open `index.html` through a local static web server to inspect the interface. The chat preview does not call an AI model or persist conversations. See [Frontend Foundation](docs/implementation/FRONTEND_FOUNDATION.md) for exact scope and limitations.
 ## Project status & roadmap
 
-This repository has a **working frontend foundation preview**, but the overall product remains in early implementation. The first interface shell is committed; its visual design still requires browser, responsive, keyboard and accessibility review. The next gates are backend and persistence architecture, followed by live provider integration and the permissioned skill/agent runtime.
+This repository has a **working frontend foundation preview**, but the overall product remains in early implementation. The first interface shell is committed; its visual design still requires browser, responsive, keyboard and accessibility review. The backend now includes authenticated AI chat and owner-scoped conversation persistence API foundations; frontend provider/account controls are implemented. Production PostgreSQL bootstrap, browser history synchronization, live-provider verification and the permissioned skill/agent runtime remain pending.
 
 | Stage | Focus | Current state |
 |---|---|---|
