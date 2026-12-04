@@ -31,7 +31,7 @@ test("generated skill metadata follows host requirements and preserves instructi
 });
 test("platform manifest does not claim live verification",async()=>{
  const manifest=JSON.parse(await readFile(path.join(root,"dist/platforms/manifest.json"),"utf8"));
- assert.deepEqual(manifest.targets.map(t=>t.id),["codex","claude-code","muse-code","gemini-cli","antigravity","claude-app","chatgpt","gemini-app","google-ai-studio"]);
+ assert.deepEqual(manifest.targets.map(t=>t.id),["codex","claude-code","muse-code","gemini-cli","gemini-app","antigravity","claude-app","chatgpt","google-ai-studio"]);
  assert.ok(manifest.targets.every(t=>t.liveVerified===false));
  const rules=await readFile(path.join(root,"dist/platforms/antigravity/AGENTS.md"),"utf8");
  assert.match(rules,/Required workflow/);
