@@ -83,6 +83,14 @@ export function createPostgresMemoryStore(pool) {
         [id,userId,projectId,key,content,JSON.stringify(metadata)]);
       return mapMemory(r.rows[0]);
     },
+    async search({ userId,projectId=null,query,limit=20 }) {
+      if (!userId || typeof query !== "string" || !query.trim()) throw new TypeError("userId and a non-empty query are required.");
+      const safeLimit = Math.max(1,Math.min(50,Number.isInteger(limit)?limit:20));
+      const r = await pool.query(
+        "SELECT id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,ts_rank(to_tsvector('simple',memory_key || ' ' || content),plainto_tsquery('simple',$3)) AS relevance FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 AND to_tsvector('simple',memory_key || ' ' || content) @@ plainto_tsquery('simple',$3) ORDER BY relevance DESC,updated_at DESC LIMIT $4",
+        [userId,projectId,query.trim(),safeLimit]);
+      return r.rows.map(row=>({...mapMemory(row),relevance:Number(row.relevance)||0}));
+    },
     async get({ userId,projectId=null,key }) {
       const r = await pool.query("SELECT id,user_id,project_id,memory_key,content,metadata,created_at,updated_at FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 AND memory_key=$3 LIMIT 1", [userId,projectId,key]);
       return mapMemory(r.rows[0]);
