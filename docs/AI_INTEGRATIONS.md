@@ -139,3 +139,17 @@ The browser now has a credentialed API client for registration, login, current-u
 Deployment constraint: use a same-site frontend/API origin topology (for example, sibling subdomains under the same registrable domain) while the current session cookie is `SameSite=Lax`. A truly cross-site frontend/API deployment will require a separately reviewed cookie/CSRF design. The current backend CLI startup also still needs a production database-pool/bootstrap integration before durable authentication is production-ready.
 
 Verification state: API client unit tests are added; automated CI and real-provider tests must pass before this integration is marked verified. No live provider credentials or requests are included in repository tests.
+
+
+## Persistent conversation API (backend foundation)
+
+The backend now defines authenticated owner-scoped conversation endpoints:
+
+- `GET /api/v1/conversations?limit=50` — list the signed-in user's conversations.
+- `POST /api/v1/conversations` — create a conversation with a title and optional activation flag.
+- `GET /api/v1/conversations/messages?conversationId=...` — load a conversation and its messages.
+- `POST /api/v1/conversations/messages` — append a user or assistant message.
+
+The PostgreSQL schema is in `database/migrations/0003_conversations.sql`; the adapter is `createPostgresConversationStore(pool)`. Queries scope reads, writes and deletes by authenticated user ID, and the message table enforces the conversation-owner pair with a composite foreign key. The API fails closed if durable storage is not injected.
+
+**Not yet production-wired:** `startServer()` does not create a PostgreSQL pool from environment variables. The host must inject a configured pool into `createAppServer({ authPool })` or `startServer({ authPool })`; production pool creation, migration execution, backup/restore and live database verification remain release blockers. The browser client exposes the conversation API helpers, but the workspace has not yet switched its history UI to server synchronization.
