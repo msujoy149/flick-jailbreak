@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "registryId": "flick.skills",
+  "policy": "Canonical skill source. Platform packages must be generated from these definitions; host-specific adapters may only transform format, not silently change skill intent.",
+  "baselineCount": 19,
+  "skills": [
+    {
+      "id": "FSK-001",
+      "name": "Software Engineering",
+      "scope": "Architecture, code intelligence, refactoring",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-001/SKILL.md"
+    },
+    {
+      "id": "FSK-002",
+      "name": "Web Engineering",
+      "scope": "Frontend, backend, responsive design, accessibility",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-002/SKILL.md"
+    },
+    {
+      "id": "FSK-003",
+      "name": "API Intelligence",
+      "scope": "API documentation, authorized endpoint analysis, API testing",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-003/SKILL.md"
+    },
+    {
+      "id": "FSK-004",
+      "name": "Web Intelligence",
+      "scope": "Technology fingerprinting, browser inspection, web reconnaissance",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-004/SKILL.md"
+    },
+    {
+      "id": "FSK-005",
+      "name": "Reverse Engineering",
+      "scope": "Static, dynamic, binary and dependency analysis",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-005/SKILL.md"
+    },
+    {
+      "id": "FSK-006",
+      "name": "Android Engineering",
+      "scope": "APK inspection, manifest analysis, app customization",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-006/SKILL.md"
+    },
+    {
+      "id": "FSK-007",
+      "name": "Cybersecurity",
+      "scope": "Threat modeling, secure code review, vulnerability assessment",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-007/SKILL.md"
+    },
+    {
+      "id": "FSK-008",
+      "name": "Security Operations",
+      "scope": "Incident response, digital forensics, malware analysis",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-008/SKILL.md"
+    },
+    {
+      "id": "FSK-009",
+      "name": "Testing Engineering",
+      "scope": "Test generation, regression, E2E and performance testing",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-009/SKILL.md"
+    },
+    {
+      "id": "FSK-010",
+      "name": "Database Engineering",
+      "scope": "Schema design, migrations and query optimization",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-010/SKILL.md"
+    },
+    {
+      "id": "FSK-011",
+      "name": "Cloud & DevOps",
+      "scope": "CI/CD, infrastructure, containers and deployment",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-011/SKILL.md"
+    },
+    {
+      "id": "FSK-012",
+      "name": "AI Engineering",
+      "scope": "Agent development, multi-agent orchestration and MCP",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-012/SKILL.md"
+    },
+    {
+      "id": "FSK-013",
+      "name": "Research Intelligence",
+      "scope": "Technical research, source verification and knowledge base",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-013/SKILL.md"
+    },
+    {
+      "id": "FSK-014",
+      "name": "Creative Engineering",
+      "scope": "Visual design, image generation, video and audio workflows",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-014/SKILL.md"
+    },
+    {
+      "id": "FSK-015",
+      "name": "Automation",
+      "scope": "Browser, workflow and file automation",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-015/SKILL.md"
+    },
+    {
+      "id": "FSK-016",
+      "name": "Documentation",
+      "scope": "Technical docs, API references and architecture diagrams",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-016/SKILL.md"
+    },
+    {
+      "id": "FSK-017",
+      "name": "Release Engineering",
+      "scope": "Versioning, packaging, compatibility and rollback",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-017/SKILL.md"
+    },
+    {
+      "id": "FSK-018",
+      "name": "Data Intelligence",
+      "scope": "Data analysis, log analysis and structured data processing",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-018/SKILL.md"
+    },
+    {
+      "id": "FSK-019",
+      "name": "Localization",
+      "scope": "Multilingual UI, translation and language validation",
+      "version": "1.0.0",
+      "tier": "baseline",
+      "status": "implemented",
+      "entrypoint": "FSK-019/SKILL.md"
+    }
+  ]
+}
