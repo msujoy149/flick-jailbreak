@@ -137,3 +137,23 @@ test("semantic memory search uses cosine distance and owner/project constraints"
  assert.ok(pool.calls[0].sql.includes("user_id=$1"));
  assert.equal(pool.calls[0].params[3],0.25);
 });
+
+
+test("memory lifecycle backfill queries only missing vectors for the owner",async()=>{
+ const row={id:"m2",user_id:"u1",project_id:null,memory_key:"language",content:"Bangla",metadata:{},created_at:"2026-01-01T00:00:00Z",updated_at:"2026-01-02T00:00:00Z"};
+ const pool=fakePool(()=>({rows:[row],rowCount:1}));
+ const store=createPostgresMemoryStore(pool);
+ const pending=await store.listWithoutEmbedding({userId:"u1",limit:5});
+ assert.equal(pending[0].id,"m2");
+ assert.ok(pool.calls[0].sql.includes("user_id=$1"));
+ assert.ok(pool.calls[0].sql.includes("embedding IS NULL"));
+ assert.deepEqual(pool.calls[0].params,["u1",5]);
+});
+
+test("memory lifecycle status counts only the authenticated owner's vectors",async()=>{
+ const pool=fakePool(()=>({rows:[{total:8,indexed:5}],rowCount:1}));
+ const status=await createPostgresMemoryStore(pool).embeddingStatus({userId:"owner-a"});
+ assert.deepEqual(status,{total:8,indexed:5,pending:3});
+ assert.ok(pool.calls[0].sql.includes("WHERE user_id=$1"));
+ assert.deepEqual(pool.calls[0].params,["owner-a"]);
+});

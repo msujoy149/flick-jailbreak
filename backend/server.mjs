@@ -32,7 +32,9 @@ const ROUTES = [
   { method: "GET", path: `${API_PREFIX}/memory`, purpose: "List explicitly saved owner-scoped memories" },
   { method: "POST", path: `${API_PREFIX}/memory`, purpose: "Save or update an explicitly selected memory" },
   { method: "GET", path: `${API_PREFIX}/memory/item`, purpose: "Read one owner-scoped memory by key" },
-  { method: "DELETE", path: `${API_PREFIX}/memory/item`, purpose: "Delete one owner-scoped memory" }
+  { method: "DELETE", path: `${API_PREFIX}/memory/item`, purpose: "Delete one owner-scoped memory and its vector" },
+  { method: "GET", path: `${API_PREFIX}/memory/index-status`, purpose: "Get owner-scoped embedding indexing status" },
+  { method: "POST", path: `${API_PREFIX}/memory/reindex`, purpose: "Backfill missing owner-scoped memory embeddings in bounded batches" }
 ];
 
 function json(res, status, payload, headers = {}) {
@@ -222,6 +224,29 @@ export function createAppServer(options = {}) {
           }
           const memory = await memoryStore.save({ id: randomUUID(), userId: user.id, projectId: scope || null, key, content, metadata: body.metadata ?? {}, embedding });
           return json(res, 201, { data: { memory }, meta: { requestId, explicitSave: true, embeddingStored: Boolean(embedding) } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/memory/index-status` && req.method === "GET") {
+          if (typeof memoryStore.embeddingStatus !== "function") return error(res, 503, "MEMORY_INDEX_STATUS_UNAVAILABLE", "Memory indexing status is not supported by this storage adapter.", requestId);
+          const status = await memoryStore.embeddingStatus({ userId: user.id });
+          return json(res, 200, { data: { status }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/memory/reindex` && req.method === "POST") {
+          if (!embeddingService) return error(res, 503, "EMBEDDING_SERVICE_NOT_CONFIGURED", "Memory embedding service is not configured.", requestId);
+          if (typeof memoryStore.listWithoutEmbedding !== "function" || typeof memoryStore.upsertEmbedding !== "function") return error(res, 503, "MEMORY_BACKFILL_UNAVAILABLE", "Memory backfill is not supported by this storage adapter.", requestId);
+          const body = await readJsonBody(req);
+          const limit = body.limit === undefined ? 10 : body.limit;
+          if (!Number.isInteger(limit) || limit < 1 || limit > 10) return error(res, 400, "INVALID_BACKFILL_LIMIT", "Backfill batch limit must be an integer from 1 to 10.", requestId);
+          const pending = await memoryStore.listWithoutEmbedding({ userId: user.id, limit });
+          let indexed = 0, failed = 0;
+          for (const memory of pending) {
+            try {
+              const vector = await embeddingService.embed(memory.key + String.fromCharCode(10) + memory.content);
+              const saved = await memoryStore.upsertEmbedding({ userId: user.id, id: memory.id, embedding: vector });
+              if (saved) indexed++; else failed++;
+            } catch { failed++; }
+          }
+          const status = await memoryStore.embeddingStatus({ userId: user.id });
+          return json(res, 200, { data: { processed: pending.length, indexed, failed, status, hasMore: status.pending > 0 }, meta: { requestId } }, commonHeaders);
         }
         if (pathname === `${API_PREFIX}/memory/item` && req.method === "GET") {
           const key = requestUrl.searchParams.get("key");
