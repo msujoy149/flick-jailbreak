@@ -222,7 +222,7 @@ export function createAppServer(options = {}) {
           const governanceError = validateMemoryGovernance(body);
           if (governanceError) return error(res, 400, "INVALID_MEMORY_GOVERNANCE", governanceError, requestId);
           const contentHash = hashMemoryContent(content);
-          if (typeof memoryStore.findDuplicate === "function") { const duplicate = await memoryStore.findDuplicate({ userId: user.id, projectId: scope || null, contentHash }); if (duplicate) return error(res, 409, "DUPLICATE_MEMORY", "An equivalent active memory already exists in this project.", requestId, { existingId: duplicate.id }); }
+          if (typeof memoryStore.findDuplicate === "function") { const duplicate = await memoryStore.findDuplicate({ userId: user.id, projectId: scope || null, contentHash, excludeKey: key }); if (duplicate) return error(res, 409, "DUPLICATE_MEMORY", "An equivalent active memory already exists in this project.", requestId, { existingId: duplicate.id }); }
           if (body.metadata !== undefined && (!body.metadata || typeof body.metadata !== "object" || Array.isArray(body.metadata) || JSON.stringify(body.metadata).length > 4_000)) return error(res, 400, "INVALID_MEMORY_METADATA", "metadata must be a JSON object no larger than 4,000 characters.", requestId);
           let embedding = null;
           if (embeddingService) {
@@ -257,7 +257,7 @@ export function createAppServer(options = {}) {
           if (!deleted) return error(res, 404, "MEMORY_NOT_FOUND", "Memory not found.", requestId);
           return json(res, 200, { data: { deleted: true, id: body.id }, meta: { requestId } }, commonHeaders);
         }
-        res.setHeader("allow", "GET, POST, DELETE, OPTIONS");
+        res.setHeader("allow", "GET, POST, PATCH, DELETE, OPTIONS");
         return error(res, 405, "METHOD_NOT_ALLOWED", "The HTTP method is not supported for this route.", requestId);
       } catch { return error(res, 500, "MEMORY_STORE_ERROR", "The memory could not be saved, loaded or deleted.", requestId); }
     }
