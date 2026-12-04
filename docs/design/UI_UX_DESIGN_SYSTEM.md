@@ -1,6 +1,6 @@
 # UI/UX Design System
 
-**Status:** Design brief — not yet implemented
+**Status:** Design brief plus initial static frontend preview; formal design QA not complete
 
 ## Non-negotiable direction
 
@@ -19,7 +19,7 @@ Create a premium professional AI engineering workspace: clear, calm, confident, 
 - Security Center: authorized scope, findings severity, evidence, remediation and audit trail.
 - Settings: provider connections, platform adapters, permissions, privacy, theme, locale, data export/deletion.
 
-## Visual foundations to define before coding
+## Visual foundations implemented in the first preview
 
 1. Color roles: canvas, surface, elevated surface, text, muted text, border, primary, success, warning, danger, info; validate light and dark palettes.
 2. Typography: readable UI sans family, clear type scale, tabular numerals for metrics, accessible line heights.
@@ -29,7 +29,7 @@ Create a premium professional AI engineering workspace: clear, calm, confident, 
 6. Motion: purposeful, short, respect reduced-motion settings.
 7. Responsive behavior: desktop multi-pane; tablet collapsible/stacked panes; mobile single-column navigation and focused task views.
 
-## Design workflow
+## Remaining design workflow
 
 Research patterns → define information architecture → produce low-fidelity wireframes → create high-fidelity design references → define tokens/components → implement shell and critical journeys → test responsive/accessibility → screenshot regression → review and refine.
 
