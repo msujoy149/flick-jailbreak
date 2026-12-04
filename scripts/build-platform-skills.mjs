@@ -7,13 +7,19 @@ const targets = [
  { id:"codex", root:".agents/skills", format:"agents-skills-v1" },
  { id:"claude-code", root:".claude/skills", format:"claude-agent-skills-v1" },
  { id:"muse-code", root:".agents/skills", format:"agents-skills-v1" },
- { id:"gemini-cli", root:".gemini/skills", format:"gemini-cli-agent-skills-v1" }
+ { id:"gemini-cli", root:".gemini/skills", format:"gemini-cli-agent-skills-v1" },
+ { id:"antigravity", root:".agents/skills", format:"antigravity-agent-skills-v1" }
 ];
 const safeName = value => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const quote = value => JSON.stringify(value);
 const built=[];
+const antigravityRules=await readFile(path.join(root,"platforms/antigravity/AGENTS.md"),"utf8");
 for (const target of targets) {
  const outRoot=path.join(root,"dist","platforms",target.id,target.root);
+ if(target.id==="antigravity") {
+  await mkdir(path.join(root,"dist","platforms",target.id),{recursive:true});
+  await writeFile(path.join(root,"dist","platforms",target.id,"AGENTS.md"),antigravityRules);
+ }
  for (const skill of registry.skills) {
   const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
   const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
