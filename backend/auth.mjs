@@ -20,6 +20,7 @@ export function createMemoryAuthStore() {
   const sessions = new Map();
   return {
     async findUserByEmail(email) { return users.get(email) ?? null; },
+    async findUserById(id) { return [...users.values()].find(user => user.id === id) ?? null; },
     async createUser(user) {
       if (users.has(user.email)) throw Object.assign(new Error("Email already registered."), { code: "EMAIL_EXISTS" });
       users.set(user.email, user);
@@ -96,6 +97,30 @@ export function createAuthService({ store, sessionTtlMs = 7 * 24 * 60 * 60 * 100
       [...(await storeUsersFallback()).values()].find(item => item.id === session.userId)?.email ?? ""
     );
     return user ? publicUser(user) : null;
+  }
+
+  async function storeUsersFallback() {
+    return new Map();
+  }
+
+  async function logout(token) {
+    if (token) await store.deleteSession(hashToken(token));
+  }
+
+  return { cookieName, register, login, authenticate, logout };
+}
+
+function publicUser(user) {
+  return { id: user.id, email: user.email, displayName: user.displayName, createdAt: user.createdAt };
+}
+
+export function sessionCookie(token, { secure = false, maxAgeSeconds = 604800 } = {}) {
+  return `flick_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}${secure ? "; Secure" : ""}`;
+}
+
+export function clearSessionCookie({ secure = false } = {}) {
+  return `flick_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure ? "; Secure" : ""}`;
+}    const user = await store.findUserById(session.userId);\n    return user ? publicUser(user) : null;
   }
 
   async function storeUsersFallback() {
