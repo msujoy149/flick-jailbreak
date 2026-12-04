@@ -16,7 +16,7 @@ export function inspectMemoryContent(content) {
 
 export function hashMemoryContent(content) {
   if (typeof content !== "string") throw new TypeError("Memory content must be a string.");
-  const normalized = content.normalize("NFKC").toLocaleLowerCase("en").replace(/\\s+/g, " ").trim();
+  const normalized = content.normalize("NFKC").toLocaleLowerCase("en").replace(/\s+/g, " ").trim();
   return createHash("sha256").update(normalized).digest("hex");
 }
 
