@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { createConfiguredAiGateway } from "../ai/gateway.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(await readFile(resolve(here, "../package.json"), "utf8"));
