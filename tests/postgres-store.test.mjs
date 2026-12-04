@@ -137,3 +137,23 @@ test("semantic memory search uses cosine distance and owner/project constraints"
  assert.ok(pool.calls[0].sql.includes("user_id=$1"));
  assert.equal(pool.calls[0].params[3],0.25);
 });
+
+
+test("embedding backfill store lists only pending or failed owner records with attempt limits",async()=>{
+ const pool=fakePool(()=>({rows:[{id:"m1",user_id:"u1",project_id:null,memory_key:"language",content:"Bangla",embedding_attempts:1}],rowCount:1}));
+ const rows=await createPostgresMemoryStore(pool).listEmbeddingBackfillBatch({limit:10,maxAttempts:3});
+ assert.equal(rows[0].userId,"u1");
+ assert.ok(pool.calls[0].sql.includes("embedding IS NULL"));
+ assert.ok(pool.calls[0].sql.includes("embedding_status IN ('pending','failed')"));
+ assert.deepEqual(pool.calls[0].params,[3,10]);
+});
+
+test("embedding lifecycle marks failures and reports aggregate state",async()=>{
+ const pool=fakePool((sql)=>sql.includes("COUNT(*)")?{rows:[{total:9,ready:5,pending:2,failed:1,exhausted:1}],rowCount:1}:{rows:[{id:"m1"}],rowCount:1});
+ const store=createPostgresMemoryStore(pool);
+ assert.equal(await store.markEmbeddingFailed({userId:"u1",id:"m1",error:"provider timeout"}),true);
+ assert.ok(pool.calls[0].sql.includes("embedding_status='failed'"));
+ assert.equal(pool.calls[0].params[0],"u1");
+ const stats=await store.getEmbeddingStats();
+ assert.deepEqual(stats,{total:9,ready:5,pending:2,failed:1,exhausted:1});
+});
