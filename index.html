@@ -111,7 +111,13 @@ No code is executed in this preview.</pre><button class="button secondary" id="c
 <div><span><b>Appearance</b><small>Switch between light and dark themes.</small></span><button class="button secondary" id="settings-theme">Toggle theme</button></div>
 <div><span><b>Reduced motion</b><small>Reduce interface transitions and animation.</small></span><label class="switch"><input type="checkbox" id="reduced-motion-setting"><span></span></label></div>
 <div><span><b>Privacy</b><small>This preview does not send chat content to an AI provider.</small></span><label class="pill green-pill">LOCAL ONLY</label></div>
-<div><span><b>Provider credentials</b><small>No API keys are requested or stored here. Do not paste secrets into prompt fields.</small></span><label class="pill purple">NOT CONNECTED</label></div>
+<div class="gateway-settings">
+  <span><b>AI Gateway connection</b><small>Check which server-side AI providers are configured. This check never sends chat content or exposes API keys.</small></span>
+  <label class="field-label" for="ai-api-base">Backend API base URL</label>
+  <input id="ai-api-base" type="url" inputmode="url" placeholder="https://your-api.example.com" autocomplete="url">
+  <div class="gateway-actions"><button class="button secondary" id="check-ai-gateway" type="button">Check connection</button><label class="pill purple" id="ai-gateway-status" aria-live="polite">NOT CHECKED</label></div>
+  <small id="ai-gateway-details">Provider status is checked through GET /api/v1/ai/providers. No chat request is made.</small>
+</div>
 <div><span><b>Reset local preferences</b><small>Clear saved theme and accessibility preferences for this browser.</small></span><button class="button secondary" id="reset-preferences">Reset preferences</button></div></div></section>
 
 <section class="view" id="view-terms" data-title="Terms of Service"><div class="page-heading"><div><div class="eyebrow">USE · RESPONSIBILITY · LICENSE</div><h1>Terms of Service</h1><p>Important conditions for using Flick Jailbreak Command Center and its published materials.</p></div></div>
