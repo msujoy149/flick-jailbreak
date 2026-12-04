@@ -28,4 +28,4 @@ All notable changes to this project are documented here.
 ### Changed
 - Removed the architecture diagram/section and its navigation item from the public README as requested; the detailed architecture document remains available under docs for engineering reference.
 - Extended documentation CI to enforce the intended README section structure, prevent the removed architecture section from returning, and verify the 79-entry registry count and immutable 19-skill baseline.
-- Added repository topic recommendations in the project setup checklist; GitHub repository topics are repository metadata and are not editable through the connected GitHub actions available in this session.
+- Audited GitHub repository topics. The repository currently has no topics; adding them requires repository-metadata write access, which is not exposed by the connected GitHub actions used for this change.
