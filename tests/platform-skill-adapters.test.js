@@ -14,6 +14,7 @@ test("platform builder generates Codex, Claude Code and Muse Code bundles",async
  await access(path.join(root,"dist/platforms/gemini-cli/.gemini/skills"));
  await access(path.join(root,"dist/platforms/antigravity/.agents/skills"));
  await access(path.join(root,"dist/platforms/antigravity/AGENTS.md"));
+ await access(path.join(root,"dist/platforms/claude-app/zips"));
 });
 test("generated skill metadata follows host requirements and preserves instructions",async()=>{
  const sample=registry.skills[0];
@@ -31,4 +32,15 @@ test("platform manifest does not claim live verification",async()=>{
  assert.ok(manifest.targets.every(t=>t.liveVerified===false));
  const rules=await readFile(path.join(root,"dist/platforms/antigravity/AGENTS.md"),"utf8");
  assert.match(rules,/Required workflow/);
+});
+
+test("Claude app exports one valid ZIP per canonical skill with skill.md at archive root",async()=>{
+ const dir=path.join(root,"dist/platforms/claude-app/zips");
+ const sample=registry.skills[0];
+ const slug=(sample.id+"-"+sample.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ const zip=await readFile(path.join(dir,slug+".zip"));
+ assert.equal(zip.readUInt32LE(0),0x04034b50);
+ assert.ok(zip.includes(Buffer.from(slug+"/skill.md")));
+ const files=await (await import("node:fs/promises")).readdir(dir);
+ assert.equal(files.filter(name=>name.endsWith(".zip")).length,registry.skills.length);
 });
