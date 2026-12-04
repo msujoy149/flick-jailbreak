@@ -72,7 +72,7 @@ test("Gemini Apps exports one importable SKILL.md per canonical skill",async()=>
  const sample=registry.skills[0];
  const slug=(sample.id+"-"+sample.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
  const file=await readFile(path.join(dir,slug,"SKILL.md"),"utf8");
- assert.match(file,/^---\\nname: [a-z0-9-]+\\ndescription: ".+"\\n---\\n/);
+ assert.match(file,/^---\nname: [a-z0-9-]+\ndescription: ".+"\n---\n/);
  assert.match(file,/## Required workflow/);
  const entries=await (await import("node:fs/promises")).readdir(dir);
  assert.equal(entries.length,registry.skills.length);
