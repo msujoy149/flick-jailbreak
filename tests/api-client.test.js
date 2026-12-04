@@ -70,6 +70,8 @@ test("persistent conversation helpers use encoded IDs and authenticated JSON req
   assert.deepEqual(JSON.parse(calls[2].options.body),{conversationId:"c1",jailbreakActive:true});
   await client.searchMemories({query:"Bangla preferences",limit:10});
   assert.equal(calls[3].url,"https://api.example.com/api/v1/memory/search?q=Bangla%20preferences&limit=10");
+  await client.searchMemories({query:"Bangla preferences",limit:10});
+  assert.equal(calls[3].url,"https://api.example.com/api/v1/memory/search?q=Bangla%20preferences&limit=10");
   await client.listMemories({projectId:"project 1",limit:20});
   assert.equal(calls[4].url,"https://api.example.com/api/v1/memory?limit=20&projectId=project%201");
   await client.getMemory({key:"favorite color",projectId:"project 1"});
