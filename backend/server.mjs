@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { createConfiguredAiGateway } from "../ai/gateway.mjs";
+import { clearSessionCookie, sessionCookie } from "./auth.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(await readFile(resolve(here, "../package.json"), "utf8"));
@@ -13,7 +14,11 @@ const ROUTES = [
   { method: "GET", path: `${API_PREFIX}/health/ready`, purpose: "Readiness probe" },
   { method: "GET", path: `${API_PREFIX}/meta`, purpose: "Service metadata and API version" },
   { method: "GET", path: `${API_PREFIX}/routes`, purpose: "Public route catalogue" },
-  { method: "GET", path: `${API_PREFIX}/ai/providers`, purpose: "Non-secret AI provider configuration status" }
+  { method: "GET", path: `${API_PREFIX}/ai/providers`, purpose: "Non-secret AI provider configuration status" },
+  { method: "POST", path: `${API_PREFIX}/auth/register`, purpose: "Create an account" },
+  { method: "POST", path: `${API_PREFIX}/auth/login`, purpose: "Create an authenticated session" },
+  { method: "GET", path: `${API_PREFIX}/auth/me`, purpose: "Get the current authenticated user" },
+  { method: "POST", path: `${API_PREFIX}/auth/logout`, purpose: "Revoke the current session" }
 ];
 
 function json(res, status, payload, headers = {}) {
@@ -30,6 +35,20 @@ function json(res, status, payload, headers = {}) {
   res.end(body);
 }
 
+function readCookie(req, name) {
+  for (const part of (req.headers.cookie ?? "").split(";")) {
+    const i = part.indexOf("=");
+    if (i >= 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return null;
+}
+
+async function readJsonBody(req, maxBytes = 16 * 1024) {
+  const chunks = []; let size = 0;
+  for await (const chunk of req) { size += chunk.length; if (size > maxBytes) throw Object.assign(new Error("Request body is too large."), { code: "PAYLOAD_TOO_LARGE", status: 413 }); chunks.push(chunk); }
+  try { const value = JSON.parse(Buffer.concat(chunks).toString("utf8")); if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(); return value; }
+  catch { throw Object.assign(new Error("Request body must be a valid JSON object."), { code: "INVALID_JSON", status: 400 }); }
+}
 function error(res, status, code, message, requestId, details) {
   return json(res, status, {
     error: { code, message, requestId, ...(details ? { details } : {}) }
@@ -42,6 +61,8 @@ export function createAppServer(options = {}) {
   const aiEnv = options.env ?? process.env;
   const aiGateway = options.aiGateway ?? createConfiguredAiGateway({ env: aiEnv });
   const aiDefaultProvider = aiEnv.AI_DEFAULT_PROVIDER ?? null;
+  const authService = options.authService ?? null;
+  const secureCookies = options.secureCookies ?? process.env.NODE_ENV === "production";
 
   return createHttpServer((req, res) => {
     const requestId = randomUUID();
@@ -51,7 +72,7 @@ export function createAppServer(options = {}) {
     const corsHeaders = {};
     if (origin && allowedOrigins.has(origin)) {
       corsHeaders["access-control-allow-origin"] = origin;
-      corsHeaders["access-control-allow-methods"] = "GET, HEAD, OPTIONS";
+      corsHeaders["access-control-allow-methods"] = "GET, HEAD, POST, OPTIONS";
       corsHeaders["access-control-allow-headers"] = "content-type, x-request-id";
       corsHeaders.vary = "Origin";
     } else if (origin) {
@@ -83,6 +104,35 @@ export function createAppServer(options = {}) {
     }
 
     const commonHeaders = { ...corsHeaders };
+    if (pathname.startsWith(`${API_PREFIX}/auth/`)) {
+      if (!authService) return error(res, 503, "AUTH_NOT_CONFIGURED", "Authentication storage is not configured for this server.", requestId);
+      const origin = req.headers.origin;
+      if (origin && !allowedOrigins.has(origin)) return error(res, 403, "ORIGIN_NOT_ALLOWED", "This origin is not allowed to access the API.", requestId);
+      const token = readCookie(req, authService.cookieName ?? "flick_session");
+      try {
+        if (pathname === `${API_PREFIX}/auth/register`) {
+          const user = await authService.register(await readJsonBody(req));
+          return json(res, 201, { data: { user }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/auth/login`) {
+          const session = await authService.login(await readJsonBody(req));
+          res.setHeader("set-cookie", sessionCookie(session.token, { secure: secureCookies }));
+          return json(res, 200, { data: { user: session.user, expiresAt: session.expiresAt }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/auth/me`) {
+          const user = await authService.authenticate(token);
+          if (!user) return error(res, 401, "AUTH_REQUIRED", "A valid session is required.", requestId);
+          return json(res, 200, { data: { user }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/auth/logout`) {
+          await authService.logout(token);
+          res.setHeader("set-cookie", clearSessionCookie({ secure: secureCookies }));
+          return json(res, 200, { data: { loggedOut: true }, meta: { requestId } }, commonHeaders);
+        }
+      } catch (cause) {
+        return error(res, cause.status ?? 500, cause.code ?? "AUTH_ERROR", cause.status ? cause.message : "Authentication request failed.", requestId);
+      }
+    }
     if (pathname === `${API_PREFIX}/health/live`) {
       return json(res, 200, { data: { status: "ok", service: serviceName, requestId } }, commonHeaders);
     }
