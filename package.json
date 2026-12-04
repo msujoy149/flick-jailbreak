@@ -1,0 +1,1 @@
+{"name":"flick-jailbreak-command-center","version":"2.0.0","private":true,"type":"module","description":"Flick Jailbreak Command Center frontend foundation","scripts":{"check":"node --check src/main.js && node --check src/catalog.js && node --test","build":"node scripts/build.mjs"},"engines":{"node":">=20"}}
