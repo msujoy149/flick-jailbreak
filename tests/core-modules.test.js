@@ -56,3 +56,21 @@ test("professional workspace design tokens and responsive chat layout are presen
   assert.match(css, /@media\(max-width:580px\)/);
   assert.match(css, /\.composer:focus-within/);
 });
+
+test("Code Lab prepares a local engineering prompt without claiming execution", () => {
+  assert.match(html, /id="code-context"/);
+  assert.match(html, /id="prepare-code-prompt"/);
+  assert.match(main, /No code is executed in this preview/);
+  assert.match(main, /preparedCodePrompt=/);
+});
+test("Security Center requires an explicit authorized-scope confirmation", () => {
+  assert.match(html, /id="security-confirm"/);
+  assert.match(html, /id="prepare-security-brief" disabled/);
+  assert.match(main, /$("#security-confirm").checked/);
+  assert.match(html, /No live scan is performed/);
+});
+test("Settings exposes a locally persisted reduced-motion preference and reset", () => {
+  assert.match(html, /id="reduced-motion-setting"/);
+  assert.match(main, /flick-reduced-motion/);
+  assert.match(html, /id="reset-preferences"/);
+});
