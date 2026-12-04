@@ -27,6 +27,7 @@ const ROUTES = [
   { method: "POST", path: `${API_PREFIX}/conversations/activation`, purpose: "Update conversation activation state" },
   { method: "GET", path: `${API_PREFIX}/conversations/messages`, purpose: "Read an owner-scoped conversation history" },
   { method: "POST", path: `${API_PREFIX}/conversations/messages`, purpose: "Append an owner-scoped conversation message" },
+  { method: "GET", path: `${API_PREFIX}/memory/search`, purpose: "Search owner-scoped memories using PostgreSQL full-text ranking" },
   { method: "GET", path: `${API_PREFIX}/memory`, purpose: "List explicitly saved owner-scoped memories" },
   { method: "POST", path: `${API_PREFIX}/memory`, purpose: "Save or update an explicitly selected memory" },
   { method: "GET", path: `${API_PREFIX}/memory/item`, purpose: "Read one owner-scoped memory by key" },
