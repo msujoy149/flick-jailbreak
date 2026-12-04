@@ -109,7 +109,7 @@ export function createAppServer(options = {}) {
       return error(res, 400, "INVALID_URL", "The request URL is invalid.", requestId, undefined);
     }
 
-    const route = ROUTES.find(item => item.path === pathname);
+    const route = ROUTES.find(item => item.path === pathname && (item.method === req.method || (req.method === "HEAD" && item.method === "GET"))) ?? ROUTES.find(item => item.path === pathname);
     if (!route) return error(res, 404, "ROUTE_NOT_FOUND", "The requested API route does not exist.", requestId);
     if (req.method !== route.method && !(req.method === "HEAD" && route.method === "GET")) {
       res.setHeader("allow", route.method + ", OPTIONS");
