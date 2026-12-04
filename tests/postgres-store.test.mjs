@@ -63,3 +63,43 @@ test("PostgreSQL rate limiter uses an atomic shared upsert window", async () => 
   assert.match(pool.calls[0].sql, /ON CONFLICT \(bucket_key,window_start\) DO UPDATE SET request_count=auth_rate_limits.request_count\+1/);
   assert.deepEqual(pool.calls[0].params.slice(0, 2), ["ip:/api/v1/auth/login", new Date(1767225600000)]);
 });
+
+
+test("conversation store scopes every operation to the authenticated owner", async () => {
+  const rows = {
+    conversation: { id:"c1",user_id:"u1",title:"Plan",jailbreak_active:true,created_at:"2026-01-01T00:00:00Z",updated_at:"2026-01-02T00:00:00Z" },
+    message: { id:"m1",conversation_id:"c1",user_id:"u1",role:"user",content:"Hello",created_at:"2026-01-02T00:00:00Z" }
+  };
+  const pool = fakePool((sql) => {
+    if (sql.startsWith("INSERT INTO conversations")) return { rows:[rows.conversation],rowCount:1 };
+    if (sql.startsWith("SELECT id,user_id,title")) return { rows:[rows.conversation],rowCount:1 };
+    if (sql.startsWith("SELECT id,conversation_id")) return { rows:[rows.message],rowCount:1 };
+    if (sql.startsWith("WITH owned AS")) return { rows:[rows.message],rowCount:1 };
+    if (sql.startsWith("DELETE FROM conversations")) return { rows:[{id:"c1"}],rowCount:1 };
+    return { rows:[],rowCount:0 };
+  });
+  const { createPostgresConversationStore } = await import("../backend/postgres-store.mjs");
+  const store = createPostgresConversationStore(pool);
+  const created = await store.create({ id:"c1",userId:"u1",title:" Plan ",jailbreakActive:true });
+  assert.equal(created.title,"Plan");
+  assert.deepEqual(pool.calls[0].params,["c1","u1","Plan",true]);
+  const listed = await store.list({userId:"u1",limit:999});
+  assert.equal(listed[0].userId,"u1");
+  assert.deepEqual(pool.calls[1].params,["u1",100]);
+  const history = await store.get({userId:"u1",id:"c1"});
+  assert.equal(history.messages[0].content,"Hello");
+  assert.deepEqual(pool.calls[2].params,["u1","c1"]);
+  const appended = await store.appendMessage({id:"m1",conversationId:"c1",userId:"u1",role:"user",content:"Hello"});
+  assert.equal(appended.userId,"u1");
+  assert.match(pool.calls[4].sql,/WHERE id=\$1 AND user_id=\$2/);
+  assert.equal(await store.delete({userId:"u1",id:"c1"}),true);
+  assert.deepEqual(pool.calls[5].params,["u1","c1"]);
+});
+
+test("conversation store rejects invalid messages and missing owners", async () => {
+  const pool = fakePool(() => ({rows:[],rowCount:0}));
+  const { createPostgresConversationStore } = await import("../backend/postgres-store.mjs");
+  const store = createPostgresConversationStore(pool);
+  await assert.rejects(store.list({}),/userId is required/);
+  await assert.rejects(store.appendMessage({id:"m",conversationId:"c",userId:"u",role:"system",content:"x"}),/valid message/);
+});
