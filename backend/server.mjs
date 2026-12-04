@@ -64,7 +64,7 @@ export function createAppServer(options = {}) {
   const aiDefaultProvider = aiEnv.AI_DEFAULT_PROVIDER ?? null;
   const authPool = options.authPool ?? null;
   const authService = options.authService ?? (authPool ? createAuthService({ store: createPostgresAuthStore(authPool) }) : null);
-  const rateLimitStore = options.rateLimitStore ?? (authPool ? createPostgresRateLimitStore(authPool) : (process.env.NODE_ENV === "production" ? null : createMemoryRateLimitStore()));
+  const rateLimitStore = options.rateLimitStore === null ? null : (options.rateLimitStore ?? (authPool ? createPostgresRateLimitStore(authPool) : (process.env.NODE_ENV === "production" ? null : createMemoryRateLimitStore())));
   const authRateLimit = options.authRateLimit ?? { limit: 10, windowMs: 15 * 60 * 1000 };
   const secureCookies = options.secureCookies ?? process.env.NODE_ENV === "production";
 
