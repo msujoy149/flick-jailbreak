@@ -38,9 +38,9 @@ test("chat sends explicit consent and only the selected provider/model/messages"
       return new Response(JSON.stringify({ data: { text: "hello" } }), { status: 200 });
     }
   });
-  await client.chat({ provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hi" }], consent: true });
+  await client.chat({ provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hi" }], consent: true, useMemory: true });
   assert.deepEqual(JSON.parse(captured.body), {
-    provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hi" }], consent: true
+    provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hi" }], consent: true, useMemory: true
   });
 });
 
