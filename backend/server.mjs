@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { createConfiguredAiGateway } from "../ai/gateway.mjs";
 import { createConfiguredEmbeddingService } from "../ai/embeddings.mjs";
+import { inspectMemoryContent, hashMemoryContent, validateMemoryGovernance } from "../ai/memory-governance.mjs";
 import { clearSessionCookie, createAuthService, createMemoryRateLimitStore, sessionCookie } from "./auth.mjs";
 import { createPostgresAuthStore, createPostgresRateLimitStore, createPostgresConversationStore, createPostgresMemoryStore } from "./postgres-store.mjs";
 import { createPostgresPool, runPostgresMigrations, closePostgresPool } from "../database/runtime.mjs";
@@ -32,7 +33,8 @@ const ROUTES = [
   { method: "GET", path: `${API_PREFIX}/memory`, purpose: "List explicitly saved owner-scoped memories" },
   { method: "POST", path: `${API_PREFIX}/memory`, purpose: "Save or update an explicitly selected memory" },
   { method: "GET", path: `${API_PREFIX}/memory/item`, purpose: "Read one owner-scoped memory by key" },
-  { method: "DELETE", path: `${API_PREFIX}/memory/item`, purpose: "Delete one owner-scoped memory" }
+  { method: "DELETE", path: `${API_PREFIX}/memory/item`, purpose: "Delete one owner-scoped memory" },
+  { method: "PATCH", path: `${API_PREFIX}/memory/item`, purpose: "Review and update owner-scoped memory governance" }
 ];
 
 function json(res, status, payload, headers = {}) {
@@ -215,12 +217,18 @@ export function createAppServer(options = {}) {
           const content = typeof body.content === "string" ? body.content.trim() : "";
           const scope = body.projectId === undefined ? projectId : body.projectId;
           if (!key || key.length > 120 || !content || content.length > 10_000 || (scope !== null && (typeof scope !== "string" || !scope.trim() || scope.length > 128))) return error(res, 400, "INVALID_MEMORY", "A key (1-120 characters), content (1-10,000 characters) and optional valid projectId are required.", requestId);
+          const inspection = inspectMemoryContent(content);
+          if (!inspection.allowed) return error(res, 400, "MEMORY_SENSITIVE_CONTENT", "This memory appears to contain credentials or secrets and was not saved.", requestId, { reasons: inspection.reasons });
+          const governanceError = validateMemoryGovernance(body);
+          if (governanceError) return error(res, 400, "INVALID_MEMORY_GOVERNANCE", governanceError, requestId);
+          const contentHash = hashMemoryContent(content);
+          if (typeof memoryStore.findDuplicate === "function") { const duplicate = await memoryStore.findDuplicate({ userId: user.id, projectId: scope || null, contentHash, excludeKey: key }); if (duplicate) return error(res, 409, "DUPLICATE_MEMORY", "An equivalent active memory already exists in this project.", requestId, { existingId: duplicate.id }); }
           if (body.metadata !== undefined && (!body.metadata || typeof body.metadata !== "object" || Array.isArray(body.metadata) || JSON.stringify(body.metadata).length > 4_000)) return error(res, 400, "INVALID_MEMORY_METADATA", "metadata must be a JSON object no larger than 4,000 characters.", requestId);
           let embedding = null;
           if (embeddingService) {
             try { embedding = await embeddingService.embed(key + String.fromCharCode(10) + content); } catch { /* Save remains available; memory can be re-embedded later. */ }
           }
-          const memory = await memoryStore.save({ id: randomUUID(), userId: user.id, projectId: scope || null, key, content, metadata: body.metadata ?? {}, embedding });
+          const memory = await memoryStore.save({ id: randomUUID(), userId: user.id, projectId: scope || null, key, content, metadata: body.metadata ?? {}, embedding, importance: body.importance ?? 0.5, confidence: body.confidence ?? 0.8, contentHash });
           return json(res, 201, { data: { memory }, meta: { requestId, explicitSave: true, embeddingStored: Boolean(embedding) } }, commonHeaders);
         }
         if (pathname === `${API_PREFIX}/memory/item` && req.method === "GET") {
@@ -230,6 +238,18 @@ export function createAppServer(options = {}) {
           if (!memory) return error(res, 404, "MEMORY_NOT_FOUND", "Memory not found.", requestId);
           return json(res, 200, { data: { memory }, meta: { requestId } }, commonHeaders);
         }
+        if (pathname === `${API_PREFIX}/memory/item` && req.method === "PATCH") {
+          const body = await readJsonBody(req);
+          if (typeof body.id !== "string" || !body.id || body.id.length > 128) return error(res, 400, "INVALID_MEMORY_ID", "A valid memory id is required.", requestId);
+          const governanceError = validateMemoryGovernance(body);
+          if (governanceError) return error(res, 400, "INVALID_MEMORY_GOVERNANCE", governanceError, requestId);
+          if (body.archived !== undefined && typeof body.archived !== "boolean") return error(res, 400, "INVALID_MEMORY_GOVERNANCE", "archived must be a boolean.", requestId);
+          if (body.importance === undefined && body.confidence === undefined && body.expiresAt === undefined && body.archived === undefined) return error(res, 400, "EMPTY_MEMORY_UPDATE", "At least one governance field is required.", requestId);
+          if (typeof memoryStore.updateGovernance !== "function") return error(res, 503, "MEMORY_GOVERNANCE_UNAVAILABLE", "Memory governance is unavailable in this storage adapter.", requestId);
+          const memory = await memoryStore.updateGovernance({ userId: user.id, id: body.id, importance: body.importance, confidence: body.confidence, expiresAt: body.expiresAt, archived: body.archived, reviewed: true });
+          if (!memory) return error(res, 404, "MEMORY_NOT_FOUND", "Memory not found.", requestId);
+          return json(res, 200, { data: { memory }, meta: { requestId, reviewed: true } }, commonHeaders);
+        }
         if (pathname === `${API_PREFIX}/memory/item` && req.method === "DELETE") {
           const body = await readJsonBody(req);
           if (typeof body.id !== "string" || !body.id || body.id.length > 128) return error(res, 400, "INVALID_MEMORY_ID", "A valid memory id is required.", requestId);
@@ -237,7 +257,7 @@ export function createAppServer(options = {}) {
           if (!deleted) return error(res, 404, "MEMORY_NOT_FOUND", "Memory not found.", requestId);
           return json(res, 200, { data: { deleted: true, id: body.id }, meta: { requestId } }, commonHeaders);
         }
-        res.setHeader("allow", "GET, POST, DELETE, OPTIONS");
+        res.setHeader("allow", "GET, POST, PATCH, DELETE, OPTIONS");
         return error(res, 405, "METHOD_NOT_ALLOWED", "The HTTP method is not supported for this route.", requestId);
       } catch { return error(res, 500, "MEMORY_STORE_ERROR", "The memory could not be saved, loaded or deleted.", requestId); }
     }
