@@ -2,116 +2,264 @@
 
 # FLICK JAILBREAK COMMAND CENTER
 
-### A modular, multi-platform AI engineering, research, and development workspace
+### One workspace. A complete engineering toolkit. Your workflow, orchestrated.
 
-**Version:** 2.0.0 · **Status:** Foundation specification · **Owner:** Flick Corporation
+**AI-assisted software engineering · Research · Automation · Creative workflows · Authorized security testing**
 
-A professional, extensible workspace for orchestrating AI-assisted software engineering, research, creative workflows, and authorized security assessment across supported platforms.
+<p>
+  <a href="https://github.com/msujoy149/flick-jailbreak/actions/workflows/docs-check.yml"><img src="https://github.com/msujoy149/flick-jailbreak/actions/workflows/docs-check.yml/badge.svg?branch=main" alt="Documentation checks"></a>
+  <img src="https://img.shields.io/badge/version-2.0.0-5267DF?style=flat-square" alt="Project version 2.0.0">
+  <img src="https://img.shields.io/badge/status-foundation%20in%20progress-orange?style=flat-square" alt="Foundation in progress">
+  <img src="https://img.shields.io/badge/skills%20baseline-19%20%2B%20extensible-0A8F72?style=flat-square" alt="19 baseline skills">
+  <img src="https://img.shields.io/badge/license-Flick%20Personal%20Research-6B7280?style=flat-square" alt="Flick Personal Research License">
+</p>
+
+<p>
+  <a href="#vision">Vision</a> ·
+  <a href="#capabilities">Capabilities</a> ·
+  <a href="#workspace">Workspace</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#platforms">Platforms</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#security">Security</a> ·
+  <a href="#documentation">Documentation</a>
+</p>
 
 </div>
 
-> **Project promise:** capabilities are documented, implemented incrementally, and reported with evidence. A listed capability is not considered implemented merely because it appears in a roadmap.
+---
 
-## Project direction
+> **Project status — Foundation in progress.** This repository currently contains the product requirements, architecture direction, capability registry, design brief, governance and documentation checks. The application UI, backend, runtime, skills engine, agents, provider connections and platform adapters are **not yet implemented**. The status badges above describe this repository's current foundation; they are not a claim of a released or production-ready product.
 
-Flick Jailbreak Command Center is the project name and activation concept for a user-controlled instruction, skills, and workflow system. It does **not** promise to bypass third-party platform safeguards, authentication, access controls, DRM, or provider policies. Platform integration is capability-based: each adapter exposes only features the target platform actually supports.
+## Vision
 
-The original prompt's eight functional areas remain foundational requirements:
+Flick Jailbreak Command Center is being built as a modular AI-assisted engineering and research environment. It brings task planning, specialist skills, agents, tools, project context and supported AI integrations into one coherent workspace.
 
-1. Dashboard
-2. Command Directory
-3. Code Lab
-4. Developer Tools
-5. Security Center
-6. Terms of Service
-7. Settings
-8. About
+The product is **natural-language first**: describe the outcome you need, and Flick should plan the work, select appropriate capabilities, request necessary permissions, execute supported steps, verify the result and explain what happened. Optional commands provide shortcuts; users should not need to memorize them.
 
-Their old visual treatment is **not** the design reference. The product will receive a new, professionally designed visual system.
+“Jailbreak” is the product's activation and customization concept. It does not mean bypassing a third-party platform's safety rules, authentication, access controls, DRM or usage restrictions. Integrations must use documented and supported mechanisms.
 
 ## Product principles
 
-- **Natural language first:** users describe the task; optional commands are shortcuts, never a prerequisite.
-- **Evidence before claims:** statuses distinguish VERIFIED, PARTIALLY VERIFIED, NOT VERIFIED, FAILED, and BLOCKED.
-- **Modular by design:** skills, agents, tools, providers, and platform adapters have versioned contracts.
-- **User-controlled context:** project memory, file access, model use, network access, and execution permissions are explicit.
-- **Secure execution:** untrusted files and web content are data, not instructions; code execution is isolated and bounded.
-- **Expand without silent loss:** capability additions must not remove or rename established requirements without an explicit migration decision.
-- **Accessible and responsive:** keyboard support, semantic structure, readable contrast, and tested layouts are release requirements.
+<table>
+  <tr>
+    <td width="50%">
+      <h3>🧭 Natural-language first</h3>
+      <p>Describe the task in ordinary language. Flick selects the relevant workflow and specialist capabilities.</p>
+    </td>
+    <td width="50%">
+      <h3>🧩 Modular by design</h3>
+      <p>Skills, agents, tools, providers and platform adapters have explicit contracts and independent versions.</p>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <h3>🔎 Evidence over claims</h3>
+      <p>Every task reports what changed, what was tested, what passed and what remains unverified.</p>
+    </td>
+    <td>
+      <h3>🛡️ Secure by default</h3>
+      <p>Least privilege, isolated execution, secret protection and explicit authorization boundaries.</p>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <h3>🧠 Context-aware work</h3>
+      <p>Project context, session history, files and knowledge are organized with user control.</p>
+    </td>
+    <td>
+      <h3>♿ Designed for real use</h3>
+      <p>Responsive layouts, accessible interactions, clear errors and consistent design—not decorative complexity.</p>
+    </td>
+  </tr>
+</table>
 
-## Specialist Skills Registry
+## Capabilities
 
-The initial baseline contains 19 mandatory foundation skills. Additional specialist skills extend this baseline; the registry is not capped at 79.
+Flick's capability catalogue is intended to grow as the product matures. The first 19 specialist skills are permanent baseline requirements; additional specialist skills extend the registry. Each skill must become a real, tested capability—not just a label in a menu.
 
-| ID | Skill | Required capability areas |
+| Capability domain | What it is intended to cover |
+|---|---|
+| Software & Web Engineering | Architecture, implementation, frontend/backend, refactoring and accessibility |
+| API & Web Intelligence | API documentation, authorized endpoint analysis, browser inspection and web reconnaissance |
+| Reverse Engineering & Android | Static/dynamic analysis, APK and manifest inspection, binary and dependency analysis |
+| Cybersecurity & Security Operations | Threat modeling, secure code review, authorized vulnerability assessment, incident response and defensive malware analysis |
+| Testing & Quality | Unit, integration, regression, E2E, performance, fuzz and acceptance testing |
+| Data & Database Engineering | Schema design, migrations, query optimization, log and structured-data analysis |
+| Cloud & Release Engineering | CI/CD, infrastructure, containers, packaging, compatibility, rollback and recovery |
+| AI & Agent Engineering | Agent development, orchestration, MCP, retrieval, evaluation and model routing |
+| Research & Documentation | Technical research, source verification, knowledge management, API references and architecture documentation |
+| Creative & Automation Workflows | Visual design, image/video/audio workflows, browser and file automation |
+| Localization | Multilingual UI, translation quality and language validation |
+
+**Registry:** [View all 79 currently catalogued skills](docs/capabilities/CAPABILITY_REGISTRY.md) — 19 mandatory foundation skills plus 60 proposed specialist skills. The registry is expandable and is not capped at 79. Registry entries are requirements until their implementation status is explicitly advanced with evidence.
+
+## Workspace
+
+The original eight functional areas remain part of the product baseline. Their former visual design is retired; the interface will be redesigned from the ground up.
+
+| Workspace | Intended role |
+|---|---|
+| **Dashboard** | Project overview, activity, system health and useful entry points |
+| **Prompt Directory & Chat Workspace** | Persistent sessions, searchable history, project context, attachments, prompt management and export |
+| **Command Directory** | Searchable optional command shortcuts with explanations and examples |
+| **Code Lab** | Code drafting, debugging, test execution and supported language workflows |
+| **Developer Tools** | Architecture, file planning, code review, diagnostics and implementation support |
+| **Security Center** | Authorized scope, security findings, evidence, remediation and audit history |
+| **Website Studio** | Inspect and improve public or explicitly authorized websites; compare responsive layouts |
+| **Project Manager** | Projects, milestones, tasks, files, context and progress |
+| **AI Integrations** | Supported provider and platform connections with compatibility details |
+| **Settings, Terms & About** | Preferences, permissions, privacy, legal terms, version and project information |
+
+Supporting systems include the skill and agent runtime, tool registry, model routing, context engine, sandbox, secrets vault, knowledge base, observability, cost controls, compatibility manager, evaluation lab, backup/restore and release manager.
+
+## Architecture
+
+The architecture separates the user experience from orchestration, capabilities, integrations, execution and persistence. The first implementation should remain a maintainable modular application; services should be split only when a demonstrated scaling or isolation requirement justifies it.
+
+```text
+Flick Workspace
+  ├── Dashboard · Chat · Projects · Code Lab · Security Center
+  │
+  └── Application API
+        ├── Task Orchestrator
+        │     ├── Context & Memory
+        │     ├── Model / Provider Router
+        │     ├── Agent Coordinator
+        │     └── Skill & Command Resolver
+        │
+        ├── Capability Runtime
+        │     ├── Specialist Skills
+        │     ├── Agents
+        │     └── Tool Registry
+        │
+        ├── Integration Adapters
+        │     ├── AI Providers
+        │     ├── Supported Platform Hosts
+        │     └── Approved External Services
+        │
+        ├── Isolated Execution
+        │     ├── Job Runner
+        │     ├── Files & Artifacts
+        │     └── Permission / Network Policy
+        │
+        └── Data & Governance
+              ├── Projects · Sessions · Knowledge
+              ├── Secrets · Audit · Cost
+              └── Tests · Evaluation · Releases
+```
+
+### Task lifecycle
+
+**Understand → Plan → Inspect → Execute → Test → Verify → Review → Report**
+
+A task report must identify changed files, commands run, test results, evidence, permissions used, limitations and unverified items. A successful compilation is not proof that a feature works at runtime.
+
+### Verification statuses
+
+- **VERIFIED** — acceptance criteria passed with recorded evidence.
+- **PARTIALLY VERIFIED** — some checks passed; remaining gaps are listed.
+- **NOT VERIFIED** — there is not enough evidence yet.
+- **FAILED** — a check ran and failed.
+- **BLOCKED** — a dependency, permission or environment prevented verification.
+
+## Platforms & integrations
+
+The planned compatibility programme includes:
+
+| Platform / integration | Integration approach |
+|---|---|
+| ChatGPT | Use supported custom instructions, GPT/workspace features or approved integrations where available |
+| Codex | Use supported repository, instruction, CLI and development workflows |
+| Gemini / Gemini Task | Platform-specific configuration and supported task workflows |
+| Google AI Studio | API-based model integration where supported |
+| Claude / Claude Code | Supported project instructions, skills and development integrations |
+| Antigravity | Validate its actual extension/configuration surface before claiming support |
+| Muse AI | Validate supported prompt and media workflow integration |
+| GitHub / MCP / Cloud services | Permission-scoped connectors and documented APIs |
+
+Compatibility is not assumed. Each adapter must publish its supported features, setup instructions, authentication method, permission scope, version constraints and verification evidence. An `@jailbreak` activation convention can work inside Flick or a host that explicitly supports it; it cannot inject hidden instructions into arbitrary third-party sessions.
+
+## Design & user experience
+
+The old UI in the original prompt is **not** a design reference. Its functional requirements are preserved, but its visual treatment will not be reused.
+
+The new interface is planned as a premium, coherent AI engineering workspace: strong information hierarchy, purposeful whitespace, restrained color, clear typography, consistent components, meaningful motion, light/dark themes and responsive behavior. It must feel like a professional product—not a generic terminal or a neon-heavy “hacker” mock-up.
+
+Design must be validated at desktop, laptop, tablet and mobile sizes, with keyboard navigation, accessibility checks, empty/loading/error states and screenshot-based visual review.
+
+- [UI/UX Design System](docs/design/UI_UX_DESIGN_SYSTEM.md)
+- [Design Acceptance Criteria](docs/design/DESIGN_ACCEPTANCE_CRITERIA.md)
+
+## Security & responsible use
+
+Flick is intended for legitimate development, research and defensive security work. Security testing, reverse engineering, APK inspection, malware analysis and automation must be limited to systems and data the user owns or is explicitly authorized to assess.
+
+The project will not be designed to steal credentials, exfiltrate private data, deploy harmful malware, bypass authentication or DRM, or evade third-party access controls. Imported files, websites, repositories and tool outputs are untrusted data and must never override trusted system instructions.
+
+Secrets must not be committed to source control or exposed in logs. Execution must be isolated, resource-bounded and governed by explicit permissions. See [SECURITY.md](SECURITY.md).
+
+## Project status & roadmap
+
+This repository is at the **specification and governance foundation** stage. The next gates are product discovery and UI/UX design, then the technical stack and application foundation. The dashboard and runtime will be implemented only after architecture and design decisions are reviewed.
+
+| Stage | Focus | Current state |
 |---|---|---|
-| FSK-001 | Software Engineering | Software Architecture, Code Intelligence, Refactoring |
-| FSK-002 | Web Engineering | Frontend, Backend, Responsive Design, Accessibility |
-| FSK-003 | API Intelligence | API Documentation, Authorized Endpoint Analysis, API Testing |
-| FSK-004 | Web Intelligence | Technology Fingerprinting, Browser Inspection, Web Reconnaissance |
-| FSK-005 | Reverse Engineering | Static Analysis, Dynamic Analysis, Binary & Dependency Analysis |
-| FSK-006 | Android Engineering | APK Inspection, Manifest Analysis, App Customization |
-| FSK-007 | Cybersecurity | Threat Modeling, Secure Code Review, Vulnerability Assessment |
-| FSK-008 | Security Operations | Incident Response, Digital Forensics, Malware Analysis |
-| FSK-009 | Testing Engineering | Test Generation, Regression, E2E, Performance Testing |
-| FSK-010 | Database Engineering | Schema Design, Database Migration, Query Optimization |
-| FSK-011 | Cloud & DevOps | CI/CD, Infrastructure, Containers, Deployment |
-| FSK-012 | AI Engineering | Agent Development, Multi-Agent Orchestration, MCP |
-| FSK-013 | Research Intelligence | Technical Research, Source Verification, Knowledge Base |
-| FSK-014 | Creative Engineering | Visual Design, Image Generation, Video & Audio Workflows |
-| FSK-015 | Automation | Browser Automation, Workflow Automation, File Operations |
-| FSK-016 | Documentation | Technical Documentation, API References, Architecture Diagrams |
-| FSK-017 | Release Engineering | Versioning, Packaging, Compatibility, Rollback |
-| FSK-018 | Data Intelligence | Data Analysis, Log Analysis, Structured Data Processing |
-| FSK-019 | Localization | Multilingual UI, Translation and Language Validation |
+| 0 | Requirements, architecture direction, capability registry and governance | Foundation documents committed |
+| 1 | Product discovery, information architecture and visual design | Planned |
+| 2 | Application stack, scaffold, CI and developer tooling | Planned |
+| 3 | Responsive application shell and dashboard | Planned |
+| 4 | Chat, sessions, projects, attachments and prompt workspace | Planned |
+| 5 | Skills, agents, orchestration and evaluation | Planned |
+| 6 | Provider and platform adapters | Planned |
+| 7 | Developer, website and security workspaces | Planned |
+| 8 | Research, creative workflows and automation | Planned |
+| 9 | Sandbox, integrations, secrets, observability and recovery | Planned |
+| 10 | Hardening, accessibility, performance and release | Planned |
 
-Every implemented skill must have a specification, version, supported-platform declaration, required tools, permission model, input/output contract, workflow, error handling, tests, and examples. The proposed expanded specialist set (FSK-020 onward) is tracked separately until its scope and acceptance criteria are specified.
+See the [Implementation Roadmap](docs/roadmap/IMPLEMENTATION_ROADMAP.md) for phase exit criteria. No phase is complete merely because its folders or navigation entries exist.
 
-## New UI/UX requirement
+## Documentation
 
-The previous prompt's UI styling is retired. Preserve its functional requirements, not its visual appearance.
+| Document | Purpose |
+|---|---|
+| [Master Requirements](docs/requirements/MASTER_REQUIREMENTS.md) | Product scope and functional requirements |
+| [Master Architecture](docs/architecture/MASTER_ARCHITECTURE.md) | System boundaries, runtime flow and security architecture |
+| [Capability Registry](docs/capabilities/CAPABILITY_REGISTRY.md) | Immutable baseline and expandable skills catalogue |
+| [UI/UX Design System](docs/design/UI_UX_DESIGN_SYSTEM.md) | New visual and interaction direction |
+| [Design Acceptance Criteria](docs/design/DESIGN_ACCEPTANCE_CRITERIA.md) | Visual, responsive and accessibility release checks |
+| [Implementation Roadmap](docs/roadmap/IMPLEMENTATION_ROADMAP.md) | Phases, dependencies and exit gates |
+| [Security Policy](SECURITY.md) | Security expectations and reporting |
+| [Commercial Licensing](LICENSE-COMMERCIAL.md) | How commercial permission is handled |
+| [Copyright](COPYRIGHT.md) | Ownership and provenance policy |
+| [Third-party Notices](THIRD_PARTY_NOTICES.md) | Dependency attribution and license records |
+| [Changelog](CHANGELOG.md) | Version history |
 
-The new design must be a premium, coherent professional product interface—not a generic terminal or cliché hacker dashboard. It must include:
-- A design token system for color, typography, spacing, elevation, radii, motion, and responsive breakpoints.
-- A consistent component library and navigation model.
-- A first-class chat workspace with sessions, attachments, project context, and prompt management.
-- Clear dashboard states, charts, task activity, skill/agent visibility, and integration health.
-- A usable Code Lab, Developer Tools, Security Center, Settings, and documentation experience.
-- Responsive desktop/tablet/mobile layouts, keyboard navigation, accessibility and empty/loading/error states.
-- Light and dark themes with contrast validation.
-- Screenshot-based visual regression checks for key journeys.
+## Development & contribution
 
-Do not implement UI by copying the old prompt screenshot or styling. First produce design references, information architecture, design tokens, and acceptance criteria; then implement and visually verify.
+There is not yet an application development command or local runtime because the technology stack and application scaffold have not been selected. Do not run invented commands from this README. The first engineering phase will establish the supported toolchain, reproducible setup, lint/type/test/build commands and CI gates.
 
-## Planned workspace areas
+Before contributing implementation code:
+1. Review the requirements and architecture.
+2. Check the capability registry to avoid duplicating or dropping an existing requirement.
+3. Document new dependencies and their licenses.
+4. Include tests and update relevant documentation.
+5. Report verification evidence and known limitations.
 
-The eight foundational sections remain. The broader workspace also plans Prompt Directory, Website Studio, Project Manager, AI Integrations, and supporting systems such as Skills, Agents, Tool Registry, Knowledge Base, Observability, Secrets Vault, Cost Management, Compatibility, Backup/Restore, and Evaluation Lab.
-
-## Platform integration policy
-
-Planned adapters include ChatGPT, Codex, Gemini, Gemini Task, Google AI Studio, Claude, Claude Code, Antigravity, and Muse AI. Each adapter must document actual import/install mechanisms, supported features, constraints, authentication requirements, and verification steps. An `@jailbreak` activation phrase is supported only in a host that can interpret it (or in a Flick-controlled companion); it cannot inject instructions into an arbitrary third-party session.
-
-## Engineering quality gates
-
-Task lifecycle: **Understand → Plan → Inspect → Execute → Test → Verify → Review → Report**.
-
-A release candidate must pass applicable linting, type checking, unit, integration, end-to-end, security, dependency/license, accessibility, performance, build, packaging, and smoke checks. Reports must include changed files, commands run, results, evidence, limitations, and unverified items. A successful compilation alone is not proof of runtime correctness.
-
-## Repository documentation
-
-- [Master architecture](docs/architecture/MASTER_ARCHITECTURE.md)
-- [Master requirements](docs/requirements/MASTER_REQUIREMENTS.md)
-- [Capability registry](docs/capabilities/CAPABILITY_REGISTRY.md)
-- [UI/UX design system](docs/design/UI_UX_DESIGN_SYSTEM.md)
-- [Design acceptance criteria](docs/design/DESIGN_ACCEPTANCE_CRITERIA.md)
-- [Implementation roadmap](docs/roadmap/IMPLEMENTATION_ROADMAP.md)
-- [Security policy](SECURITY.md)
-- [License](LICENSE)
-
-## Current implementation status
-
-This repository is at the **specification foundation** stage. The first commit establishes requirements and governance documents; it does not claim that the application, dashboard, skills runtime, adapters, or backend are implemented.
+Contribution terms and repository governance will be formalized before accepting external code contributions.
 
 ## License
 
-The repository uses a custom Flick license. It is not an OSI-approved open-source license. See [LICENSE](LICENSE) and [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md). Third-party dependencies remain governed by their own licenses.
+Original Flick-owned materials are made available under the **Flick Personal Research License** in [LICENSE](LICENSE). It grants limited personal research and learning use; commercial or professional use requires separate written permission from Flick Corporation. This is a custom restrictive license, not an OSI-approved open-source license. Third-party components retain their own licenses.
+
+See [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The license should receive qualified legal review before commercial distribution.
+
+---
+
+<div align="center">
+
+**Flick Corporation** · Building a more capable, transparent and verifiable AI engineering workspace.
+
+<sub>Built incrementally. Tested honestly. Expanded without silently removing capabilities.</sub>
+
+</div>
