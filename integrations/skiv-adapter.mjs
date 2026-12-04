@@ -75,7 +75,7 @@ export function createSkivAdapter({
       if (!videoId || typeof videoId !== "string" || typeof query !== "string" || !query.trim() || query.length > 500) {
         throw new ProviderError("INVALID_REQUEST", "A video ID and a 1-to-500-character query are required.", { provider, status: 400 });
       }
-      const url = new URL(`${webBaseUrl}/api/search/video/${encodeURIComponent(videoId)}`);
+      const url = new URL(`${apiBaseUrl}/api/search/video/${encodeURIComponent(videoId)}`);
       url.searchParams.set("q", query.trim());
       // The published docs show public-video search without an API key.
       const response = await fetchImpl(url, { method: "GET", signal: createRequestSignal(signal, timeoutMs) });
