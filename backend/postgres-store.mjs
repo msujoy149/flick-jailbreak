@@ -1,0 +1,77 @@
+function mapUser(row) {
+  if (!row) return null;
+  return { id: row.id, email: row.email, displayName: row.display_name, passwordSalt: row.password_salt, passwordHash: row.password_hash, createdAt: new Date(row.created_at).toISOString() };
+}
+function mapSession(row) {
+  if (!row) return null;
+  return { tokenHash: row.token_hash, userId: row.user_id, expiresAt: new Date(row.expires_at).getTime() };
+}
+function mapMemory(row) {
+  if (!row) return null;
+  return { id: row.id, userId: row.user_id, projectId: row.project_id, key: row.memory_key, content: row.content, metadata: row.metadata ?? {}, createdAt: new Date(row.created_at).toISOString(), updatedAt: new Date(row.updated_at).toISOString() };
+}
+
+/** PostgreSQL adapter; inject a configured pg Pool-compatible query client. */
+export function createPostgresAuthStore(pool) {
+  if (!pool || typeof pool.query !== "function") throw new TypeError("A PostgreSQL-compatible pool with query() is required.");
+  return {
+    async findUserByEmail(email) {
+      const r = await pool.query("SELECT id,email,display_name,password_salt,password_hash,created_at FROM users WHERE email=$1 LIMIT 1", [email]);
+      return mapUser(r.rows[0]);
+    },
+    async findUserById(id) {
+      const r = await pool.query("SELECT id,email,display_name,password_salt,password_hash,created_at FROM users WHERE id=$1 LIMIT 1", [id]);
+      return mapUser(r.rows[0]);
+    },
+    async createUser(user) {
+      try {
+        const r = await pool.query("INSERT INTO users (id,email,display_name,password_salt,password_hash,created_at) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id,email,display_name,password_salt,password_hash,created_at",
+          [user.id,user.email,user.displayName,user.passwordSalt,user.passwordHash,user.createdAt]);
+        return mapUser(r.rows[0]);
+      } catch (error) {
+        if (error?.code === "23505") throw Object.assign(new Error("An account with this email already exists."), { code: "EMAIL_EXISTS", status: 409 });
+        throw error;
+      }
+    },
+    async createSession(session) {
+      const r = await pool.query("INSERT INTO auth_sessions (token_hash,user_id,expires_at) VALUES ($1,$2,$3) RETURNING token_hash,user_id,expires_at",
+        [session.tokenHash,session.userId,new Date(session.expiresAt)]);
+      return mapSession(r.rows[0]);
+    },
+    async findSession(tokenHash) {
+      const r = await pool.query("SELECT token_hash,user_id,expires_at FROM auth_sessions WHERE token_hash=$1 LIMIT 1", [tokenHash]);
+      return mapSession(r.rows[0]);
+    },
+    async deleteSession(tokenHash) { await pool.query("DELETE FROM auth_sessions WHERE token_hash=$1", [tokenHash]); },
+    async deleteExpiredSessions(now) { await pool.query("DELETE FROM auth_sessions WHERE expires_at <= $1", [new Date(now)]); }
+  };
+}
+
+/** Persistent user-scoped memory store. Every read/write is constrained by userId. */
+export function createPostgresMemoryStore(pool) {
+  if (!pool || typeof pool.query !== "function") throw new TypeError("A PostgreSQL-compatible pool with query() is required.");
+  return {
+    async save({ id,userId,projectId=null,key,content,metadata={} }) {
+      if (!id || !userId || !key || typeof content !== "string") throw new TypeError("id, userId, key and string content are required.");
+      const r = await pool.query(
+        "INSERT INTO project_memory (id,user_id,project_id,memory_key,content,metadata,updated_at) VALUES ($1,$2,$3,$4,$5,$6::jsonb,NOW()) ON CONFLICT (user_id,project_id,memory_key) DO UPDATE SET content=EXCLUDED.content,metadata=EXCLUDED.metadata,updated_at=NOW() RETURNING id,user_id,project_id,memory_key,content,metadata,created_at,updated_at",
+        [id,userId,projectId,key,content,JSON.stringify(metadata)]);
+      return mapMemory(r.rows[0]);
+    },
+    async get({ userId,projectId=null,key }) {
+      const r = await pool.query("SELECT id,user_id,project_id,memory_key,content,metadata,created_at,updated_at FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 AND memory_key=$3 LIMIT 1", [userId,projectId,key]);
+      return mapMemory(r.rows[0]);
+    },
+    async list({ userId,projectId=null,limit=50 }={}) {
+      if (!userId) throw new TypeError("userId is required.");
+      const safeLimit = Math.max(1,Math.min(100,Number.isInteger(limit)?limit:50));
+      const r = await pool.query("SELECT id,user_id,project_id,memory_key,content,metadata,created_at,updated_at FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 ORDER BY updated_at DESC LIMIT $3", [userId,projectId,safeLimit]);
+      return r.rows.map(mapMemory);
+    },
+    async delete({ userId,id }) {
+      if (!userId || !id) throw new TypeError("userId and id are required.");
+      const r = await pool.query("DELETE FROM project_memory WHERE user_id=$1 AND id=$2 RETURNING id", [userId,id]);
+      return r.rowCount > 0;
+    }
+  };
+}
