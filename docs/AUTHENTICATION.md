@@ -43,3 +43,24 @@ The API server now exposes these routes when an auth service is explicitly injec
 The HTTP route wiring is a testable foundation, not a production authentication deployment. The server does not yet instantiate a durable PostgreSQL connection from environment configuration. Do not inject `createMemoryAuthStore()` into a public deployment. Before production exposure, add distributed login/register throttling, CSRF protections appropriate to the deployed frontend topology, email verification and recovery, durable database pool/migration startup, session rotation/revocation policy, and deployment-level security review. The current per-process design does not provide cross-instance rate limits.
 
 No authenticated AI inference/chat route has been enabled. No conversation content is sent to a model yet. Before enabling inference, require authenticated user identity, explicit per-request provider/data consent, per-user quotas and abuse controls, bounded request/response sizes, provider timeouts, safe audit logging, and verified storage/retention policy.
+
+
+## PostgreSQL persistence and shared rate limits
+
+The API can now receive a PostgreSQL-compatible pool using `createAppServer({ authPool })`. When supplied, the server composes:
+- `createPostgresAuthStore(pool)` for durable users and hashed sessions.
+- `createPostgresRateLimitStore(pool)` for shared fixed-window counters across API instances.
+
+Apply database migrations in order before starting the service:
+1. `database/migrations/0001_initial.sql`
+2. `database/migrations/0002_auth_rate_limits.sql`
+
+The second migration creates `auth_rate_limits`, with an atomic `INSERT ... ON CONFLICT ... request_count + 1` operation. Login, registration, current-session and logout routes are limited by client socket address and route (default 10 requests per 15 minutes). The API returns HTTP 429 and `Retry-After` when the limit is exceeded. If the shared limiter is unavailable, authentication requests fail closed with HTTP 503.
+
+For local tests/development only, the server can use the in-process memory limiter. It is not shared between processes and must not be used in production. Production must inject `authPool` or an explicitly configured distributed `rateLimitStore`; do not rely on `X-Forwarded-For` unless a trusted reverse-proxy boundary is explicitly implemented.
+
+### Deployment wiring example
+
+The hosting application is responsible for creating and managing its PostgreSQL pool (including TLS, connection limits, secret management and shutdown). Pass that pool to `createAppServer({ authPool })`. This repository does not create a database connection from a connection-string environment variable, and no live database has been connected or migrated by CI. Keep the service bound to a private network until deployment security review is complete.
+
+The rate limiter currently uses a fixed-window policy and the remote socket address. Add account/email-level login protection, registration abuse controls, trusted-proxy IP handling, CSRF protections and operational cleanup/monitoring before public launch.
