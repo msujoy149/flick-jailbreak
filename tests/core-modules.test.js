@@ -143,3 +143,11 @@ test("Settings exposes an authenticated persistent memory manager with explicit 
   assert.match(main,/apiClient\.deleteMemory/);
   assert.match(main,/source:"user-explicit-save"/);
 });
+
+test("Settings exposes authenticated persistent memory management controls",()=>{
+ for(const id of ["memory-manager","memory-search","memory-form","memory-list","memory-cancel-edit"]) assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(main,/async function loadMemories/);
+ assert.match(main,/apiClient\.searchMemories/);
+ assert.match(main,/apiClient\.deleteMemory/);
+ assert.match(main,/user-explicit-save/);
+});
