@@ -1,0 +1,48 @@
+FLICK PERSONAL RESEARCH LICENSE
+Version 1.0 — December 4, 2026
+Copyright (c) 2026 Flick Corporation. All rights reserved.
+
+IMPORTANT: This is a custom, restrictive license and is not an open-source license approved by the Open Source Initiative. It is not a substitute for legal advice. The repository owner should obtain qualified legal review before commercial distribution or enforcement.
+
+1. Definitions
+"Software" means the source code, object code, documentation, skills, agents, prompts, workflows, designs, assets, and other materials in this repository that Flick Corporation owns or is authorized to license.
+"Flick Materials" means the original proprietary Skills, Agents, Prompts, Core Code, workflows, designs, documentation, and assets identified as owned by Flick Corporation. Third-party materials are excluded and remain subject to their own licenses.
+"Personal Research Use" means non-commercial, individual learning, evaluation, experimentation, and personal projects that do not provide services or products to third parties for compensation or business advantage.
+
+2. Limited permission
+Subject to this License, Flick Corporation grants an individual a limited, revocable, non-exclusive, non-transferable permission to access, inspect, and use the Software solely for Personal Research Use.
+
+3. Restrictions
+Except where applicable law prohibits restriction or Flick Corporation gives prior written permission, you may not:
+(a) use Flick Materials for commercial or professional services, products, consulting, or revenue-generating activity;
+(b) redistribute, sublicense, sell, rent, publish, or offer Flick Materials as a product or service;
+(c) copy, extract, repackage, or distribute Flick Skills, Agents, Prompts, workflows, or Core Code as a standalone or competing collection;
+(d) remove copyright, attribution, or proprietary notices;
+(e) rebrand Flick Materials or claim authorship/ownership of them;
+(f) circumvent technical access controls or use the Software to facilitate unauthorized access, data theft, harmful malware, or infringement.
+
+4. Personal projects and outputs
+You may use the Software for personal learning and to create your own independently authored personal projects, including websites and applications. This permission does not transfer ownership of Flick Materials or authorize copying/redistribution of Flick's proprietary components. Rights in independently created outputs are determined by applicable law and the licenses of any incorporated materials.
+
+5. Third-party materials
+Dependencies, datasets, fonts, models, APIs, and other third-party materials are not relicensed by this document. You must comply with their respective terms. See THIRD_PARTY_NOTICES.md when available.
+
+6. Contributions
+No contribution is accepted as a transfer of rights unless a separate written contribution agreement says so. Do not submit material you do not have the right to contribute.
+
+7. No warranty
+To the maximum extent permitted by law, the Software is provided "AS IS", without warranties or conditions of any kind. You are responsible for evaluating suitability, safety, and legal compliance.
+
+8. Limitation of liability
+To the maximum extent permitted by law, Flick Corporation and contributors are not liable for indirect, incidental, special, consequential, or punitive damages, or loss of data, profits, or business arising from use of the Software.
+
+9. Termination
+Permission terminates automatically if you materially breach this License. Upon termination, stop use and delete copies under your control, except copies retention is required by law.
+
+10. Reservation of rights
+All rights not expressly granted are reserved by Flick Corporation.
+
+11. Governing law
+Governing law and venue must be completed by Flick Corporation with qualified legal counsel before relying on this License in a commercial release. Nothing here removes non-waivable consumer or statutory rights.
+
+For commercial licensing or written permission, contact Flick Corporation through an official channel designated by the project owner.
