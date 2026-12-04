@@ -18,9 +18,9 @@
   <a href="#vision">Vision</a> ·
   <a href="#capabilities">Capabilities</a> ·
   <a href="#workspace">Workspace</a> ·
-  <a href="#platforms">Platforms</a> ·
-  <a href="#roadmap">Roadmap</a> ·
-  <a href="#security">Security</a> ·
+  <a href="#platforms-integrations">Platforms</a> ·
+  <a href="#project-status-roadmap">Roadmap</a> ·
+  <a href="#security-responsible-use">Security</a> ·
   <a href="#documentation">Documentation</a>
 </p>
 
@@ -28,7 +28,7 @@
 
 ---
 
-> **Project status — Foundation in progress.** This repository currently contains the product requirements, architecture direction, capability registry, design brief, governance and documentation checks. The application UI, backend, runtime, skills engine, agents, provider connections and platform adapters are **not yet implemented**. The status badges above describe this repository's current foundation; they are not a claim of a released or production-ready product.
+> **Project status — Frontend foundation preview.** The repository now includes a responsive static frontend shell, local-preview chat interaction, a searchable 79-entry skill catalogue, a dependency-free build, Node unit tests and GitHub Actions checks. Authentication, backend, database, durable storage, live AI, agents, skill execution, sandboxing and platform adapters remain **not implemented**. This is not a production-ready release.
 
 ## Vision
 
@@ -149,16 +149,27 @@ The project will not be designed to steal credentials, exfiltrate private data, 
 
 Secrets must not be committed to source control or exposed in logs. Execution must be isolated, resource-bounded and governed by explicit permissions. See [SECURITY.md](SECURITY.md).
 
+## Frontend preview
+
+The first runnable interface is available in the repository root. It includes the dashboard, responsive navigation, local-only chat preview, skill catalogue search/filtering, theme switching, prompt-copy interaction and workspace status views.
+
+```bash
+npm ci
+npm run check
+npm run build
+```
+
+Open `index.html` through a local static web server to inspect the interface. The chat preview does not call an AI model or persist conversations. See [Frontend Foundation](docs/implementation/FRONTEND_FOUNDATION.md) for exact scope and limitations.
 ## Project status & roadmap
 
-This repository is at the **specification and governance foundation** stage. The next gates are product discovery and UI/UX design, then the technical stack and application foundation. The dashboard and runtime will be implemented only after architecture and design decisions are reviewed.
+This repository has a **working frontend foundation preview**, but the overall product remains in early implementation. The first interface shell is committed; its visual design still requires browser, responsive, keyboard and accessibility review. The next gates are backend and persistence architecture, followed by live provider integration and the permissioned skill/agent runtime.
 
 | Stage | Focus | Current state |
 |---|---|---|
 | 0 | Requirements, architecture direction, capability registry and governance | Foundation documents committed |
-| 1 | Product discovery, information architecture and visual design | Planned |
-| 2 | Application stack, scaffold, CI and developer tooling | Planned |
-| 3 | Responsive application shell and dashboard | Planned |
+| 1 | Product discovery, information architecture and visual design | Design brief + frontend preview; formal design QA pending |
+| 2 | Application stack, scaffold, CI and developer tooling | Static Node foundation + CI checks implemented; backend stack pending |
+| 3 | Responsive application shell and dashboard | Initial shell preview implemented; E2E and accessibility verification pending |
 | 4 | Chat, sessions, projects, attachments and prompt workspace | Planned |
 | 5 | Skills, agents, orchestration and evaluation | Planned |
 | 6 | Provider and platform adapters | Planned |
