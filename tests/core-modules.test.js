@@ -47,3 +47,12 @@ test("More Modules dynamically renders the nineteen baseline specialist skills",
   assert.match(main, /allSkills\.filter\(s=>s\.tier==="baseline"\)/);
   assert.match(html, /id="skill-module-links"/);
 });
+
+test("professional workspace design tokens and responsive chat layout are present", async () => {
+  const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.match(css, /Professional workspace visual system/);
+  assert.match(css, /radial-gradient\(ellipse at 76%/);
+  assert.match(css, /\.chat-layout\{grid-template-columns:225px minmax\(0,1fr\);gap:16px;min-height:650px\}/);
+  assert.match(css, /@media\(max-width:580px\)/);
+  assert.match(css, /\.composer:focus-within/);
+});
