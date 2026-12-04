@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { createConfiguredAiGateway } from "../ai/gateway.mjs";
-import { clearSessionCookie, sessionCookie } from "./auth.mjs";
+import { clearSessionCookie, createAuthService, createMemoryRateLimitStore, sessionCookie } from "./auth.mjs";
+import { createPostgresAuthStore, createPostgresRateLimitStore } from "./postgres-store.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(await readFile(resolve(here, "../package.json"), "utf8"));
@@ -61,7 +62,10 @@ export function createAppServer(options = {}) {
   const aiEnv = options.env ?? process.env;
   const aiGateway = options.aiGateway ?? createConfiguredAiGateway({ env: aiEnv });
   const aiDefaultProvider = aiEnv.AI_DEFAULT_PROVIDER ?? null;
-  const authService = options.authService ?? null;
+  const authPool = options.authPool ?? null;
+  const authService = options.authService ?? (authPool ? createAuthService({ store: createPostgresAuthStore(authPool) }) : null);
+  const rateLimitStore = options.rateLimitStore ?? (authPool ? createPostgresRateLimitStore(authPool) : (process.env.NODE_ENV === "production" ? null : createMemoryRateLimitStore()));
+  const authRateLimit = options.authRateLimit ?? { limit: 10, windowMs: 15 * 60 * 1000 };
   const secureCookies = options.secureCookies ?? process.env.NODE_ENV === "production";
 
   return createHttpServer(async (req, res) => {
@@ -108,6 +112,17 @@ export function createAppServer(options = {}) {
       if (!authService) return error(res, 503, "AUTH_NOT_CONFIGURED", "Authentication storage is not configured for this server.", requestId);
       const origin = req.headers.origin;
       if (origin && !allowedOrigins.has(origin)) return error(res, 403, "ORIGIN_NOT_ALLOWED", "This origin is not allowed to access the API.", requestId);
+      if (!rateLimitStore) return error(res, 503, "RATE_LIMIT_NOT_CONFIGURED", "A shared authentication rate-limit store is required in production.", requestId);
+      const rateKey = (req.socket.remoteAddress ?? "unknown") + ":" + pathname;
+      try {
+        const limit = await rateLimitStore.consume({ key: rateKey, ...authRateLimit });
+        if (!limit.allowed) {
+          res.setHeader("retry-after", String(Math.max(1, Math.ceil((limit.resetAt - Date.now()) / 1000))));
+          return error(res, 429, "AUTH_RATE_LIMITED", "Too many authentication requests. Try again later.", requestId);
+        }
+      } catch {
+        return error(res, 503, "RATE_LIMIT_UNAVAILABLE", "Authentication rate limiting is temporarily unavailable.", requestId);
+      }
       const token = readCookie(req, authService.cookieName ?? "flick_session");
       try {
         if (pathname === `${API_PREFIX}/auth/register`) {
