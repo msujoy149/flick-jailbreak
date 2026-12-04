@@ -11,6 +11,8 @@ Flick keeps one canonical skill source in skills/registry.json and generates hos
 | Claude Code | `.claude/skills` | Implemented by build script | Not yet live-verified |
 | Claude app | `zips/*.zip` | One ZIP per canonical skill, with `skill.md` | Not yet live-verified |
 | ChatGPT | `zips/*.zip` | One ZIP per canonical skill, with `SKILL.md` | Not yet live-verified |
+| Gemini Apps | `skills/<skill>/SKILL.md` | One importable `SKILL.md` per canonical skill | Not yet live-verified |
+| Google AI Studio | `prompts/*.md` + `PROJECT_INSTRUCTIONS.md` | Prompt/reference pack; not a native skills installer | Not applicable |
 
 Codex, Muse Code and Antigravity discover workspace skills from `.agents/skills`. Antigravity also loads workspace guidance from `AGENTS.md`; this adapter emits persistent project guardrails separately from on-demand skill instructions. Claude Code uses `.claude/skills`; Gemini CLI uses `.gemini/skills`. The generated files transform only metadata required by the host format; the canonical instruction body is preserved.
 
@@ -40,9 +42,15 @@ Generated bundles are written to dist/platforms/. Copy the relevant generated sk
 
 ## Official format references
 
-- ChatGPT Skills availability and upload: https://help.openai.com/en/articles/20001066-skills-in-chatgpt\n- ChatGPT and Codex Agent Skills format: https://learn.chatgpt.com/docs/build-skills\n- OpenAI API Skills: https://developers.openai.com/api/docs/guides/tools-skills
+- ChatGPT Skills availability and upload: https://help.openai.com/en/articles/20001066-skills-in-chatgpt
+- ChatGPT and Codex Agent Skills format: https://learn.chatgpt.com/docs/build-skills
+- OpenAI API Skills: https://developers.openai.com/api/docs/guides/tools-skills
 - Claude Agent Skills: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
 - Claude custom skill upload: https://support.claude.com/en/articles/12512198-how-to-create-custom-skills
 - Use skills in Claude: https://support.claude.com/en/articles/12512180-use-skills-in-claude
 - Muse Code skill discovery and commands: https://dev.meta.ai/docs/muse-code/extending
-- Gemini CLI Agent Skills: https://geminicli.com/docs/cli/skills/\n- Antigravity Agent Skills: https://antigravity.google/docs/skills\n- Antigravity Rules: https://antigravity.google/docs/rules/
+- Gemini Apps Skills and Gems transition: https://support.google.com/gemini/answer/18560919
+- Gemini CLI Agent Skills: https://geminicli.com/docs/cli/skills/
+- Antigravity Agent Skills: https://antigravity.google/docs/skills
+- Antigravity Rules: https://antigravity.google/docs/rules/
+- Google AI Studio Build mode: https://ai.google.dev/gemini-api/docs/aistudio-build-mode
