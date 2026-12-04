@@ -14,7 +14,11 @@ Flick keeps one canonical skill source in skills/registry.json and generates hos
 | Gemini Apps | `skills/<skill>/SKILL.md` | One importable `SKILL.md` per canonical skill | Not yet live-verified |
 | Google AI Studio | `prompts/*.md` + `PROJECT_INSTRUCTIONS.md` | Prompt/reference pack; not a native skills installer | Not applicable |
 
-Codex, Muse Code and Antigravity discover workspace skills from `.agents/skills`. Antigravity also loads workspace guidance from `AGENTS.md`; this adapter emits persistent project guardrails separately from on-demand skill instructions. Claude Code uses `.claude/skills`; Gemini CLI uses `.gemini/skills`. The generated files transform only metadata required by the host format; the canonical instruction body is preserved.
+Codex, Muse Code and Antigravity discover workspace skills from `.agents/skills`. Muse Code and Antigravity also receive generated workspace guidance as `AGENTS.md`; these persistent project guardrails are separate from on-demand skill instructions. Claude Code uses `.claude/skills`; Gemini CLI uses `.gemini/skills`. The generated files transform only metadata required by the host format; the canonical instruction body is preserved.
+
+## Muse Code usage
+
+The builder emits the 19 canonical skills under `.agents/skills/` and workspace-wide guardrails as `AGENTS.md` in `dist/platforms/muse-code/`. Copy both the generated `.agents/` directory and `AGENTS.md` into the root of the target project. Muse Code skill discovery, invocation and tool permissions remain controlled by the installed Muse Code version and its configuration. This repository verifies the generated package structure; it does not claim a live Muse Code installation or runtime invocation.
 
 ## Antigravity usage
 
