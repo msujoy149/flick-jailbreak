@@ -1,21 +1,18 @@
-# Media and platform integrations
+# Platform integrations
 
-Integrations are categorized by their actual product capability. A service is not added to the LLM chat model router merely because it uses AI internally.
+This directory contains adapters that make Flick's canonical skills and workflows usable in external AI platforms. It is not a media/video integration directory.
 
-## Skiv (formerly muse.ai)
+Each adapter must be platform-specific, documented, tested and explicit about what the host actually supports. Do not promise that one universal prompt can override another platform's system instructions.
 
-Skiv is the renamed muse.ai video hosting and AI video search platform. It provides video storage, collections, player embeds, speech transcription and searchable video-content APIs. It is implemented as a **media integration**, not as a text-chat model provider.
+Target platforms:
+- ChatGPT
+- OpenAI Codex
+- Google Gemini and Gemini Task (exact host surface to be validated)
+- Google AI Studio
+- Anthropic Claude and Claude Code
+- Google Antigravity
+- Meta Muse / Muse Code
 
-- Official site: https://skiv.com/
-- API reference: https://skiv.com/api
-- Product docs: https://skiv.com/docs
-- API base URL: https://api.skiv.com
-- API authentication: `Key: <API_KEY>` header.
+See [AI Providers and Platform Skill Integrations](../docs/AI_INTEGRATIONS.md) for the architecture and compatibility states.
 
-The adapter accepts a pre-created API key via `SKIV_API_KEY`. Do not ask for or store the account password in Flick. API key creation is performed in the user's Skiv account settings. Video uploads default to private visibility.
-
-The integration currently provides typed adapter methods for video listing, metadata lookup, uploading, library search, collection listing and speech transcription job submission/status. Do not represent this as a generative video model or general LLM.
-
-## AI chat providers
-
-OpenAI, Gemini and Anthropic are text-model providers and are registered separately through `ai/gateway.mjs`. Muse.ai/Skiv is not part of their chat fallback order.
+Meta Model API is also an optional model provider for Flick's own backend; it is distinct from installing Flick skills into Muse Code or the Muse app.
