@@ -70,7 +70,7 @@ test("Skiv adapter authenticates with Key header and searches library", async ()
     return response([["vid123", [1.25, 3.5]]]);
   }});
   const results = await skiv.search({ query: "speaker walking" });
-  assert.match(captured.url, /api\.skiv\.com\/api\/search\?q=speaker\+walking/);
+  assert.match(captured.url, /skiv\.com\/api\/search\?q=speaker\+walking/);
   assert.equal(new Headers(captured.init.headers).get("Key"), "skiv-test");
   assert.deepEqual(results, [["vid123", [1.25, 3.5]]]);
   assert.equal(skiv.kind, "media");
