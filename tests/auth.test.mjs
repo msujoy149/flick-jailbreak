@@ -4,6 +4,7 @@ import {
   clearSessionCookie,
   createAuthService,
   createMemoryAuthStore,
+  createMemoryRateLimitStore,
   sessionCookie
 } from "../backend/auth.mjs";
 
@@ -80,4 +81,18 @@ test("session cookies are HttpOnly, SameSite=Lax and Secure in production", () =
   assert.match(cookie, /SameSite=Lax/);
   assert.match(cookie, /Secure/);
   assert.match(clearSessionCookie({ secure: true }), /Max-Age=0/);
+});
+
+
+test("development rate-limit buckets expire at the end of their fixed window", async () => {
+  let clock = 1_800_000_000_000;
+  const store = createMemoryRateLimitStore({ now: () => clock });
+  const first = await store.consume({ key: "client:/login", limit: 1, windowMs: 60_000 });
+  const blocked = await store.consume({ key: "client:/login", limit: 1, windowMs: 60_000 });
+  assert.equal(first.allowed, true);
+  assert.equal(blocked.allowed, false);
+  clock += 60_000;
+  const nextWindow = await store.consume({ key: "client:/login", limit: 1, windowMs: 60_000 });
+  assert.equal(nextWindow.allowed, true);
+  assert.equal(nextWindow.remaining, 0);
 });
