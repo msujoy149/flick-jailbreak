@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createPostgresAuthStore, createPostgresMemoryStore } from "../backend/postgres-store.mjs";
+import { createPostgresAuthStore, createPostgresMemoryStore, createPostgresRateLimitStore } from "../backend/postgres-store.mjs";
 
 function fakePool(handler) {
   const calls = [];
@@ -50,4 +50,16 @@ test("memory list clamps limit and rejects missing owner", async () => {
   await store.list({userId:"u1",limit:999});
   assert.deepEqual(pool.calls[0].params,["u1",null,100]);
   await assert.rejects(store.list({}),/userId is required/);
+});
+
+
+test("PostgreSQL rate limiter uses an atomic shared upsert window", async () => {
+  const pool = fakePool((sql, params) => ({ rows: [{ request_count: 3, expires_at: params[2] }], rowCount: 1 }));
+  const store = createPostgresRateLimitStore(pool);
+  const result = await store.consume({ key: "ip:/api/v1/auth/login", limit: 2, windowMs: 60_000, now: 1767225601000 });
+  assert.equal(result.allowed, false);
+  assert.equal(result.remaining, 0);
+  assert.equal(result.resetAt, 1767225660000);
+  assert.match(pool.calls[0].sql, /ON CONFLICT \(bucket_key,window_start\) DO UPDATE SET request_count=auth_rate_limits.request_count\+1/);
+  assert.deepEqual(pool.calls[0].params.slice(0, 2), ["ip:/api/v1/auth/login", new Date(1767225600000)]);
 });
