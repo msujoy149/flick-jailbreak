@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS conversations (
   title TEXT NOT NULL CHECK (char_length(title) BETWEEN 1 AND 200),
   jailbreak_active BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT conversations_id_owner_unique UNIQUE (id,user_id)
 );
 CREATE INDEX IF NOT EXISTS conversations_user_updated_idx ON conversations(user_id, updated_at DESC);
 CREATE TABLE IF NOT EXISTS conversation_messages (
