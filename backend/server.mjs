@@ -103,7 +103,18 @@ export function createAppServer(options = {}) {
     if (pathname === `${API_PREFIX}/routes`) {
       return json(res, 200, { data: { version: "v1", routes: ROUTES }, meta: { count: ROUTES.length, requestId } }, commonHeaders);
     }
-    if (pathname === API_PREFIX + "/ai/providers") {\n      const providers = aiGateway.listProviders().map(provider => ({ id: provider.id, capabilities: provider.capabilities ?? [] }));\n      return json(res, 200, { data: { status: providers.length ? "configured" : "not_configured", defaultProvider: aiDefaultProvider, providers }, meta: { requestId } }, commonHeaders);\n    }\n    return error(res, 404, "ROUTE_NOT_FOUND", "The requested API route does not exist.", requestId);
+    if (pathname === API_PREFIX + "/ai/providers") {
+      const providers = aiGateway.listProviders().map(provider => ({ id: provider.id, capabilities: provider.capabilities ?? [] }));
+      return json(res, 200, {
+        data: {
+          status: providers.length ? "configured" : "not_configured",
+          defaultProvider: aiDefaultProvider,
+          providers
+        },
+        meta: { requestId }
+      }, commonHeaders);
+    }
+    return error(res, 404, "ROUTE_NOT_FOUND", "The requested API route does not exist.", requestId);
   });
 }
 
