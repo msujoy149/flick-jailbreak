@@ -12,7 +12,7 @@ export function createOpenAIEmbeddingService({ apiKey, model = DEFAULT_MODEL, ba
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const response = await fetchImpl(baseUrl.replace(/\\/$/, "") + "/embeddings", {
+        const response = await fetchImpl((baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl) + "/embeddings", {
           method: "POST",
           headers: { authorization: "Bearer " + apiKey, "content-type": "application/json" },
           body: JSON.stringify({ model, input: input.trim(), dimensions: DIMENSIONS, encoding_format: "float" }),
