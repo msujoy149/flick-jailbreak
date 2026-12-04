@@ -47,7 +47,7 @@ test("metadata and route catalogue are versioned", async () => {
     assert.equal(meta.body.data.apiVersion, "v1");
     assert.equal(meta.body.data.version, "2.0.0");
     assert.equal(routes.body.data.version, "v1");
-    assert.equal(routes.body.meta.count, 10);
+    assert.equal(routes.body.meta.count, 14);
   });
 });
 
@@ -372,4 +372,46 @@ test("AI chat enforces a per-user quota before provider execution", async () => 
     assert.equal(limited.body.error.code, "AI_QUOTA_EXCEEDED");
     assert.equal(calls, 1);
   }, { authService, rateLimitStore, aiGateway, aiRateLimit: { limit: 1, windowMs: 60_000 } });
+});
+
+
+test("conversation API creates and reads only authenticated owner history", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  const records = new Map();
+  const conversationStore = {
+    async create(value) { const item={...value,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),messages:[]};records.set(item.id,item);return item; },
+    async list({userId}) { return [...records.values()].filter(x=>x.userId===userId).map(({messages,...x})=>x); },
+    async appendMessage(value) { const item=records.get(value.conversationId);if(!item||item.userId!==value.userId)return null;const message={...value,createdAt:new Date().toISOString()};item.messages.push(message);return message; },
+    async get({userId,id}) { const item=records.get(id);return item?.userId===userId?item:null; }
+  };
+  await withServer(async base => {
+    await getJson(base,"/api/v1/auth/register",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"owner@example.com",password:"correct horse battery"})});
+    const login=await getJson(base,"/api/v1/auth/login",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"owner@example.com",password:"correct horse battery"})});
+    const cookie=login.response.headers.get("set-cookie").split(";")[0];
+    const created=await getJson(base,"/api/v1/conversations",{method:"POST",headers:{origin:"http://localhost:5173",cookie,"content-type":"application/json"},body:JSON.stringify({title:"Project planning",jailbreakActive:true})});
+    assert.equal(created.response.status,201);
+    const id=created.body.data.conversation.id;
+    const saved=await getJson(base,"/api/v1/conversations/messages",{method:"POST",headers:{origin:"http://localhost:5173",cookie,"content-type":"application/json"},body:JSON.stringify({conversationId:id,role:"user",content:"Remember this plan"})});
+    assert.equal(saved.response.status,201);
+    const loaded=await getJson(base,"/api/v1/conversations/messages?conversationId="+id,{headers:{origin:"http://localhost:5173",cookie}});
+    assert.equal(loaded.response.status,200);
+    assert.equal(loaded.body.data.conversation.messages[0].content,"Remember this plan");
+    const list=await getJson(base,"/api/v1/conversations",{headers:{origin:"http://localhost:5173",cookie}});
+    assert.equal(list.body.data.conversations.length,1);
+    const denied=await getJson(base,"/api/v1/conversations/messages?conversationId="+id,{headers:{origin:"http://localhost:5173"}});
+    assert.equal(denied.response.status,401);
+  },{authService,conversationStore});
+});
+
+test("conversation API fails closed when durable storage is not configured", async () => {
+  const authService=createAuthService({store:createMemoryAuthStore()});
+  const rateLimitStore=createMemoryRateLimitStore();
+  await withServer(async base=>{
+    await getJson(base,"/api/v1/auth/register",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"storage@example.com",password:"correct horse battery"})});
+    const login=await getJson(base,"/api/v1/auth/login",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"storage@example.com",password:"correct horse battery"})});
+    const cookie=login.response.headers.get("set-cookie").split(";")[0];
+    const result=await getJson(base,"/api/v1/conversations",{headers:{origin:"http://localhost:5173",cookie}});
+    assert.equal(result.response.status,503);
+    assert.equal(result.body.error.code,"CONVERSATION_STORE_NOT_CONFIGURED");
+  },{authService,rateLimitStore});
 });
