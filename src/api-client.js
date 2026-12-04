@@ -38,6 +38,10 @@ export function createApiClient({ baseUrl, fetchImpl = fetch } = {}) {
     register: ({ email, password, displayName }) => request("/auth/register", { method: "POST", body: { email, password, displayName } }),
     login: ({ email, password }) => request("/auth/login", { method: "POST", body: { email, password } }),
     me: () => request("/auth/me"),
+    listConversations: (limit = 50) => request("/conversations?limit=" + encodeURIComponent(String(limit))),
+    createConversation: ({ title, jailbreakActive = false }) => request("/conversations", { method: "POST", body: { title, jailbreakActive } }),
+    getConversation: id => request("/conversations/messages?conversationId=" + encodeURIComponent(id)),
+    appendConversationMessage: ({ conversationId, role, content }) => request("/conversations/messages", { method: "POST", body: { conversationId, role, content } }),
     logout: () => request("/auth/logout", { method: "POST", body: {} }),
     chat: ({ provider, model, messages, consent }) => request("/ai/chat", {
       method: "POST", body: { provider, model, messages, consent: consent === true }
