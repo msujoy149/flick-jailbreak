@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createAppServer } from "../backend/server.mjs";
+import { createAuthService, createMemoryAuthStore } from "../backend/auth.mjs";
 
-async function withServer(fn) {
-  const server = createAppServer({ allowedOrigins: ["http://localhost:5173"] });
+async function withServer(fn, options = {}) {
+  const server = createAppServer({ allowedOrigins: ["http://localhost:5173"], ...options });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   try {
@@ -46,7 +47,7 @@ test("metadata and route catalogue are versioned", async () => {
     assert.equal(meta.body.data.apiVersion, "v1");
     assert.equal(meta.body.data.version, "2.0.0");
     assert.equal(routes.body.data.version, "v1");
-    assert.equal(routes.body.meta.count, 5);
+    assert.equal(routes.body.meta.count, 9);
   });
 });
 
@@ -144,4 +145,79 @@ test("AI provider status reports not configured without exposing credentials", a
   } finally {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
   }
+});
+
+
+test("auth routes require an explicitly configured auth service", async () => {
+  await withServer(async base => {
+    const { response, body } = await getJson(base, "/api/v1/auth/me");
+    assert.equal(response.status, 503);
+    assert.equal(body.error.code, "AUTH_NOT_CONFIGURED");
+  });
+});
+
+test("registration, login, current-user and logout work through HttpOnly session cookies", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  await withServer(async base => {
+    const register = await getJson(base, "/api/v1/auth/register", {
+      method: "POST",
+      headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "test@example.com", password: "correct horse battery", displayName: "Tester" })
+    });
+    assert.equal(register.response.status, 201);
+    assert.equal(register.body.data.user.email, "test@example.com");
+    assert.equal("passwordHash" in register.body.data.user, false);
+
+    const login = await getJson(base, "/api/v1/auth/login", {
+      method: "POST",
+      headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "test@example.com", password: "correct horse battery" })
+    });
+    assert.equal(login.response.status, 200);
+    const cookie = login.response.headers.get("set-cookie");
+    assert.match(cookie, /flick_session=/);
+    assert.match(cookie, /HttpOnly/);
+    assert.match(cookie, /SameSite=Lax/);
+    const me = await getJson(base, "/api/v1/auth/me", { headers: { cookie: cookie.split(";")[0] } });
+    assert.equal(me.response.status, 200);
+    assert.equal(me.body.data.user.email, "test@example.com");
+
+    const logout = await getJson(base, "/api/v1/auth/logout", {
+      method: "POST",
+      headers: { origin: "http://localhost:5173", cookie: cookie.split(";")[0] }
+    });
+    assert.equal(logout.response.status, 200);
+    assert.match(logout.response.headers.get("set-cookie"), /Max-Age=0/);
+    const after = await getJson(base, "/api/v1/auth/me", { headers: { cookie: cookie.split(";")[0] } });
+    assert.equal(after.response.status, 401);
+  }, { authService });
+});
+
+test("auth endpoints reject unapproved origins", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  await withServer(async base => {
+    const { response, body } = await getJson(base, "/api/v1/auth/login", {
+      method: "POST",
+      headers: { origin: "https://attacker.example", "content-type": "application/json" },
+      body: JSON.stringify({ email: "test@example.com", password: "correct horse battery" })
+    });
+    assert.equal(response.status, 403);
+    assert.equal(body.error.code, "ORIGIN_NOT_ALLOWED");
+  }, { authService });
+});
+
+test("auth endpoints reject malformed and oversized JSON bodies", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  await withServer(async base => {
+    const malformed = await getJson(base, "/api/v1/auth/register", {
+      method: "POST", headers: { "content-type": "application/json" }, body: "{"
+    });
+    assert.equal(malformed.response.status, 400);
+    assert.equal(malformed.body.error.code, "INVALID_JSON");
+    const oversized = await getJson(base, "/api/v1/auth/register", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ payload: "x".repeat(17_000) })
+    });
+    assert.equal(oversized.response.status, 413);
+    assert.equal(oversized.body.error.code, "PAYLOAD_TOO_LARGE");
+  }, { authService });
 });
