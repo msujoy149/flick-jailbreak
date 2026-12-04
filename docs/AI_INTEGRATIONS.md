@@ -153,3 +153,20 @@ The backend now defines authenticated owner-scoped conversation endpoints:
 The PostgreSQL schema is in `database/migrations/0003_conversations.sql`; the adapter is `createPostgresConversationStore(pool)`. Queries scope reads, writes and deletes by authenticated user ID, and the message table enforces the conversation-owner pair with a composite foreign key. The API fails closed if durable storage is not injected.
 
 **Not yet production-wired:** `startServer()` does not create a PostgreSQL pool from environment variables. The host must inject a configured pool into `createAppServer({ authPool })` or `startServer({ authPool })`; production pool creation, migration execution, backup/restore and live database verification remain release blockers. The browser client exposes the conversation API helpers, but the workspace has not yet switched its history UI to server synchronization.
+
+
+## PostgreSQL production runtime (implemented; live database verification pending)
+
+The API CLI now initializes PostgreSQL before listening when `DATABASE_URL` is configured, and production startup fails closed if it is absent.
+
+- Runtime: `database/runtime.mjs`
+- Driver: optional `pg` peer dependency; install it in the deployment image with `npm install pg`.
+- Pool settings: `PG_POOL_MAX` (default 10, max 100), `PG_IDLE_TIMEOUT_MS` (default 30000), `PG_CONNECTION_TIMEOUT_MS` (default 5000), `PG_APPLICATION_NAME`.
+- TLS: `DATABASE_SSL=disable|require|verify-full`; production defaults to `verify-full`. Use `verify-full` when the database provider supplies a trusted CA chain.
+- Migrations: ordered SQL files under `database/migrations`; applied with a PostgreSQL advisory lock and SHA-256 checksum ledger in `schema_migrations`. An applied migration whose contents change stops startup.
+- Readiness: `GET /api/v1/health/ready` checks the database connection and returns HTTP 503 when it is unavailable.
+- Shutdown: SIGTERM/SIGINT stop accepting requests and close the pool after active requests finish.
+
+Required deployment secrets/configuration: `DATABASE_URL`, `DATABASE_SSL`, `CORS_ORIGINS`, provider API keys, and a same-site frontend/API deployment topology compatible with the HttpOnly `SameSite=Lax` session cookie.
+
+Operational requirements not yet implemented: managed backups/PITR, restore drills, connection-pool metrics, alerting, database role separation, network allowlisting, and a live PostgreSQL integration run. Do not mark production persistence LIVE VERIFIED until those checks pass.

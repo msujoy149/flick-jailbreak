@@ -6,6 +6,7 @@ import { dirname, resolve } from "node:path";
 import { createConfiguredAiGateway } from "../ai/gateway.mjs";
 import { clearSessionCookie, createAuthService, createMemoryRateLimitStore, sessionCookie } from "./auth.mjs";
 import { createPostgresAuthStore, createPostgresRateLimitStore, createPostgresConversationStore } from "./postgres-store.mjs";
+import { createPostgresPool, runPostgresMigrations, closePostgresPool } from "../database/runtime.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(await readFile(resolve(here, "../package.json"), "utf8"));
@@ -242,7 +243,11 @@ export function createAppServer(options = {}) {
       return json(res, 200, { data: { status: "ok", service: serviceName, requestId } }, commonHeaders);
     }
     if (pathname === `${API_PREFIX}/health/ready`) {
-      return json(res, 200, { data: { status: "ready", checks: { process: "ok", configuration: "ok" }, requestId } }, commonHeaders);
+      if (authPool) {
+        try { await authPool.query("SELECT 1"); }
+        catch { return json(res, 503, { data: { status: "not_ready", checks: { process: "ok", database: "error" }, requestId } }, commonHeaders); }
+      }
+      return json(res, 200, { data: { status: "ready", checks: { process: "ok", database: authPool ? "ok" : "not_configured" }, requestId } }, commonHeaders);
     }
     if (pathname === `${API_PREFIX}/meta`) {
       return json(res, 200, {
@@ -287,5 +292,34 @@ export function startServer(options = {}) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  startServer();
+  const production = process.env.NODE_ENV === "production";
+  let pool = null;
+  try {
+    if (process.env.DATABASE_URL || production) {
+      pool = await createPostgresPool();
+      await pool.query("SELECT 1");
+      const result = await runPostgresMigrations(pool);
+      process.stdout.write(`PostgreSQL ready; migrations checked: ${result.checked}; newly applied: ${result.applied.length}\n`);
+    }
+    if (production && !pool) throw new Error("Production startup requires DATABASE_URL.");
+    const server = startServer({ authPool: pool });
+    const shutdown = async signal => {
+      process.stdout.write(`Received ${signal}; shutting down gracefully\n`);
+      server.close(async () => {
+        try { await closePostgresPool(pool); process.exitCode = 0; }
+        catch (error) { process.stderr.write(`Database shutdown failed: ${error.message}\n`); process.exitCode = 1; }
+      });
+    };
+    process.once("SIGTERM", () => void shutdown("SIGTERM"));
+    process.once("SIGINT", () => void shutdown("SIGINT"));
+    server.on("error", async error => {
+      process.stderr.write(`API server error: ${error.message}\n`);
+      await closePostgresPool(pool).catch(() => {});
+      process.exitCode = 1;
+    });
+  } catch (error) {
+    process.stderr.write(`Flick API startup failed: ${error.message}\n`);
+    await closePostgresPool(pool).catch(() => {});
+    process.exitCode = 1;
+  }
 }

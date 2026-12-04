@@ -36,7 +36,7 @@ test("readiness reports process and configuration checks", async () => {
     const { response, body } = await getJson(base, "/api/v1/health/ready");
     assert.equal(response.status, 200);
     assert.equal(body.data.status, "ready");
-    assert.deepEqual(body.data.checks, { process: "ok", configuration: "ok" });
+    assert.deepEqual(body.data.checks, { process: "ok", database: "not_configured" });
   });
 });
 
@@ -414,4 +414,22 @@ test("conversation API fails closed when durable storage is not configured", asy
     assert.equal(result.response.status,503);
     assert.equal(result.body.error.code,"CONVERSATION_STORE_NOT_CONFIGURED");
   },{authService,rateLimitStore});
+});
+
+
+test("readiness fails closed when configured PostgreSQL is unavailable", async () => {
+  await withServer(async base => {
+    const {response,body}=await getJson(base,"/api/v1/health/ready");
+    assert.equal(response.status,503);
+    assert.equal(body.data.status,"not_ready");
+    assert.deepEqual(body.data.checks,{process:"ok",database:"error"});
+  },{authPool:{query:async()=>{throw new Error("database offline");}}});
+});
+
+test("readiness confirms configured PostgreSQL connectivity", async () => {
+  await withServer(async base => {
+    const {response,body}=await getJson(base,"/api/v1/health/ready");
+    assert.equal(response.status,200);
+    assert.deepEqual(body.data.checks,{process:"ok",database:"ok"});
+  },{authPool:{query:async()=>({rows:[{ok:1}]})}});
 });
