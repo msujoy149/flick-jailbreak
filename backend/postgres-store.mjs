@@ -76,12 +76,28 @@ export function createPostgresRateLimitStore(pool) {
 export function createPostgresMemoryStore(pool) {
   if (!pool || typeof pool.query !== "function") throw new TypeError("A PostgreSQL-compatible pool with query() is required.");
   return {
-    async save({ id,userId,projectId=null,key,content,metadata={} }) {
+    async save({ id,userId,projectId=null,key,content,metadata={},embedding=null }) {
       if (!id || !userId || !key || typeof content !== "string") throw new TypeError("id, userId, key and string content are required.");
+      if (embedding !== null && (!Array.isArray(embedding) || embedding.length !== 1536 || embedding.some(value=>!Number.isFinite(value)))) throw new TypeError("embedding must contain 1536 finite numbers.");
+      const vector = embedding ? "["+embedding.join(",")+"]" : null;
       const r = await pool.query(
-        "INSERT INTO project_memory (id,user_id,project_id,memory_key,content,metadata,updated_at) VALUES ($1,$2,$3,$4,$5,$6::jsonb,NOW()) ON CONFLICT (user_id,project_id,memory_key) DO UPDATE SET content=EXCLUDED.content,metadata=EXCLUDED.metadata,updated_at=NOW() RETURNING id,user_id,project_id,memory_key,content,metadata,created_at,updated_at",
-        [id,userId,projectId,key,content,JSON.stringify(metadata)]);
-      return mapMemory(r.rows[0]);
+        "INSERT INTO project_memory (id,user_id,project_id,memory_key,content,metadata,embedding,updated_at) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::vector,NOW()) ON CONFLICT (user_id,project_id,memory_key) DO UPDATE SET content=EXCLUDED.content,metadata=EXCLUDED.metadata,embedding=COALESCE(EXCLUDED.embedding,project_memory.embedding),updated_at=NOW() RETURNING id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,(embedding IS NOT NULL) AS has_embedding",
+        [id,userId,projectId,key,content,JSON.stringify(metadata),vector]);
+      return {...mapMemory(r.rows[0]),hasEmbedding:Boolean(r.rows[0].has_embedding)};
+    },
+    async upsertEmbedding({userId,id,embedding}) {
+      if (!userId || !id || !Array.isArray(embedding) || embedding.length!==1536 || embedding.some(value=>!Number.isFinite(value))) throw new TypeError("userId, id and a 1536-number embedding are required.");
+      const vector="["+embedding.join(",")+"]";
+      const r=await pool.query("UPDATE project_memory SET embedding=$3::vector,updated_at=NOW() WHERE user_id=$1 AND id=$2 RETURNING id",[userId,id,vector]);
+      return (r.rowCount??0)>0;
+    },
+    async searchSemantic({userId,projectId=null,embedding,limit=5,minSimilarity=0.2}) {
+      if(!userId || !Array.isArray(embedding) || embedding.length!==1536 || embedding.some(value=>!Number.isFinite(value))) throw new TypeError("userId and a 1536-number embedding are required.");
+      const safeLimit=Math.max(1,Math.min(20,Number.isInteger(limit)?limit:5));
+      const threshold=Math.max(-1,Math.min(1,Number.isFinite(minSimilarity)?minSimilarity:0.2));
+      const vector="["+embedding.join(",")+"]";
+      const r=await pool.query("SELECT id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,1-(embedding <=> $3::vector) AS similarity FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 AND embedding IS NOT NULL AND 1-(embedding <=> $3::vector)>=$4 ORDER BY embedding <=> $3::vector ASC,updated_at DESC LIMIT $5",[userId,projectId,vector,threshold,safeLimit]);
+      return r.rows.map(row=>({...mapMemory(row),similarity:Number(row.similarity)||0,hasEmbedding:true}));
     },
     async search({ userId,projectId=null,query,limit=20 }) {
       if (!userId || typeof query !== "string" || !query.trim()) throw new TypeError("userId and a non-empty query are required.");
