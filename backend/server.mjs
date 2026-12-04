@@ -194,7 +194,8 @@ export function createAppServer(options = {}) {
             try {
               const vector = await embeddingService.embed(query);
               memories = await memoryStore.searchSemantic({ userId: user.id, projectId, embedding: vector, limit });
-              retrieval = "postgres-vector";
+              if (memories.length) retrieval = "postgres-vector";
+              else memories = await memoryStore.search({ userId: user.id, projectId, query, limit });
             } catch {
               memories = await memoryStore.search({ userId: user.id, projectId, query, limit });
             }
@@ -331,6 +332,7 @@ export function createAppServer(options = {}) {
               try {
                 const vector = await embeddingService.embed(lastUserMessage.slice(0, 240));
                 result = await memoryStore.searchSemantic({ userId: user.id, projectId: null, embedding: vector, limit: 5 });
+                if (!result.length) result = await memoryStore.search({ userId: user.id, projectId: null, query: lastUserMessage.slice(0, 240), limit: 5 });
               } catch {
                 result = await memoryStore.search({ userId: user.id, projectId: null, query: lastUserMessage.slice(0, 240), limit: 5 });
               }
