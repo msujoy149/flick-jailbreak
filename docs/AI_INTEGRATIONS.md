@@ -186,3 +186,8 @@ All endpoints require a valid HttpOnly session, approved Origin, shared rate-lim
 **User control boundary:** this is an explicit memory store, not automatic transcript mining or semantic inference. A client or future UI must only call the save endpoint after the user intentionally chooses to save a fact. Conversation history is not automatically copied into memory. Memory review, edit UX, semantic retrieval/ranking, embeddings, retention controls and browser integration are separate follow-up work.
 
 Verification currently covers API behavior with test doubles and the existing PostgreSQL adapter query tests. A live PostgreSQL run and browser end-to-end validation are still required before production claims.
+
+
+## Memory management UI and retrieval (Phase 6)
+
+The Settings page provides an authenticated memory manager to list, search, explicitly save, edit (upsert by key), and delete saved memories. The UI clears its in-memory list on sign-out/account change and never stores memory content in local storage. Search uses PostgreSQL `to_tsvector` / `plainto_tsquery` with `ts_rank`, scoped to the authenticated owner and optional project. This is ranked full-text retrieval, not embedding/vector semantic search. Automatic transcript mining remains disabled; only an explicit user save creates a memory. Live database and browser E2E verification remain required.
