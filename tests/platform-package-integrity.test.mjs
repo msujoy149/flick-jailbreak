@@ -1,0 +1,116 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir, access } from "node:fs/promises";
+import path from "node:path";
+import { inflateRawSync } from "node:zlib";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const registry = JSON.parse(await readFile(path.join(root, "skills/registry.json"), "utf8"));
+const dist = path.join(root, "dist/platforms");
+
+function crc32(buffer) {
+  let crc = 0xffffffff;
+  for (const byte of buffer) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function readZipEntries(zip) {
+  const entries = new Map();
+  let offset = 0;
+  while (offset + 4 <= zip.length && zip.readUInt32LE(offset) === 0x04034b50) {
+    const method = zip.readUInt16LE(offset + 8);
+    const expectedCrc = zip.readUInt32LE(offset + 14);
+    const compressedSize = zip.readUInt32LE(offset + 18);
+    const uncompressedSize = zip.readUInt32LE(offset + 22);
+    const nameLength = zip.readUInt16LE(offset + 26);
+    const extraLength = zip.readUInt16LE(offset + 28);
+    const nameStart = offset + 30;
+    const dataStart = nameStart + nameLength + extraLength;
+    const name = zip.toString("utf8", nameStart, nameStart + nameLength);
+    const compressed = zip.subarray(dataStart, dataStart + compressedSize);
+    assert.equal(method, 8, name + " must use ZIP deflate compression");
+    const content = inflateRawSync(compressed);
+    assert.equal(content.length, uncompressedSize, name + " size mismatch");
+    assert.equal(crc32(content), expectedCrc, name + " CRC mismatch");
+    entries.set(name, content.toString("utf8"));
+    offset = dataStart + compressedSize;
+  }
+  assert.ok(entries.size > 0, "ZIP must contain at least one readable local file entry");
+  assert.equal(zip.readUInt32LE(zip.length - 22), 0x06054b50, "ZIP end-of-central-directory record missing");
+  return entries;
+}
+
+const slug = skill => (skill.id + "-" + skill.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const stripFrontmatter = source => source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "").trim();
+
+test("canonical registry retains all 19 baseline skills with unique IDs and entrypoints", () => {
+  assert.equal(registry.baselineCount, 19);
+  assert.equal(registry.skills.filter(skill => skill.tier === "baseline").length, 19);
+  assert.equal(new Set(registry.skills.map(skill => skill.id)).size, registry.skills.length);
+  assert.equal(new Set(registry.skills.map(skill => skill.entrypoint)).size, registry.skills.length);
+});
+
+test("generated platform manifest lists supported targets without claiming live verification", async () => {
+  const manifest = JSON.parse(await readFile(path.join(dist, "manifest.json"), "utf8"));
+  const ids = manifest.targets.map(target => target.id);
+  for (const required of ["codex", "claude-code", "muse-code", "gemini-cli", "gemini-app", "antigravity"]) {
+    assert.ok(ids.includes(required), "missing generated target: " + required);
+  }
+  assert.ok(manifest.targets.every(target => target.liveVerified === false), "build must not claim runtime verification");
+});
+
+test("directory exports contain every canonical skill and preserve each instruction body", async () => {
+  const targets = [
+    ["codex", ".agents/skills", "SKILL.md"],
+    ["claude-code", ".claude/skills", "SKILL.md"],
+    ["muse-code", ".agents/skills", "SKILL.md"],
+    ["gemini-cli", ".gemini/skills", "SKILL.md"],
+    ["gemini-app", "skills", "SKILL.md"],
+    ["antigravity", ".agents/skills", "SKILL.md"]
+  ];
+  for (const [platform, rootDir, filename] of targets) {
+    const base = path.join(dist, platform, rootDir);
+    const folders = await readdir(base, { withFileTypes: true });
+    const skillFolders = folders.filter(entry => entry.isDirectory()).map(entry => entry.name);
+    assert.equal(skillFolders.length, registry.skills.length, platform + " skill count");
+    for (const skill of registry.skills) {
+      const generated = await readFile(path.join(base, slug(skill), filename), "utf8");
+      const original = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
+      assert.match(generated, /^---\nname: [a-z0-9-]+\ndescription: ".+"\n---\n/, platform + " metadata: " + skill.id);
+      assert.ok(generated.includes(stripFrontmatter(original)), platform + " instruction body changed: " + skill.id);
+    }
+  }
+});
+
+test("Claude App and ChatGPT ZIP exports contain 19 valid, intact skill archives each", async () => {
+  for (const [platform, expectedFile] of [["claude-app", "skill.md"], ["chatgpt", "SKILL.md"]]) {
+    const zipDir = path.join(dist, platform, "zips");
+    const archives = (await readdir(zipDir)).filter(name => name.endsWith(".zip"));
+    assert.equal(archives.length, registry.skills.length, platform + " archive count");
+    for (const skill of registry.skills) {
+      const archive = await readFile(path.join(zipDir, slug(skill) + ".zip"));
+      const entries = readZipEntries(archive);
+      assert.equal(entries.size, 1, platform + " archive must contain exactly one skill file");
+      const [[entryName, content]] = entries;
+      assert.ok(entryName.endsWith("/" + expectedFile), platform + " wrong skill filename");
+      assert.match(content, /^---\nname: [a-z0-9-]+\ndescription: ".+"\n---\n/);
+      const original = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
+      assert.ok(content.includes(stripFrontmatter(original)), platform + " content mismatch: " + skill.id);
+    }
+  }
+});
+
+test("Google AI Studio prompt pack and Antigravity/Muse workspace guidance are present", async () => {
+  const aiStudio = path.join(dist, "google-ai-studio");
+  await access(path.join(aiStudio, "PROJECT_INSTRUCTIONS.md"));
+  const prompts = (await readdir(path.join(aiStudio, "prompts"))).filter(name => name.endsWith(".md"));
+  assert.equal(prompts.length, registry.skills.length);
+  for (const platform of ["antigravity", "muse-code"]) {
+    const guidance = await readFile(path.join(dist, platform, "AGENTS.md"), "utf8");
+    assert.ok(guidance.trim().length > 100, platform + " workspace guidance is unexpectedly empty");
+  }
+});
