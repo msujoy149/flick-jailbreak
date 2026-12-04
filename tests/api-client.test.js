@@ -51,3 +51,17 @@ test("API errors retain safe status and request identifiers", async () => {
   });
   await assert.rejects(client.me(), error => error.status === 401 && error.code === "AUTH_REQUIRED" && error.requestId === "req-1");
 });
+
+
+test("persistent conversation helpers use encoded IDs and authenticated JSON requests", async () => {
+  const calls=[];
+  const client=createApiClient({baseUrl:"https://api.example.com",fetchImpl:async(url,options)=>{
+    calls.push({url,options});
+    return new Response(JSON.stringify({data:{conversation:{id:"c1"},message:{id:"m1"}}}),{status:200});
+  }});
+  await client.getConversation("id/with spaces");
+  await client.appendConversationMessage({conversationId:"c1",role:"user",content:"hello"});
+  assert.equal(calls[0].url,"https://api.example.com/api/v1/conversations/messages?conversationId=id%2Fwith%20spaces");
+  assert.equal(JSON.parse(calls[1].options.body).conversationId,"c1");
+  assert.equal(calls[1].options.credentials,"include");
+});
