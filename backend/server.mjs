@@ -76,6 +76,7 @@ export function createAppServer(options = {}) {
     const corsHeaders = {};
     if (origin && allowedOrigins.has(origin)) {
       corsHeaders["access-control-allow-origin"] = origin;
+      corsHeaders["access-control-allow-credentials"] = "true";
       corsHeaders["access-control-allow-methods"] = "GET, HEAD, POST, OPTIONS";
       corsHeaders["access-control-allow-headers"] = "content-type, x-request-id";
       corsHeaders.vary = "Origin";
