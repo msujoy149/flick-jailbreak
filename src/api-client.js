@@ -6,7 +6,7 @@ export function normalizeApiBase(value, fallback = globalThis.location?.origin ?
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
     throw new TypeError("Use a valid HTTP(S) API URL without credentials, query strings or fragments.");
   }
-  return url.origin + url.pathname.replace(/\\/+$/, "");
+  return url.origin + url.pathname.replace(/\/+$/, "");
 }
 
 export function createApiClient({ baseUrl, fetchImpl = fetch } = {}) {
