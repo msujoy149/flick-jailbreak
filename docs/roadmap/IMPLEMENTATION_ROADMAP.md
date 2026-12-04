@@ -1,15 +1,15 @@
 # Implementation Roadmap
 
-**Project version:** 2.0.0 · **Status:** Proposed sequence
+**Project version:** 2.0.0 · **Status:** Active; early frontend foundation committed
 
 Progress is evidence-driven. A phase may be marked complete only after its exit criteria pass.
 
 | Phase | Scope | Exit criteria |
 |---|---|---|
 | 0 | Foundation and governance | Baseline requirements, registry, license policy, CI conventions, architecture and risk records reviewed |
-| 1 | Product discovery and UI/UX | Information architecture, wireframes, visual direction, design tokens and design acceptance agreed |
-| 2 | Technical foundation | Stack chosen, app scaffold, lint/type/test/build, CI and security checks working |
-| 3 | Core application shell | Navigation, dashboard, settings, responsive shell, accessibility checks |
+| 1 | Product discovery and UI/UX | Design brief and first shell preview committed; formal visual/accessibility review remains open |
+| 2 | Technical foundation | Static Node.js scaffold, unit tests, build script and application CI committed; backend stack/security tooling still open |
+| 3 | Core application shell | Initial responsive navigation/dashboard/settings preview committed; E2E, browser matrix and accessibility verification pending |
 | 4 | Chat and project workspace | Sessions, history, attachments, project context, prompts and export |
 | 5 | Skill/agent engine | Manifest contracts, loader, permissions, evaluation, 19 baseline skill specifications and staged implementation |
 | 6 | Provider and platform adapters | Per-adapter capability matrix, setup guide, real compatibility tests |
