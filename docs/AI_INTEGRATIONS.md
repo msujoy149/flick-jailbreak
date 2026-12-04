@@ -206,3 +206,16 @@ Backend environment:
 - `OPENAI_API_KEY` — backend-only embedding credential.
 - `MEMORY_EMBEDDING_MODEL` — optional model override; default `text-embedding-3-small`.
 - `OPENAI_BASE_URL` — optional OpenAI-compatible API base URL.
+
+
+## Memory embedding backfill and lifecycle (Phase 9)
+
+Migration `0005_memory_embedding_lifecycle.sql` tracks `pending`, `ready`, and `failed` embedding states, attempt counts, a bounded last-error field, and a partial index for resumable work. Existing vector rows are marked ready; existing memories without vectors remain pending. The CLI `npm run backfill:memory` processes pending/failed records in bounded batches, uses the configured backend embedding service, persists success/failure state, and can resume safely after interruption.
+
+Examples:
+- Preview candidate records without calling the embedding provider: `npm run backfill:memory -- --dry-run`
+- Run small batches: `npm run backfill:memory -- --batch-size=10 --pause-ms=500`
+- Bound a maintenance run: `npm run backfill:memory -- --max-records=100`
+- Adjust retry ceiling: `npm run backfill:memory -- --max-attempts=5`
+
+The CLI requires `DATABASE_URL`, the pg runtime package, the pgvector extension and backend-only `OPENAI_API_KEY`. Embedding requests are sequential with a configurable pause; no automatic unlimited retries occur. Failed records retain a bounded error message and can be retried by rerunning the CLI while below the attempt ceiling. No backfill is automatically run during API startup.
