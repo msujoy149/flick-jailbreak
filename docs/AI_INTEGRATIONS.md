@@ -170,3 +170,19 @@ The API CLI now initializes PostgreSQL before listening when `DATABASE_URL` is c
 Required deployment secrets/configuration: `DATABASE_URL`, `DATABASE_SSL`, `CORS_ORIGINS`, provider API keys, and a same-site frontend/API deployment topology compatible with the HttpOnly `SameSite=Lax` session cookie.
 
 Operational requirements not yet implemented: managed backups/PITR, restore drills, connection-pool metrics, alerting, database role separation, network allowlisting, and a live PostgreSQL integration run. Do not mark production persistence LIVE VERIFIED until those checks pass.
+
+
+## Explicit persistent memory API (Phase 5 foundation)
+
+The authenticated API now exposes owner-scoped CRUD for explicitly saved memories:
+
+- `GET /api/v1/memory?limit=50&projectId=...` — list memories for the signed-in owner and optional project scope.
+- `POST /api/v1/memory` — explicitly save or update a memory by `key`; accepts `content`, optional `projectId` and JSON `metadata`.
+- `GET /api/v1/memory/item?key=...` — retrieve one memory within the owner and project scope.
+- `DELETE /api/v1/memory/item` — delete by memory `id` in the authenticated owner scope.
+
+All endpoints require a valid HttpOnly session, approved Origin, shared rate-limit storage and the configured PostgreSQL memory store. The API enforces input-size limits and never permits a caller to choose the owner ID. Upsert uniqueness is scoped by user, project and key.
+
+**User control boundary:** this is an explicit memory store, not automatic transcript mining or semantic inference. A client or future UI must only call the save endpoint after the user intentionally chooses to save a fact. Conversation history is not automatically copied into memory. Memory review, edit UX, semantic retrieval/ranking, embeddings, retention controls and browser integration are separate follow-up work.
+
+Verification currently covers API behavior with test doubles and the existing PostgreSQL adapter query tests. A live PostgreSQL run and browser end-to-end validation are still required before production claims.
