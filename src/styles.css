@@ -153,3 +153,20 @@ footer{border-top:1px solid #252e40;margin-top:30px;padding-top:17px;color:var(-
 .reduced-motion *,html.reduced-motion *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 @media(max-width:900px){.code-lab-grid,.security-grid{grid-template-columns:1fr}}
 @media(max-width:580px){.code-form-panel,.output-panel,.security-grid>.panel{padding:15px}.form-actions{flex-wrap:wrap}.prompt-output{font-size:10px}}
+
+/* Developer Tools local utility workspace */
+.dev-tool-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 13px}
+.dev-tool-tab{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:9px;padding:10px 14px;font:600 10px "DM Sans",sans-serif;cursor:pointer}
+.dev-tool-tab.active{background:var(--surface2);border-color:var(--primary);color:var(--text);box-shadow:0 0 0 2px #8e82ff18}
+.dev-tool-workspace{max-width:980px}
+.dev-tool-panel{padding:22px}
+.dev-tool-panel[hidden]{display:none}
+.dev-tool-panel textarea,.dev-tool-panel>input{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);padding:12px;font:11px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;outline:0;resize:vertical}
+.dev-tool-panel :is(textarea,input):focus{border-color:var(--primary);box-shadow:0 0 0 3px #8e82ff1a}
+.tool-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tool-result{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);font-size:10px;color:var(--muted);margin:12px 0}
+.tool-result[data-kind=success]{color:var(--success,#69c9a4);border-color:#4caa803d}
+.tool-result[data-kind=error]{color:var(--danger,#ff8585);border-color:#e36b6b55}
+.tool-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;min-height:100px;padding:14px;border-radius:9px;border:1px solid var(--line);background:#0d121c;color:#cbd4e4;font:11px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
+.dev-tool-panel>button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:580px){.dev-tool-panel{padding:14px}.dev-tool-tab{flex:1 1 calc(50% - 7px)}}
