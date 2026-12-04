@@ -96,8 +96,10 @@ export function createAppServer(options = {}) {
     }
 
     let pathname;
+    let requestUrl;
     try {
-      pathname = new URL(req.url ?? "/", "http://localhost").pathname.replace(/\/$/, "") || "/";
+      requestUrl = new URL(req.url ?? "/", "http://localhost");
+      pathname = requestUrl.pathname.replace(/\/$/, "") || "/";
     } catch {
       return error(res, 400, "INVALID_URL", "The request URL is invalid.", requestId, undefined);
     }
@@ -152,7 +154,7 @@ export function createAppServer(options = {}) {
     }
     if (pathname.startsWith(`${API_PREFIX}/conversations`)) {
       if (!authService) return error(res, 503, "AUTH_NOT_CONFIGURED", "Authentication storage is not configured.", requestId);
-      if (!conversationStore) return error(res, 503, "CONVERSATION_STORE_NOT_CONFIGURED", "Persistent conversation storage is not configured.", requestId);
+      if (!conversationStore) return error(res, 503, "CONVERSATION_STORE_NOT_CONFIGURED", "Persistent conversation storage is not configured.", requestId);\n      if (!rateLimitStore) return error(res, 503, "RATE_LIMIT_NOT_CONFIGURED", "A shared conversation rate-limit store is required.", requestId);
       if (!origin || !allowedOrigins.has(origin)) return error(res, 403, "ORIGIN_NOT_ALLOWED", "Conversation requests require an approved browser origin.", requestId);
       const token = readCookie(req, authService.cookieName ?? "flick_session");
       let user;
