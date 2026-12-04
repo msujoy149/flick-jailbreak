@@ -74,3 +74,13 @@ test("Settings exposes a locally persisted reduced-motion preference and reset",
   assert.match(main, /flick-reduced-motion/);
   assert.match(html, /id="reset-preferences"/);
 });
+
+test("Developer Tools provides four browser-local utilities with no network execution", () => {
+  for (const id of ["json-format","json-minify","json-validate","base64-encode","base64-decode","url-parse","regex-test"]) assert.ok(html.includes('id="'+id+'"'),id);
+  assert.match(main,/JSON\.stringify\(JSON\.parse/);
+  assert.match(main,/new TextEncoder\(\)/);
+  assert.match(main,/new URL\(/);
+  assert.match(main,/new RegExp\(/);
+  assert.match(html,/No request was sent/);
+  assert.match(html,/Local processing only/);
+});
