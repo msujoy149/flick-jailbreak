@@ -16,7 +16,10 @@ const built=[];
 const antigravityRules=await readFile(path.join(root,"platforms/antigravity/AGENTS.md"),"utf8");
 for (const target of targets) {
  const outRoot=path.join(root,"dist","platforms",target.id,target.root);
- if(target.id==="antigravity") await writeFile(path.join(root,"dist","platforms",target.id,"AGENTS.md"),antigravityRules);
+ if(target.id==="antigravity") {
+  await mkdir(path.join(root,"dist","platforms",target.id),{recursive:true});
+  await writeFile(path.join(root,"dist","platforms",target.id,"AGENTS.md"),antigravityRules);
+ }
  for (const skill of registry.skills) {
   const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
   const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
