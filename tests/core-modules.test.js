@@ -107,3 +107,14 @@ test("the More Modules baseline contains exactly nineteen unique specialist skil
   assert.deepEqual(baseline.map(skill => skill.id), Array.from({ length: 19 }, (_, i) => "FSK-" + String(i + 1).padStart(3, "0")));
   assert.equal(new Set(baseline.map(skill => skill.name)).size, 19);
 });
+
+
+test("Settings can inspect the backend AI gateway without collecting provider secrets", () => {
+  assert.match(html, /id="ai-api-base"/);
+  assert.match(html, /id="check-ai-gateway"/);
+  assert.match(html, /id="ai-gateway-status"/);
+  assert.match(main, /\/api\/v1\/ai\/providers/);
+  assert.match(main, /credentials:"omit"/);
+  assert.match(main, /No chat content is sent/);
+  assert.doesNotMatch(html, /id="(?:openai|gemini|anthropic)-api-key"/);
+});
