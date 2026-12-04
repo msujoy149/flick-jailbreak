@@ -483,6 +483,33 @@ test("memory search prefers owner-scoped vector similarity and reports the retri
  },{authService,rateLimitStore,memoryStore,embeddingService});
 });
 
+test("memory reindex endpoint backfills only the authenticated owner's missing embeddings in bounded batches",async()=>{
+ const authService=createAuthService({store:createMemoryAuthStore()});
+ const pending=[{id:"m1",key:"language",content:"Bangla",projectId:null},{id:"m2",key:"region",content:"Khulna",projectId:null}];
+ const saved=[];
+ const memoryStore={
+  listWithoutEmbedding:async({userId,limit})=>{assert.equal(userId,ownerId);return pending.slice(0,limit);},
+  upsertEmbedding:async({userId,id,embedding})=>{assert.equal(userId,ownerId);saved.push({id,embedding});return true;},
+  embeddingStatus:async({userId})=>{assert.equal(userId,ownerId);return {total:2,indexed:saved.length,pending:2-saved.length};}
+ };
+ let ownerId;
+ const embeddingService={embed:async text=>{assert.ok(text.length>0);return Array(1536).fill(0.05);}};
+ await withServer(async base=>{
+  await getJson(base,"/api/v1/auth/register",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"backfill@example.com",password:"correct horse battery"})});
+  const login=await getJson(base,"/api/v1/auth/login",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"backfill@example.com",password:"correct horse battery"})});
+  ownerId=login.body.data.user.id;
+  const headers={origin:"http://localhost:5173",cookie:login.response.headers.get("set-cookie").split(";")[0],"content-type":"application/json"};
+  const status=await getJson(base,"/api/v1/memory/index-status",{headers});
+  assert.equal(status.body.data.status.pending,2);
+  const result=await getJson(base,"/api/v1/memory/reindex",{method:"POST",headers,body:JSON.stringify({limit:2})});
+  assert.equal(result.response.status,200);
+  assert.deepEqual({processed:result.body.data.processed,indexed:result.body.data.indexed,failed:result.body.data.failed,hasMore:result.body.data.hasMore},{processed:2,indexed:2,failed:0,hasMore:false});
+  assert.equal(saved.length,2);
+  const invalid=await getJson(base,"/api/v1/memory/reindex",{method:"POST",headers,body:JSON.stringify({limit:11})});
+  assert.equal(invalid.response.status,400);
+ },{authService,rateLimitStore:createMemoryRateLimitStore(),memoryStore,embeddingService});
+});
+
 test("persistent memory API requires explicit save and scopes every operation to its owner", async () => {
   const authService=createAuthService({store:createMemoryAuthStore()});
   const records=new Map();
