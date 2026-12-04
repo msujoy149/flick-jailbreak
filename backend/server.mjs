@@ -243,7 +243,11 @@ export function createAppServer(options = {}) {
       return json(res, 200, { data: { status: "ok", service: serviceName, requestId } }, commonHeaders);
     }
     if (pathname === `${API_PREFIX}/health/ready`) {
-      return json(res, 200, { data: { status: "ready", checks: { process: "ok", configuration: "ok" }, requestId } }, commonHeaders);
+      if (authPool) {
+        try { await authPool.query("SELECT 1"); }
+        catch { return json(res, 503, { data: { status: "not_ready", checks: { process: "ok", database: "error" }, requestId } }, commonHeaders); }
+      }
+      return json(res, 200, { data: { status: "ready", checks: { process: "ok", database: authPool ? "ok" : "not_configured" }, requestId } }, commonHeaders);
     }
     if (pathname === `${API_PREFIX}/meta`) {
       return json(res, 200, {
