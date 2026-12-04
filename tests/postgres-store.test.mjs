@@ -114,3 +114,26 @@ test("conversation store rejects invalid messages and missing owners", async () 
   await assert.rejects(store.list({}),/userId is required/);
   await assert.rejects(store.appendMessage({id:"m",conversationId:"c",userId:"u",role:"system",content:"x"}),/valid message/);
 });
+
+
+test("memory save validates and stores 1536-dimensional embeddings",async()=>{
+ const row={id:"m1",user_id:"u1",project_id:null,memory_key:"language",content:"Bangla",metadata:{},created_at:"2026-01-01T00:00:00Z",updated_at:"2026-01-02T00:00:00Z",has_embedding:true};
+ const pool=fakePool(()=>({rows:[row],rowCount:1}));
+ const vector=Array(1536).fill(0.01);
+ const saved=await createPostgresMemoryStore(pool).save({id:"m1",userId:"u1",key:"language",content:"Bangla",embedding:vector});
+ assert.equal(saved.hasEmbedding,true);
+ assert.equal(pool.calls[0].params[6],"["+vector.join(",")+"]");
+ await assert.rejects(createPostgresMemoryStore(pool).save({id:"m2",userId:"u1",key:"x",content:"y",embedding:[1]}),/1536/);
+});
+
+test("semantic memory search uses cosine distance and owner/project constraints",async()=>{
+ const row={id:"m1",user_id:"u1",project_id:null,memory_key:"language",content:"Bangla",metadata:{},created_at:"2026-01-01T00:00:00Z",updated_at:"2026-01-02T00:00:00Z",similarity:"0.91"};
+ const pool=fakePool(()=>({rows:[row],rowCount:1}));
+ const vector=Array(1536).fill(0.02);
+ const found=await createPostgresMemoryStore(pool).searchSemantic({userId:"u1",embedding:vector,limit:5,minSimilarity:0.25});
+ assert.equal(found[0].similarity,0.91);
+ assert.deepEqual(pool.calls[0].params.slice(0,2),["u1",null]);
+ assert.match(pool.calls[0].sql,/embedding <=> \\$3::vector/);
+ assert.ok(pool.calls[0].sql.includes("user_id=$1"));
+ assert.equal(pool.calls[0].params[3],0.25);
+});
