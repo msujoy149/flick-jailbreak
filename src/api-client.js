@@ -49,8 +49,8 @@ export function createApiClient({ baseUrl, fetchImpl = fetch } = {}) {
     saveMemory: ({ key, content, projectId = null, metadata = {} }) => request("/memory", { method: "POST", body: { key, content, projectId, metadata } }),
     deleteMemory: id => request("/memory/item", { method: "DELETE", body: { id } }),
     logout: () => request("/auth/logout", { method: "POST", body: {} }),
-    chat: ({ provider, model, messages, consent }) => request("/ai/chat", {
-      method: "POST", body: { provider, model, messages, consent: consent === true }
+    chat: ({ provider, model, messages, consent, useMemory = false }) => request("/ai/chat", {
+      method: "POST", body: { provider, model, messages, consent: consent === true, useMemory: useMemory === true }
     })
   };
 }

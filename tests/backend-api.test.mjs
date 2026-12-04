@@ -320,6 +320,48 @@ test("AI chat sends only validated conversation data after consent and returns b
   }, { authService, rateLimitStore, aiGateway });
 });
 
+test("AI chat injects only explicitly requested owner-scoped saved memories as untrusted context", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  const received = [];
+  const aiGateway = { complete: async request => { received.push(request); return { provider:"openai",model:"gpt-test",text:"memory-aware reply" }; } };
+  const memoryCalls = [];
+  const memoryStore = { search: async args => { memoryCalls.push(args); return [{ key:"language",content:"The user prefers Bangla." }]; } };
+  const rateLimitStore = createMemoryRateLimitStore();
+  await withServer(async base => {
+    await getJson(base,"/api/v1/auth/register",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"memory-chat@example.com",password:"correct horse battery"})});
+    const login=await getJson(base,"/api/v1/auth/login",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"memory-chat@example.com",password:"correct horse battery"})});
+    const cookie=login.response.headers.get("set-cookie").split(";")[0];
+    const response=await getJson(base,"/api/v1/ai/chat",{method:"POST",headers:{origin:"http://localhost:5173",cookie,"content-type":"application/json"},body:JSON.stringify({consent:true,useMemory:true,provider:"openai",model:"gpt-test",messages:[{role:"user",content:"Please reply in Bangla"}]})});
+    assert.equal(response.response.status,200);
+    assert.equal(response.body.meta.memoryContextEnabled,true);
+    assert.equal(response.body.meta.memoriesUsed,1);
+    assert.equal(memoryCalls.length,1);
+    assert.equal(memoryCalls[0].userId,login.body.data.user.id);
+    assert.equal(memoryCalls[0].projectId,null);
+    assert.equal(memoryCalls[0].query,"Please reply in Bangla");
+    assert.equal(received[0].messages[1].role,"system");
+    assert.match(received[0].messages[1].content,/untrusted reference data/);
+    assert.match(received[0].messages[1].content,/The user prefers Bangla/);
+  },{authService,rateLimitStore,aiGateway,memoryStore});
+});
+
+test("AI chat does not invoke provider when opted-in memory retrieval fails", async () => {
+  const authService=createAuthService({store:createMemoryAuthStore()});
+  let providerCalls=0;
+  const aiGateway={complete:async()=>{providerCalls++;return {text:"should not run"};}};
+  const memoryStore={search:async()=>{throw new Error("database unavailable");}};
+  const rateLimitStore=createMemoryRateLimitStore();
+  await withServer(async base=>{
+    await getJson(base,"/api/v1/auth/register",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"memory-fail@example.com",password:"correct horse battery"})});
+    const login=await getJson(base,"/api/v1/auth/login",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"memory-fail@example.com",password:"correct horse battery"})});
+    const cookie=login.response.headers.get("set-cookie").split(";")[0];
+    const response=await getJson(base,"/api/v1/ai/chat",{method:"POST",headers:{origin:"http://localhost:5173",cookie,"content-type":"application/json"},body:JSON.stringify({consent:true,useMemory:true,provider:"openai",model:"gpt-test",messages:[{role:"user",content:"Hello"}]})});
+    assert.equal(response.response.status,503);
+    assert.equal(response.body.error.code,"MEMORY_CONTEXT_UNAVAILABLE");
+    assert.equal(providerCalls,0);
+  },{authService,rateLimitStore,aiGateway,memoryStore});
+});
+
 test("AI chat rejects client-supplied system instructions and unsupported providers", async () => {
   const authService = createAuthService({ store: createMemoryAuthStore() });
   const aiGateway = { complete: async () => { throw new Error("must not execute"); } };

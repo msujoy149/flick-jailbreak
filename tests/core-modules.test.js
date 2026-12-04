@@ -151,3 +151,8 @@ test("Settings exposes authenticated persistent memory management controls",()=>
  assert.match(main,/apiClient\.deleteMemory/);
  assert.match(main,/user-explicit-save/);
 });
+
+test("chat composer exposes saved memory context as a separate opt-in control",()=>{
+ assert.match(html,/id="use-saved-memory" type="checkbox"/);
+ assert.match(main,/useMemory:\$\("#use-saved-memory"\)\.checked/);
+});

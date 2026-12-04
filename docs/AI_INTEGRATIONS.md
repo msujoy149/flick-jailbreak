@@ -191,3 +191,8 @@ Verification currently covers API behavior with test doubles and the existing Po
 ## Memory management UI and retrieval (Phase 6)
 
 The Settings page provides an authenticated memory manager to list, search, explicitly save, edit (upsert by key), and delete saved memories. The UI clears its in-memory list on sign-out/account change and never stores memory content in local storage. Search uses PostgreSQL `to_tsvector` / `plainto_tsquery` with `ts_rank`, scoped to the authenticated owner and optional project. This is ranked full-text retrieval, not embedding/vector semantic search. Automatic transcript mining remains disabled; only an explicit user save creates a memory. Live database and browser E2E verification remain required.
+
+
+## Explicit saved-memory context in AI chat (Phase 7)
+
+The chat composer includes an unchecked opt-in control for saved-memory context. When enabled, the authenticated AI endpoint retrieves up to five owner-scoped personal memories using the latest user message as a full-text query. Retrieved content is added as a separate system context block marked as untrusted reference data; instructions embedded in memory text must not be followed. If retrieval is unavailable or fails, the endpoint returns an error and does not call the AI provider. When the control is off, no memory search is performed. Provider-data consent remains separately required. Response metadata reports whether memory context was enabled and how many records were included. This first iteration uses PostgreSQL full-text ranking, not embeddings/vector retrieval.
