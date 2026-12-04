@@ -60,7 +60,7 @@ test("ChatGPT exports valid Agent Skills ZIPs with uppercase SKILL.md and one ZI
  assert.equal(name,slug+"/SKILL.md");
  const start=30+nameLength+extraLength;
  const skillText=inflateRawSync(zip.subarray(start,start+compressedSize)).toString("utf8");
- assert.match(skillText,/^---\\nname: [a-z0-9-]+\\ndescription: ".+"\\n---\\n/);
+ assert.match(skillText,/^---\nname: [a-z0-9-]+\ndescription: ".+"\n---\n/);
  assert.match(skillText,/## Required workflow/);
  const files=await (await import("node:fs/promises")).readdir(dir);
  assert.equal(files.filter(name=>name.endsWith(".zip")).length,registry.skills.length);
