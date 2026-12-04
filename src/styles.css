@@ -170,3 +170,13 @@ footer{border-top:1px solid #252e40;margin-top:30px;padding-top:17px;color:var(-
 .tool-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;min-height:100px;padding:14px;border-radius:9px;border:1px solid var(--line);background:#0d121c;color:#cbd4e4;font:11px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
 .dev-tool-panel>button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:580px){.dev-tool-panel{padding:14px}.dev-tool-tab{flex:1 1 calc(50% - 7px)}}
+
+
+/* Keep conversation switching available on tablet and mobile */
+@media(max-width:850px){
+  .chat-history{display:block;padding:10px}
+  .chat-history .nav-label,.chat-history .chat-note{display:none}
+  #conversation-list{display:flex;gap:8px;overflow-x:auto;padding:9px 1px;scrollbar-width:thin}
+  #conversation-list .history-item{flex:0 0 auto;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat-layout{grid-template-columns:minmax(0,1fr);min-height:0}
+}
