@@ -8,7 +8,7 @@ function mapSession(row) {
 }
 function mapMemory(row) {
   if (!row) return null;
-  return { id: row.id, userId: row.user_id, projectId: row.project_id, key: row.memory_key, content: row.content, metadata: row.metadata ?? {}, createdAt: new Date(row.created_at).toISOString(), updatedAt: new Date(row.updated_at).toISOString() };
+  return { id: row.id, userId: row.user_id, projectId: row.project_id, key: row.memory_key, content: row.content, metadata: row.metadata ?? {}, importance: Number(row.importance ?? 0.5), confidence: Number(row.confidence ?? 0.8), expiresAt: row.expires_at ? new Date(row.expires_at).toISOString() : null, archived: row.archived === true, reviewedAt: row.reviewed_at ? new Date(row.reviewed_at).toISOString() : null, createdAt: new Date(row.created_at).toISOString(), updatedAt: new Date(row.updated_at).toISOString() };
 }
 
 /** PostgreSQL adapter; inject a configured pg Pool-compatible query client. */
@@ -76,13 +76,13 @@ export function createPostgresRateLimitStore(pool) {
 export function createPostgresMemoryStore(pool) {
   if (!pool || typeof pool.query !== "function") throw new TypeError("A PostgreSQL-compatible pool with query() is required.");
   return {
-    async save({ id,userId,projectId=null,key,content,metadata={},embedding=null }) {
+    async save({ id,userId,projectId=null,key,content,metadata={},embedding=null,importance=0.5,confidence=0.8,contentHash=null }) {
       if (!id || !userId || !key || typeof content !== "string") throw new TypeError("id, userId, key and string content are required.");
       if (embedding !== null && (!Array.isArray(embedding) || embedding.length !== 1536 || embedding.some(value=>!Number.isFinite(value)))) throw new TypeError("embedding must contain 1536 finite numbers.");
       const vector = embedding ? "["+embedding.join(",")+"]" : null;
       const r = await pool.query(
-        "INSERT INTO project_memory (id,user_id,project_id,memory_key,content,metadata,embedding,embedding_status,embedding_attempts,updated_at) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::vector,$8,0,NOW()) ON CONFLICT (user_id,project_id,memory_key) DO UPDATE SET content=EXCLUDED.content,metadata=EXCLUDED.metadata,embedding=COALESCE(EXCLUDED.embedding,project_memory.embedding),embedding_status=CASE WHEN EXCLUDED.embedding IS NOT NULL THEN 'ready' WHEN project_memory.embedding IS NOT NULL THEN 'ready' ELSE 'pending' END,embedding_error=NULL,updated_at=NOW() RETURNING id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,embedding_status,embedding_attempts,(embedding IS NOT NULL) AS has_embedding",
-        [id,userId,projectId,key,content,JSON.stringify(metadata),vector,embedding?"ready":"pending"]);
+        "INSERT INTO project_memory (id,user_id,project_id,memory_key,content,metadata,embedding,embedding_status,embedding_attempts,importance,confidence,content_hash,updated_at) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::vector,$8,0,$9,$10,$11,NOW()) ON CONFLICT (user_id,project_id,memory_key) DO UPDATE SET content=EXCLUDED.content,metadata=EXCLUDED.metadata,embedding=CASE WHEN project_memory.content IS DISTINCT FROM EXCLUDED.content THEN EXCLUDED.embedding ELSE COALESCE(EXCLUDED.embedding,project_memory.embedding) END,embedding_status=CASE WHEN EXCLUDED.embedding IS NOT NULL THEN 'ready' WHEN project_memory.content IS DISTINCT FROM EXCLUDED.content THEN 'pending' WHEN project_memory.embedding IS NOT NULL THEN 'ready' ELSE 'pending' END,embedding_error=NULL,content_hash=EXCLUDED.content_hash,updated_at=NOW() RETURNING id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,embedding_status,embedding_attempts,importance,confidence,expires_at,archived,reviewed_at,(embedding IS NOT NULL) AS has_embedding",
+        [id,userId,projectId,key,content,JSON.stringify(metadata),vector,embedding?"ready":"pending",Number.isFinite(importance)?importance:0.5,Number.isFinite(confidence)?confidence:0.8,contentHash]);
       return {...mapMemory(r.rows[0]),hasEmbedding:Boolean(r.rows[0].has_embedding),embeddingStatus:r.rows[0].embedding_status,embeddingAttempts:r.rows[0].embedding_attempts};
     },
     async upsertEmbedding({userId,id,embedding}) {
@@ -106,19 +106,21 @@ export function createPostgresMemoryStore(pool) {
       const r=await pool.query("SELECT COUNT(*)::int AS total,COUNT(*) FILTER (WHERE embedding_status='ready')::int AS ready,COUNT(*) FILTER (WHERE embedding_status='pending')::int AS pending,COUNT(*) FILTER (WHERE embedding_status='failed')::int AS failed,COUNT(*) FILTER (WHERE embedding IS NULL AND embedding_attempts>=5)::int AS exhausted FROM project_memory");
       return r.rows[0]??{total:0,ready:0,pending:0,failed:0,exhausted:0};
     },
+    async findDuplicate({userId,projectId=null,contentHash,excludeId=null}) { const r=await pool.query("SELECT id,memory_key FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 AND content_hash=$3 AND id IS DISTINCT FROM $4 AND archived=FALSE AND (expires_at IS NULL OR expires_at>NOW()) LIMIT 1",[userId,projectId,contentHash,excludeId]); return r.rows[0]??null; },
+    async updateGovernance({userId,id,importance,confidence,expiresAt,archived,reviewed=true}) { const r=await pool.query("WITH changed AS (UPDATE project_memory SET importance=COALESCE($3,importance),confidence=COALESCE($4,confidence),expires_at=CASE WHEN $5::boolean THEN $6::timestamptz ELSE expires_at END,archived=COALESCE($7,archived),reviewed_at=CASE WHEN $8 THEN NOW() ELSE reviewed_at END,updated_at=NOW() WHERE user_id=$1 AND id=$2 RETURNING id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,importance,confidence,expires_at,archived,reviewed_at), logged AS (INSERT INTO memory_audit (user_id,memory_id,action,details) SELECT user_id,id,'governance_updated',jsonb_build_object('importance',importance,'confidence',confidence,'archived',archived,'expiresAt',expires_at) FROM changed RETURNING memory_id) SELECT changed.* FROM changed JOIN logged ON logged.memory_id=changed.id",[userId,id,importance??null,confidence??null,expiresAt!==undefined,expiresAt??null,archived??null,reviewed]); return mapMemory(r.rows[0]); },
     async searchSemantic({userId,projectId=null,embedding,limit=5,minSimilarity=0.2}) {
       if(!userId || !Array.isArray(embedding) || embedding.length!==1536 || embedding.some(value=>!Number.isFinite(value))) throw new TypeError("userId and a 1536-number embedding are required.");
       const safeLimit=Math.max(1,Math.min(20,Number.isInteger(limit)?limit:5));
       const threshold=Math.max(-1,Math.min(1,Number.isFinite(minSimilarity)?minSimilarity:0.2));
       const vector="["+embedding.join(",")+"]";
-      const r=await pool.query("SELECT id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,1-(embedding <=> $3::vector) AS similarity FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 AND embedding IS NOT NULL AND 1-(embedding <=> $3::vector)>=$4 ORDER BY embedding <=> $3::vector ASC,updated_at DESC LIMIT $5",[userId,projectId,vector,threshold,safeLimit]);
+      const r=await pool.query("SELECT id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,1-(embedding <=> $3::vector) AS similarity FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 AND embedding IS NOT NULL AND archived=FALSE AND (expires_at IS NULL OR expires_at>NOW()) AND 1-(embedding <=> $3::vector)>=$4 ORDER BY (1-(embedding <=> $3::vector))*0.7 + importance*0.2 + confidence*0.1 DESC,updated_at DESC LIMIT $5",[userId,projectId,vector,threshold,safeLimit]);
       return r.rows.map(row=>({...mapMemory(row),similarity:Number(row.similarity)||0,hasEmbedding:true}));
     },
     async search({ userId,projectId=null,query,limit=20 }) {
       if (!userId || typeof query !== "string" || !query.trim()) throw new TypeError("userId and a non-empty query are required.");
       const safeLimit = Math.max(1,Math.min(50,Number.isInteger(limit)?limit:20));
       const r = await pool.query(
-        "SELECT id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,ts_rank(to_tsvector('simple',memory_key || ' ' || content),plainto_tsquery('simple',$3)) AS relevance FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 AND to_tsvector('simple',memory_key || ' ' || content) @@ plainto_tsquery('simple',$3) ORDER BY relevance DESC,updated_at DESC LIMIT $4",
+        "SELECT id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,ts_rank(to_tsvector('simple',memory_key || ' ' || content),plainto_tsquery('simple',$3)) AS relevance FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 AND archived=FALSE AND (expires_at IS NULL OR expires_at>NOW()) AND to_tsvector('simple',memory_key || ' ' || content) @@ plainto_tsquery('simple',$3) ORDER BY (relevance*0.7 + importance*0.2 + confidence*0.1) DESC,updated_at DESC LIMIT $4",
         [userId,projectId,query.trim(),safeLimit]);
       return r.rows.map(row=>({...mapMemory(row),relevance:Number(row.relevance)||0}));
     },
@@ -129,7 +131,7 @@ export function createPostgresMemoryStore(pool) {
     async list({ userId,projectId=null,limit=50 }={}) {
       if (!userId) throw new TypeError("userId is required.");
       const safeLimit = Math.max(1,Math.min(100,Number.isInteger(limit)?limit:50));
-      const r = await pool.query("SELECT id,user_id,project_id,memory_key,content,metadata,created_at,updated_at FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 ORDER BY updated_at DESC LIMIT $3", [userId,projectId,safeLimit]);
+      const r = await pool.query("SELECT id,user_id,project_id,memory_key,content,metadata,created_at,updated_at FROM project_memory WHERE user_id=$1 AND project_id IS NOT DISTINCT FROM $2 ORDER BY archived ASC,updated_at DESC LIMIT $3", [userId,projectId,safeLimit]);
       return r.rows.map(mapMemory);
     },
     async delete({ userId,id }) {
