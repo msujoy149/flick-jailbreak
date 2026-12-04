@@ -18,7 +18,6 @@
   <a href="#vision">Vision</a> ·
   <a href="#capabilities">Capabilities</a> ·
   <a href="#workspace">Workspace</a> ·
-  <a href="#architecture">Architecture</a> ·
   <a href="#platforms">Platforms</a> ·
   <a href="#roadmap">Roadmap</a> ·
   <a href="#security">Security</a> ·
@@ -113,55 +112,6 @@ The original eight functional areas remain part of the product baseline. Their f
 
 Supporting systems include the skill and agent runtime, tool registry, model routing, context engine, sandbox, secrets vault, knowledge base, observability, cost controls, compatibility manager, evaluation lab, backup/restore and release manager.
 
-## Architecture
-
-The architecture separates the user experience from orchestration, capabilities, integrations, execution and persistence. The first implementation should remain a maintainable modular application; services should be split only when a demonstrated scaling or isolation requirement justifies it.
-
-```text
-Flick Workspace
-  ├── Dashboard · Chat · Projects · Code Lab · Security Center
-  │
-  └── Application API
-        ├── Task Orchestrator
-        │     ├── Context & Memory
-        │     ├── Model / Provider Router
-        │     ├── Agent Coordinator
-        │     └── Skill & Command Resolver
-        │
-        ├── Capability Runtime
-        │     ├── Specialist Skills
-        │     ├── Agents
-        │     └── Tool Registry
-        │
-        ├── Integration Adapters
-        │     ├── AI Providers
-        │     ├── Supported Platform Hosts
-        │     └── Approved External Services
-        │
-        ├── Isolated Execution
-        │     ├── Job Runner
-        │     ├── Files & Artifacts
-        │     └── Permission / Network Policy
-        │
-        └── Data & Governance
-              ├── Projects · Sessions · Knowledge
-              ├── Secrets · Audit · Cost
-              └── Tests · Evaluation · Releases
-```
-
-### Task lifecycle
-
-**Understand → Plan → Inspect → Execute → Test → Verify → Review → Report**
-
-A task report must identify changed files, commands run, test results, evidence, permissions used, limitations and unverified items. A successful compilation is not proof that a feature works at runtime.
-
-### Verification statuses
-
-- **VERIFIED** — acceptance criteria passed with recorded evidence.
-- **PARTIALLY VERIFIED** — some checks passed; remaining gaps are listed.
-- **NOT VERIFIED** — there is not enough evidence yet.
-- **FAILED** — a check ran and failed.
-- **BLOCKED** — a dependency, permission or environment prevented verification.
 
 ## Platforms & integrations
 
