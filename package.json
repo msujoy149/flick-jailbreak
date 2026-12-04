@@ -5,11 +5,12 @@
   "type": "module",
   "description": "Flick Jailbreak Command Center frontend, backend and AI integration foundations",
   "scripts": {
-    "check": "node --check src/main.js && node --check src/catalog.js && node --check backend/server.mjs && node --check backend/auth.mjs && node --check backend/postgres-store.mjs && node --check ai/shared.mjs && node --check ai/openai-adapter.mjs && node --check ai/gemini-adapter.mjs && node --check ai/anthropic-adapter.mjs && node --check ai/gateway.mjs && node --check scripts/build-skills.mjs && node --test",
+    "check": "node --check src/main.js && node --check src/catalog.js && node --check backend/server.mjs && node --check backend/auth.mjs && node --check backend/postgres-store.mjs && node --check ai/shared.mjs && node --check ai/openai-adapter.mjs && node --check ai/gemini-adapter.mjs && node --check ai/anthropic-adapter.mjs && node --check ai/gateway.mjs && node --check scripts/build-skills.mjs && node --test && node --check scripts/build-platform-skills.mjs",
     "build": "node scripts/build.mjs",
     "dev:api": "node backend/server.mjs",
     "start:api": "NODE_ENV=production node backend/server.mjs",
-    "build:skills": "node scripts/build-skills.mjs"
+    "build:skills": "node scripts/build-skills.mjs",
+    "build:platforms": "node scripts/build-platform-skills.mjs"
   },
   "engines": {
     "node": ">=20"
