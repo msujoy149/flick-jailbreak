@@ -162,7 +162,7 @@ The API CLI now initializes PostgreSQL before listening when `DATABASE_URL` is c
 - Runtime: `database/runtime.mjs`
 - Driver: optional `pg` peer dependency; install it in the deployment image with `npm install pg`.
 - Pool settings: `PG_POOL_MAX` (default 10, max 100), `PG_IDLE_TIMEOUT_MS` (default 30000), `PG_CONNECTION_TIMEOUT_MS` (default 5000), `PG_APPLICATION_NAME`.
-- TLS: `DATABASE_SSL=disable|require|verify-full`; production defaults to `require`. Use `verify-full` when the database provider supplies a trusted CA chain.
+- TLS: `DATABASE_SSL=disable|require|verify-full`; production defaults to `verify-full`. Use `verify-full` when the database provider supplies a trusted CA chain.
 - Migrations: ordered SQL files under `database/migrations`; applied with a PostgreSQL advisory lock and SHA-256 checksum ledger in `schema_migrations`. An applied migration whose contents change stops startup.
 - Readiness: `GET /api/v1/health/ready` checks the database connection and returns HTTP 503 when it is unavailable.
 - Shutdown: SIGTERM/SIGINT stop accepting requests and close the pool after active requests finish.
