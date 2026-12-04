@@ -10,7 +10,8 @@
     "dev:api": "node backend/server.mjs",
     "start:api": "NODE_ENV=production node backend/server.mjs",
     "build:skills": "node scripts/build-skills.mjs",
-    "build:platforms": "node scripts/build-platform-skills.mjs"
+    "build:platforms": "node scripts/build-platform-skills.mjs",
+    "backfill:memory": "node scripts/backfill-memory-embeddings.mjs"
   },
   "engines": {
     "node": ">=20"
