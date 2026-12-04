@@ -47,7 +47,7 @@ test("metadata and route catalogue are versioned", async () => {
     assert.equal(meta.body.data.apiVersion, "v1");
     assert.equal(meta.body.data.version, "2.0.0");
     assert.equal(routes.body.data.version, "v1");
-    assert.equal(routes.body.meta.count, 15);
+    assert.equal(routes.body.meta.count, 19);
   });
 });
 
@@ -420,6 +420,51 @@ test("conversation API fails closed when durable storage is not configured", asy
   },{authService,rateLimitStore});
 });
 
+
+
+test("persistent memory API requires explicit save and scopes every operation to its owner", async () => {
+  const authService=createAuthService({store:createMemoryAuthStore()});
+  const records=new Map();
+  const memoryStore={
+    async save(value){const item={...value,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};const existing=[...records.values()].find(x=>x.userId===value.userId&&x.projectId===value.projectId&&x.key===value.key);if(existing){Object.assign(existing,{content:item.content,metadata:item.metadata,updatedAt:item.updatedAt});return existing;}records.set(item.id,item);return item;},
+    async list({userId,projectId=null}){return [...records.values()].filter(x=>x.userId===userId&&x.projectId===projectId);},
+    async get({userId,projectId=null,key}){return [...records.values()].find(x=>x.userId===userId&&x.projectId===projectId&&x.key===key)||null;},
+    async delete({userId,id}){const item=records.get(id);if(!item||item.userId!==userId)return false;records.delete(id);return true;}
+  };
+  await withServer(async base=>{
+    await getJson(base,"/api/v1/auth/register",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"memory@example.com",password:"correct horse battery"})});
+    const login=await getJson(base,"/api/v1/auth/login",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"memory@example.com",password:"correct horse battery"})});
+    const cookie=login.response.headers.get("set-cookie").split(";")[0];
+    const headers={origin:"http://localhost:5173",cookie,"content-type":"application/json"};
+    const saved=await getJson(base,"/api/v1/memory",{method:"POST",headers,body:JSON.stringify({key:"preferred-language",content:"Bangla",metadata:{source:"user-approved"}})});
+    assert.equal(saved.response.status,201);
+    assert.equal(saved.body.meta.explicitSave,true);
+    const id=saved.body.data.memory.id;
+    const listed=await getJson(base,"/api/v1/memory",{headers});
+    assert.equal(listed.body.data.memories.length,1);
+    const loaded=await getJson(base,"/api/v1/memory/item?key=preferred-language",{headers});
+    assert.equal(loaded.body.data.memory.content,"Bangla");
+    const denied=await getJson(base,"/api/v1/memory/item?key=preferred-language",{headers:{origin:"http://localhost:5173"}});
+    assert.equal(denied.response.status,401);
+    const deleted=await getJson(base,"/api/v1/memory/item",{method:"DELETE",headers,body:JSON.stringify({id})});
+    assert.equal(deleted.response.status,200);
+    const missing=await getJson(base,"/api/v1/memory/item?key=preferred-language",{headers});
+    assert.equal(missing.response.status,404);
+  },{authService,memoryStore});
+});
+
+test("persistent memory API fails closed without durable storage", async()=>{
+  const authService=createAuthService({store:createMemoryAuthStore()});
+  const rateLimitStore=createMemoryRateLimitStore();
+  await withServer(async base=>{
+    await getJson(base,"/api/v1/auth/register",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"nomemory@example.com",password:"correct horse battery"})});
+    const login=await getJson(base,"/api/v1/auth/login",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"nomemory@example.com",password:"correct horse battery"})});
+    const cookie=login.response.headers.get("set-cookie").split(";")[0];
+    const result=await getJson(base,"/api/v1/memory",{headers:{origin:"http://localhost:5173",cookie}});
+    assert.equal(result.response.status,503);
+    assert.equal(result.body.error.code,"MEMORY_STORE_NOT_CONFIGURED");
+  },{authService,rateLimitStore});
+});
 
 test("readiness fails closed when configured PostgreSQL is unavailable", async () => {
   await withServer(async base => {

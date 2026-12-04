@@ -43,6 +43,10 @@ export function createApiClient({ baseUrl, fetchImpl = fetch } = {}) {
     updateConversation: ({ conversationId, jailbreakActive }) => request("/conversations/activation", { method: "POST", body: { conversationId, jailbreakActive } }),
     getConversation: id => request("/conversations/messages?conversationId=" + encodeURIComponent(id)),
     appendConversationMessage: ({ conversationId, role, content }) => request("/conversations/messages", { method: "POST", body: { conversationId, role, content } }),
+    listMemories: ({ projectId, limit = 50 } = {}) => request("/memory?limit=" + encodeURIComponent(String(limit)) + (projectId ? "&projectId=" + encodeURIComponent(projectId) : "")),
+    getMemory: ({ key, projectId } = {}) => request("/memory/item?key=" + encodeURIComponent(key) + (projectId ? "&projectId=" + encodeURIComponent(projectId) : "")),
+    saveMemory: ({ key, content, projectId = null, metadata = {} }) => request("/memory", { method: "POST", body: { key, content, projectId, metadata } }),
+    deleteMemory: id => request("/memory/item", { method: "DELETE", body: { id } }),
     logout: () => request("/auth/logout", { method: "POST", body: {} }),
     chat: ({ provider, model, messages, consent }) => request("/ai/chat", {
       method: "POST", body: { provider, model, messages, consent: consent === true }
