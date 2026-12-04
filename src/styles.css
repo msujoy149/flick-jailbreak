@@ -37,3 +37,14 @@
 .status-dot{width:9px;height:9px;border-radius:50%;background:#87909e;box-shadow:0 0 0 4px #87909e22}
 .jailbreak-status[data-active="true"]{border-color:#3a8d70;background:color-mix(in srgb,var(--surface) 88%,#2a9d70)}
 .jailbreak-status[data-active="true"] .status-dot{background:#39c58a;box-shadow:0 0 0 4px #39c58a25}
+
+
+/* Focused 10-entry navigation system */
+.primary-navigation{display:flex;flex-direction:column;gap:3px;margin-top:24px;overflow:auto;min-height:0}
+.primary-navigation>.nav-link{min-height:39px}
+.primary-navigation>.more-modules{margin-top:5px}
+.more-module-list{max-height:min(58vh,620px);overflow:auto;scrollbar-width:thin}
+.more-module-list .skill-module-link{padding:8px 10px;border-radius:7px}
+.more-module-list .skill-module-link::before{content:"";display:inline-block;width:5px;height:5px;margin:0 9px 1px 0;border-radius:50%;background:#8175d9}
+@media(min-width:1200px){.sidebar{padding-left:18px;padding-right:18px}.content{padding-left:46px;padding-right:46px}}
+@media(max-width:900px){.primary-navigation{max-height:calc(100vh - 245px)}}
