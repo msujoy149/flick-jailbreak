@@ -20,7 +20,11 @@ const ROUTES = [
   { method: "POST", path: `${API_PREFIX}/auth/login`, purpose: "Create an authenticated session" },
   { method: "GET", path: `${API_PREFIX}/auth/me`, purpose: "Get the current authenticated user" },
   { method: "POST", path: `${API_PREFIX}/auth/logout`, purpose: "Revoke the current session" },
-  { method: "POST", path: `${API_PREFIX}/ai/chat`, purpose: "Authenticated, consent-gated AI chat completion" },\n  { method: "GET", path: `${API_PREFIX}/conversations`, purpose: "List the authenticated user’s conversations" },\n  { method: "POST", path: `${API_PREFIX}/conversations`, purpose: "Create a conversation" },\n  { method: "GET", path: `${API_PREFIX}/conversations/messages`, purpose: "Read an owner-scoped conversation history" },\n  { method: "POST", path: `${API_PREFIX}/conversations/messages`, purpose: "Append an owner-scoped conversation message" }
+  { method: "POST", path: `${API_PREFIX}/ai/chat`, purpose: "Authenticated, consent-gated AI chat completion" },
+  { method: "GET", path: `${API_PREFIX}/conversations`, purpose: "List the authenticated user’s conversations" },
+  { method: "POST", path: `${API_PREFIX}/conversations`, purpose: "Create a conversation" },
+  { method: "GET", path: `${API_PREFIX}/conversations/messages`, purpose: "Read an owner-scoped conversation history" },
+  { method: "POST", path: `${API_PREFIX}/conversations/messages`, purpose: "Append an owner-scoped conversation message" }
 ];
 
 function json(res, status, payload, headers = {}) {
@@ -63,7 +67,8 @@ export function createAppServer(options = {}) {
   const aiEnv = options.env ?? process.env;
   const aiGateway = options.aiGateway ?? createConfiguredAiGateway({ env: aiEnv });
   const aiDefaultProvider = aiEnv.AI_DEFAULT_PROVIDER ?? null;
-  const authPool = options.authPool ?? null;\n  const conversationStore = options.conversationStore ?? (authPool ? createPostgresConversationStore(authPool) : null);
+  const authPool = options.authPool ?? null;
+  const conversationStore = options.conversationStore ?? (authPool ? createPostgresConversationStore(authPool) : null);
   const authService = options.authService ?? (authPool ? createAuthService({ store: createPostgresAuthStore(authPool) }) : null);
   const rateLimitStore = options.rateLimitStore === null ? null : (options.rateLimitStore ?? (authPool ? createPostgresRateLimitStore(authPool) : (process.env.NODE_ENV === "production" ? null : createMemoryRateLimitStore())));
   const authRateLimit = options.authRateLimit ?? { limit: 10, windowMs: 15 * 60 * 1000 };
@@ -154,7 +159,8 @@ export function createAppServer(options = {}) {
     }
     if (pathname.startsWith(`${API_PREFIX}/conversations`)) {
       if (!authService) return error(res, 503, "AUTH_NOT_CONFIGURED", "Authentication storage is not configured.", requestId);
-      if (!conversationStore) return error(res, 503, "CONVERSATION_STORE_NOT_CONFIGURED", "Persistent conversation storage is not configured.", requestId);\n      if (!rateLimitStore) return error(res, 503, "RATE_LIMIT_NOT_CONFIGURED", "A shared conversation rate-limit store is required.", requestId);
+      if (!conversationStore) return error(res, 503, "CONVERSATION_STORE_NOT_CONFIGURED", "Persistent conversation storage is not configured.", requestId);
+      if (!rateLimitStore) return error(res, 503, "RATE_LIMIT_NOT_CONFIGURED", "A shared conversation rate-limit store is required.", requestId);
       if (!origin || !allowedOrigins.has(origin)) return error(res, 403, "ORIGIN_NOT_ALLOWED", "Conversation requests require an approved browser origin.", requestId);
       const token = readCookie(req, authService.cookieName ?? "flick_session");
       let user;
@@ -274,7 +280,8 @@ export function startServer(options = {}) {
   server.listen(port, host, () => {
     const address = server.address();
     const actualPort = typeof address === "object" && address ? address.port : port;
-    process.stdout.write(`Flick API listening on http://${host}:${actualPort}\n`);
+    process.stdout.write(`Flick API listening on http://${host}:${actualPort}
+`);
   });
   return server;
 }
