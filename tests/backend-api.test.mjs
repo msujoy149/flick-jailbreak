@@ -46,7 +46,7 @@ test("metadata and route catalogue are versioned", async () => {
     assert.equal(meta.body.data.apiVersion, "v1");
     assert.equal(meta.body.data.version, "2.0.0");
     assert.equal(routes.body.data.version, "v1");
-    assert.equal(routes.body.meta.count, 4);
+    assert.equal(routes.body.meta.count, 5);
   });
 });
 
