@@ -33,3 +33,4 @@ Generated bundles are written to dist/platforms/. Copy the relevant generated sk
 - Codex and ChatGPT skill format: https://learn.chatgpt.com/docs/build-skills
 - Claude Agent Skills: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
 - Muse Code skill discovery and commands: https://dev.meta.ai/docs/muse-code/extending
+- Gemini CLI Agent Skills: https://geminicli.com/docs/cli/skills/
