@@ -26,6 +26,6 @@ CREATE TABLE IF NOT EXISTS project_memory (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE UNIQUE INDEX IF NOT EXISTS project_memory_scope_key_idx ON project_memory (user_id, COALESCE(project_id, ''), memory_key);
+CREATE UNIQUE INDEX IF NOT EXISTS project_memory_scope_key_idx ON project_memory (user_id, project_id, memory_key) NULLS NOT DISTINCT;
 CREATE INDEX IF NOT EXISTS project_memory_user_updated_idx ON project_memory (user_id, updated_at DESC);
 COMMIT;
