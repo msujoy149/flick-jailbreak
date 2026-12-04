@@ -464,6 +464,25 @@ test("conversation API fails closed when durable storage is not configured", asy
 
 
 
+test("memory search prefers owner-scoped vector similarity and reports the retrieval mode",async()=>{
+ const authService=createAuthService({store:createMemoryAuthStore()});
+ const calls=[];
+ const memoryStore={search:async()=>{throw new Error("lexical path should not run");},searchSemantic:async args=>{calls.push(args);return [{id:"m1",key:"language",content:"Bangla",similarity:0.9}];}};
+ const embeddingService={embed:async text=>{assert.equal(text,"preferred language");return Array(1536).fill(0.1);}};
+ const rateLimitStore=createMemoryRateLimitStore();
+ await withServer(async base=>{
+  await getJson(base,"/api/v1/auth/register",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"vector-search@example.com",password:"correct horse battery"})});
+  const login=await getJson(base,"/api/v1/auth/login",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"vector-search@example.com",password:"correct horse battery"})});
+  const cookie=login.response.headers.get("set-cookie").split(";")[0];
+  const result=await getJson(base,"/api/v1/memory/search?q=preferred%20language",{headers:{origin:"http://localhost:5173",cookie}});
+  assert.equal(result.response.status,200);
+  assert.equal(result.body.data.retrieval,"postgres-vector");
+  assert.equal(result.body.data.memories[0].similarity,0.9);
+  assert.equal(calls[0].userId,login.body.data.user.id);
+  assert.equal(calls[0].embedding.length,1536);
+ },{authService,rateLimitStore,memoryStore,embeddingService});
+});
+
 test("persistent memory API requires explicit save and scopes every operation to its owner", async () => {
   const authService=createAuthService({store:createMemoryAuthStore()});
   const records=new Map();
