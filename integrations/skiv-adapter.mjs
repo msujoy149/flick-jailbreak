@@ -7,8 +7,8 @@ import { ProviderError, createRequestSignal, readJsonResponse, requireApiKey } f
  */
 export function createSkivAdapter({
   apiKey = process.env.SKIV_API_KEY,
-  apiBaseUrl = "https://api.skiv.com",
-  webBaseUrl = "https://skiv.com",
+  apiBaseUrl = "https://skiv.com",
+  speechBaseUrl = "https://api.skiv.com",
   fetchImpl = fetch,
   timeoutMs = 60_000
 } = {}) {
@@ -61,7 +61,7 @@ export function createSkivAdapter({
       if (!(file instanceof Blob)) throw new ProviderError("FILE_REQUIRED", "A Blob or File is required for transcription.", { provider, status: 400 });
       const form = new FormData();
       form.append("file", file, filename);
-      const response = await fetchImpl(`${apiBaseUrl}/speech`, {
+      const response = await fetchImpl(`${speechBaseUrl}/speech`, {
         method: "POST", headers: authHeaders(), body: form, signal: createRequestSignal(signal, timeoutMs)
       });
       const job = await readJsonResponse(response, provider);
@@ -69,7 +69,7 @@ export function createSkivAdapter({
     },
     async getSpeechJob({ jobId, signal } = {}) {
       if (!jobId || typeof jobId !== "string") throw new ProviderError("JOB_ID_REQUIRED", "A Skiv speech job ID is required.", { provider, status: 400 });
-      return jsonRequest(`${apiBaseUrl}/speech/${encodeURIComponent(jobId)}`, { method: "GET", signal });
+      return jsonRequest(`${speechBaseUrl}/speech/${encodeURIComponent(jobId)}`, { method: "GET", signal });
     },
     async searchVideo({ videoId, query, signal } = {}) {
       if (!videoId || typeof videoId !== "string" || typeof query !== "string" || !query.trim() || query.length > 500) {
