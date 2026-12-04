@@ -196,3 +196,13 @@ The Settings page provides an authenticated memory manager to list, search, expl
 ## Explicit saved-memory context in AI chat (Phase 7)
 
 The chat composer includes an unchecked opt-in control for saved-memory context. When enabled, the authenticated AI endpoint retrieves up to five owner-scoped personal memories using the latest user message as a full-text query. Retrieved content is added as a separate system context block marked as untrusted reference data; instructions embedded in memory text must not be followed. If retrieval is unavailable or fails, the endpoint returns an error and does not call the AI provider. When the control is off, no memory search is performed. Provider-data consent remains separately required. Response metadata reports whether memory context was enabled and how many records were included. This first iteration uses PostgreSQL full-text ranking, not embeddings/vector retrieval.
+
+
+## Vector memory retrieval (Phase 8)
+
+When `OPENAI_API_KEY` is configured on the backend, explicitly saved memories are embedded with the OpenAI-compatible Embeddings API using `text-embedding-3-small` at 1,536 dimensions. PostgreSQL stores vectors in `project_memory.embedding` using pgvector and an HNSW cosine index. Authenticated memory search and opt-in AI chat use owner-scoped cosine similarity; lexical PostgreSQL full-text search remains the fallback when embeddings are not configured or a provider call fails. Existing rows without vectors remain searchable lexically. The migration requires the pgvector extension package to be installed on the target PostgreSQL server before deployment. This phase does not claim existing-memory backfill, live database verification, or production deployment.
+
+Backend environment:
+- `OPENAI_API_KEY` — backend-only embedding credential.
+- `MEMORY_EMBEDDING_MODEL` — optional model override; default `text-embedding-3-small`.
+- `OPENAI_BASE_URL` — optional OpenAI-compatible API base URL.
