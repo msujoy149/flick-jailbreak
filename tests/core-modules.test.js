@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { allSkills } from "../src/catalog.js";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
@@ -83,4 +84,24 @@ test("Developer Tools provides four browser-local utilities with no network exec
   assert.match(main,/new RegExp\(/);
   assert.match(html,/No request was sent/);
   assert.match(html,/Local processing only/);
+});
+
+
+test("conversation history switches between independent chats and preserves activation state", () => {
+  assert.match(main, /function saveActiveConversation\(\)/);
+  assert.match(main, /function ensureConversation\(title\)/);
+  assert.match(main, /function openConversation\(id\)/);
+  assert.match(main, /data-conversation-id/);
+  assert.match(main, /#conversation-list"\)\.addEventListener\("click"/);
+  assert.match(main, /jailbreakActive=current\.jailbreakActive/);
+  assert.match(main, /activeConversationId=null/);
+  assert.match(main, /@jailbreak\|flickjailbreak/);
+  assert.doesNotMatch(main, /@jailbreak\|flick-jailbreak/);
+});
+
+test("the More Modules baseline contains exactly nineteen unique specialist skill IDs", () => {
+  const baseline = allSkills.filter(skill => skill.tier === "baseline");
+  assert.equal(baseline.length, 19);
+  assert.deepEqual(baseline.map(skill => skill.id), Array.from({ length: 19 }, (_, i) => "FSK-" + String(i + 1).padStart(3, "0")));
+  assert.equal(new Set(baseline.map(skill => skill.name)).size, 19);
 });
