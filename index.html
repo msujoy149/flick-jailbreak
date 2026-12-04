@@ -57,6 +57,7 @@
 <div><label class="field-label" for="chat-model">Model ID</label><input id="chat-model" type="text" maxlength="100" placeholder="e.g. gpt-4.1-mini" autocomplete="off"></div>
 </div>
 <form id="chat-form" class="composer"><textarea id="chat-input" rows="2" placeholder="Type @jailbreak to activate Flick, then describe your task..." aria-label="Message Flick"></textarea><div><small>Natural language · optional commands</small><button type="submit" aria-label="Send message">↑</button></div></form>
+<label class="consent-row memory-consent"><input id="use-saved-memory" type="checkbox"><span>Use my saved memories as optional context for this chat. Only relevant saved facts may be shared with the selected AI provider.</span></label>
 <label class="consent-row"><input id="ai-consent" type="checkbox"><span>I agree to send this conversation to the selected AI provider for processing. Review the provider's privacy terms before continuing.</span></label>
 <small class="disclaimer" id="chat-disclaimer">Local preview until you sign in, configure a provider and explicitly grant consent. Provider keys remain on the backend.</small></section></div></section>
 
