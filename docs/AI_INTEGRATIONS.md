@@ -122,3 +122,20 @@ An hourly per-user request quota is enforced through the configured rate-limit s
 The response contains provider/model, generated text and provider-reported usage metadata when available. Provider failures are returned without exposing internal credentials. Do not expose this endpoint publicly until production database, secure cookie topology, CSRF strategy, user consent UX, abuse controls, monitoring and provider-key configuration have been reviewed.
 
 This endpoint does not yet load specialist skill files, store conversation history, stream tokens, track per-user token costs, or connect the browser Chat Workspace. It is a backend API foundation and should be tested with mock providers until an authorized live provider environment is configured.
+
+
+## Frontend live chat client (implemented; verification pending)
+
+The browser now has a credentialed API client for registration, login, current-user lookup, logout, provider discovery and authenticated chat. The chat composer requires an explicit provider, model ID and unchecked-by-default consent control before sending a request. API keys remain server-side; the browser receives only provider IDs/capabilities. Session tokens are not copied into localStorage or JavaScript-managed storage.
+
+- Frontend client: `src/api-client.js`
+- Account controls: Settings → Account & secure session
+- Chat controls: Jailbreak Prompt → AI provider / Model ID / consent
+- API base URL: Settings → AI Gateway connection
+- Conversation messages remain in browser memory only and are not yet synced to the database.
+- Live responses are non-streaming and capped by the backend endpoint.
+- The model ID is entered explicitly; the frontend does not guess provider model availability.
+
+Deployment constraint: use a same-site frontend/API origin topology (for example, sibling subdomains under the same registrable domain) while the current session cookie is `SameSite=Lax`. A truly cross-site frontend/API deployment will require a separately reviewed cookie/CSRF design. The current backend CLI startup also still needs a production database-pool/bootstrap integration before durable authentication is production-ready.
+
+Verification state: API client unit tests are added; automated CI and real-provider tests must pass before this integration is marked verified. No live provider credentials or requests are included in repository tests.

@@ -118,3 +118,20 @@ test("Settings can inspect the backend AI gateway without collecting provider se
   assert.match(main, /No chat content is sent/);
   assert.doesNotMatch(html, /id="(?:openai|gemini|anthropic)-api-key"/);
 });
+
+test("live chat UI requires provider selection, model ID and explicit consent", () => {
+  assert.match(html, /id="chat-provider"/);
+  assert.match(html, /id="chat-model"/);
+  assert.match(html, /id="ai-consent"/);
+  assert.match(html, /id="auth-login"/);
+  assert.match(main, /apiClient\.chat\(/);
+  assert.match(main, /configuredProviders\.has\(provider\)/);
+  assert.match(main, /!\$\("#ai-consent"\)\.checked/);
+});
+
+test("frontend API client never stores bearer tokens and uses credentialed requests", async () => {
+  const client = await readFile(new URL("../src/api-client.js", import.meta.url), "utf8");
+  assert.match(client, /credentials: "include"/);
+  assert.match(client, /consent: consent === true/);
+  assert.doesNotMatch(client, /localStorage.*token|sessionStorage.*token/i);
+});
