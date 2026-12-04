@@ -48,3 +48,78 @@
 .more-module-list .skill-module-link::before{content:"";display:inline-block;width:5px;height:5px;margin:0 9px 1px 0;border-radius:50%;background:#8175d9}
 @media(min-width:1200px){.sidebar{padding-left:18px;padding-right:18px}.content{padding-left:46px;padding-right:46px}}
 @media(max-width:900px){.primary-navigation{max-height:calc(100vh - 245px)}}
+
+
+/* Professional workspace visual system — phase 1 */
+:root{
+ --bg:#0b0e15;--side:#0f131d;--surface:#141a26;--surface2:#1a2231;--surface3:#242e40;
+ --text:#f1f4fb;--muted:#9aa6b8;--faint:#6e7b90;--line:#263145;--primary:#8e82ff;
+ --green:#55d6a4;--amber:#f0c16e;--shadow:0 24px 70px #0006;
+}
+body{background:radial-gradient(ellipse at 76% -18%,#28264a55,transparent 38%),var(--bg);letter-spacing:.005em}
+.sidebar{background:linear-gradient(180deg,#101522 0%,#0e121b 100%);border-right-color:#252d40;box-shadow:12px 0 45px #0002}
+.brand{padding-bottom:22px}.brand-mark{width:39px;height:39px;border-radius:13px}
+.workspace{background:#151c2a;border-color:#2a3448;padding:11px}
+.primary-navigation{gap:4px}
+.primary-navigation>.nav-link{min-height:41px;padding:10px 12px;border-radius:9px}
+.nav-link{transition:background .18s ease,color .18s ease,transform .18s ease}
+.nav-link:hover{transform:translateX(2px)}
+.nav-link.active{box-shadow:inset 2px 0 #a99fff,0 5px 16px #0002}
+.nav-link.jailbreak-entry{background:linear-gradient(110deg,#39315f,#25253f);border-color:#514879;box-shadow:0 8px 22px #0002}
+.main{background:transparent}
+.topbar{height:70px;border-bottom-color:#242c3d;padding:0 clamp(20px,3vw,46px)}
+.content{padding:clamp(25px,3vw,44px) clamp(18px,3.2vw,48px) 30px}
+.page-heading{margin-bottom:27px}
+.page-heading h1{font-size:clamp(26px,2.2vw,34px);letter-spacing:-1.3px}
+.page-heading p{font-size:12px;line-height:1.7}
+.eyebrow{letter-spacing:1.8px;font-size:9px}
+.panel,.stats article,.quick-card,.skill-card,.integration-card{
+ background:linear-gradient(155deg,#171e2b 0%,#131925 100%);
+ border-color:#2a3549;box-shadow:0 8px 24px #00000012;
+}
+.panel{border-radius:14px;padding:20px}
+.stats{gap:14px}.stats article{padding:18px;border-radius:13px;position:relative;overflow:hidden}
+.stats article:after{content:"";position:absolute;width:75px;height:75px;right:-30px;top:-34px;border-radius:50%;background:#8e82ff0b}
+.stats strong{font-size:29px;letter-spacing:-1px}
+.quick-grid{gap:14px}.quick-card{min-height:145px;padding:18px;border-radius:13px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.quick-card:hover,.skill-card:hover{transform:translateY(-3px);border-color:#655b9d;box-shadow:0 15px 30px #0003}
+.quick-card i{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#39345e,#272b43);font-size:17px}
+.quick-card b{font:700 12px Manrope}.quick-card p{font-size:10px;line-height:1.7}
+.notice{border-radius:12px;background:linear-gradient(100deg,#292746,#1b2231);border-color:#403b62;padding:15px 17px}
+.pill{border-radius:999px;padding:6px 10px;letter-spacing:.65px}
+.button{border-radius:9px;transition:transform .16s,filter .16s,background .16s}
+.button:hover{filter:brightness(1.09);transform:translateY(-1px)}
+.primary{background:linear-gradient(135deg,#9588ff,#7568e5);box-shadow:0 6px 18px #7568e533}
+.chat-layout{grid-template-columns:225px minmax(0,1fr);gap:16px;min-height:650px}
+.chat-history,.chat-panel{border-radius:15px}
+.chat-history{background:linear-gradient(180deg,#171e2b,#121824);padding:15px}
+.chat-history .full{min-height:40px}
+.chat-panel{position:relative;min-height:650px;padding:22px;background:radial-gradient(ellipse at 50% 0%,#29254a25,transparent 48%),linear-gradient(160deg,#171e2b,#121824)}
+.chat-welcome{max-width:600px;padding:28px 12px}
+.chat-welcome>i{width:58px;height:58px;border:1px solid #514a7a;border-radius:18px;background:linear-gradient(145deg,#403a69,#282b45);box-shadow:0 10px 30px #0003;font-size:28px}
+.chat-welcome h2{font-size:25px;letter-spacing:-.8px}
+.chat-welcome>p{font-size:12px;line-height:1.8;max-width:470px}
+.suggestions{gap:10px}
+.suggestions button{min-height:53px;border-radius:10px;padding:12px 14px;background:#1b2433;border-color:#303c52;font-size:10px;line-height:1.5;transition:border-color .16s,background .16s,transform .16s}
+.suggestions button:hover{border-color:#756bb5;background:#242b41;transform:translateY(-2px)}
+.jailbreak-status{border-radius:12px;padding:14px 17px;background:linear-gradient(100deg,#171e2b,#141a26);border-color:#2b3549;margin:-7px 0 17px}
+.jailbreak-status[data-active="true"]{background:linear-gradient(100deg,#15362f,#18262a);border-color:#367c65}
+.chat-panel .composer{border-radius:14px;padding:13px 14px;background:#0e1420;border-color:#45406b;box-shadow:0 10px 30px #0002}
+.composer:focus-within{border-color:#9285ff;box-shadow:0 0 0 3px #8e82ff1b,0 12px 32px #0003}
+.composer textarea{font-size:12px;line-height:1.6;min-height:48px}
+.composer button{width:34px;height:34px;border-radius:10px;font-size:19px;box-shadow:0 5px 15px #7568e544}
+.message{max-width:min(88%,760px)}
+.message-body{border-radius:12px;padding:12px 14px}
+.message-body p{font-size:11px;line-height:1.75}
+.message.user .message-body{background:linear-gradient(135deg,#38345d,#292b47);border-color:#514879}
+.message.assistant .message-body{background:#1a2231;border-color:#303b50}
+.disclaimer{padding:0 8px;line-height:1.6}
+.section-head{margin-top:32px}
+.bottom-grid{gap:15px;margin-top:22px}
+.health{padding:13px 2px;font-size:11px}
+footer{border-top:1px solid #252e40;margin-top:30px;padding-top:17px;color:var(--faint)}
+/* responsive refinement */
+@media(max-width:1050px){.chat-layout{grid-template-columns:190px minmax(0,1fr)}.content{padding-left:24px;padding-right:24px}}
+@media(max-width:850px){.chat-layout{grid-template-columns:1fr}.chat-history{display:none}.chat-panel{min-height:620px}}
+@media(max-width:580px){.content{padding:22px 14px}.page-heading{gap:13px}.page-heading h1{font-size:25px}.chat-panel{padding:13px;min-height:640px}.chat-welcome{padding:20px 4px}.chat-welcome h2{font-size:21px}.suggestions{grid-template-columns:1fr}.jailbreak-status{align-items:flex-start}.jailbreak-status small{line-height:1.6}.stats{gap:9px}.stats article{padding:13px}.stats strong{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.nav-link,.quick-card,.suggestions button,.button{transition:none}}
