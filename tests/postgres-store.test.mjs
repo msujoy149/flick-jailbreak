@@ -39,7 +39,7 @@ test("project memory reads and deletes are owner-scoped", async () => {
   const item = await store.get({userId:"u1",projectId:"p1",key:"plan"});
   assert.equal(item.content,"private");
   assert.deepEqual(pool.calls[0].params,["u1","p1","plan"]);
-  assert.match(pool.calls[0].sql,/user_id=\$1/);
+  assert.ok(pool.calls[0].sql.includes("user_id=$1"));
   assert.equal(await store.delete({userId:"u1",id:"m1"}),true);
   assert.match(pool.calls[1].sql,/user_id=\$1 AND id=\$2/);
 });
