@@ -206,3 +206,16 @@ Backend environment:
 - `OPENAI_API_KEY` — backend-only embedding credential.
 - `MEMORY_EMBEDDING_MODEL` — optional model override; default `text-embedding-3-small`.
 - `OPENAI_BASE_URL` — optional OpenAI-compatible API base URL.
+
+
+## Memory indexing lifecycle (Phase 9)
+
+The authenticated memory API exposes owner-scoped embedding status and bounded backfill:
+- `GET /api/v1/memory/index-status` returns total, indexed and pending counts for the signed-in user only.
+- `POST /api/v1/memory/reindex` embeds at most 10 missing memories per request. Call it again while `hasMore` is true; each batch is idempotent because only rows with NULL embeddings are selected.
+- The service returns processed/indexed/failed counts and the updated owner-scoped status. Provider failures are counted and left pending for retry.
+- Embedding-only updates do not change the memory's content `updated_at` timestamp.
+- Updating memory content resets the old vector first; a failed embedding cannot leave a stale vector associated with new content.
+- Deleting a memory deletes its vector because the embedding is stored on the same row.
+
+The endpoint requires the authenticated session, approved Origin, configured shared rate limiter, durable memory store and embedding service. Batch size is capped at 10 to bound provider usage. No scheduled worker, global admin access, or cross-user batch operation is introduced.
