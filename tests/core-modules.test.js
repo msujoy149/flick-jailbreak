@@ -29,3 +29,21 @@ test("terms and about sections include license and project ownership links", () 
   assert.match(html, /LICENSE-COMMERCIAL\.md/);
   assert.match(html, /Terms of Service/);
 });
+
+test("primary navigation has exactly ten first-level entries and preserves the requested order", () => {
+  const start = html.indexOf('<nav aria-label="Main navigation"');
+  const end = html.indexOf("</nav>", start);
+  const nav = html.slice(start, end);
+  const entries = [...nav.matchAll(/<a class="nav-link[^"]*"[^>]*data-view="([^"]+)"/g)].map(x => x[1]);
+  assert.deepEqual(entries, ["jailbreak-prompt","dashboard","commands","code-lab","developer-tools","security","terms","settings","about"]);
+  assert.match(nav, /<details class="more-modules" id="more-modules">/);
+  assert.equal(entries.length + 1, 10);
+  assert.doesNotMatch(nav, /data-view="(projects|prompts|agents|integrations|documentation|skills)"/);
+});
+
+test("More Modules dynamically renders the nineteen baseline specialist skills", () => {
+  assert.match(main, /function renderSkillModuleLinks\(\)/);
+  assert.match(main, /renderSkillModuleLinks\(\);renderSkills\(\)/);
+  assert.match(main, /allSkills\.filter\(s=>s\.tier==="baseline"\)/);
+  assert.match(html, /id="skill-module-links"/);
+});
