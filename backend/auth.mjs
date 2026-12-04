@@ -139,11 +139,13 @@ export function createMemoryRateLimitStore({ now = () => Date.now() } = {}) {
     async consume({ key, limit, windowMs }) {
       const current = now();
       const windowStart = Math.floor(current / windowMs) * windowMs;
-      const bucketId = `${key}:${windowStart}`;
-      const count = (buckets.get(bucketId) ?? 0) + 1;
-      buckets.set(bucketId, count);
-      for (const [id] of buckets) if (!id.endsWith(`:${windowStart}`) && buckets.size > 10_000) buckets.delete(id);
-      return { allowed: count <= limit, remaining: Math.max(0, limit - count), resetAt: windowStart + windowMs };
+      const bucketId = key + ":" + windowStart;
+      for (const [id, bucket] of buckets) if (bucket.resetAt <= current) buckets.delete(id);
+      const previous = buckets.get(bucketId);
+      const count = (previous?.count ?? 0) + 1;
+      const resetAt = windowStart + windowMs;
+      buckets.set(bucketId, { count, resetAt });
+      return { allowed: count <= limit, remaining: Math.max(0, limit - count), resetAt };
     }
   };
 }
