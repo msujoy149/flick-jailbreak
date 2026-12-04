@@ -45,7 +45,7 @@ function readZipEntries(zip) {
 }
 
 const slug = skill => (skill.id + "-" + skill.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const stripFrontmatter = source => source.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\r?\\n?/, "").trim();
+const stripFrontmatter = source => source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "").trim();
 
 test("canonical registry retains all 19 baseline skills with unique IDs and entrypoints", () => {
   assert.equal(registry.baselineCount, 19);
@@ -80,7 +80,7 @@ test("directory exports contain every canonical skill and preserve each instruct
     for (const skill of registry.skills) {
       const generated = await readFile(path.join(base, slug(skill), filename), "utf8");
       const original = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
-      assert.match(generated, /^---\\nname: [a-z0-9-]+\\ndescription: ".+"\\n---\\n/, platform + " metadata: " + skill.id);
+      assert.match(generated, /^---\nname: [a-z0-9-]+\ndescription: ".+"\n---\n/, platform + " metadata: " + skill.id);
       assert.ok(generated.includes(stripFrontmatter(original)), platform + " instruction body changed: " + skill.id);
     }
   }
@@ -97,7 +97,7 @@ test("Claude App and ChatGPT ZIP exports contain 19 valid, intact skill archives
       assert.equal(entries.size, 1, platform + " archive must contain exactly one skill file");
       const [[entryName, content]] = entries;
       assert.ok(entryName.endsWith("/" + expectedFile), platform + " wrong skill filename");
-      assert.match(content, /^---\\nname: [a-z0-9-]+\\ndescription: ".+"\\n---\\n/);
+      assert.match(content, /^---\nname: [a-z0-9-]+\ndescription: ".+"\n---\n/);
       const original = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
       assert.ok(content.includes(stripFrontmatter(original)), platform + " content mismatch: " + skill.id);
     }
