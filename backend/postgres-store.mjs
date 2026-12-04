@@ -81,15 +81,30 @@ export function createPostgresMemoryStore(pool) {
       if (embedding !== null && (!Array.isArray(embedding) || embedding.length !== 1536 || embedding.some(value=>!Number.isFinite(value)))) throw new TypeError("embedding must contain 1536 finite numbers.");
       const vector = embedding ? "["+embedding.join(",")+"]" : null;
       const r = await pool.query(
-        "INSERT INTO project_memory (id,user_id,project_id,memory_key,content,metadata,embedding,updated_at) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::vector,NOW()) ON CONFLICT (user_id,project_id,memory_key) DO UPDATE SET content=EXCLUDED.content,metadata=EXCLUDED.metadata,embedding=COALESCE(EXCLUDED.embedding,project_memory.embedding),updated_at=NOW() RETURNING id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,(embedding IS NOT NULL) AS has_embedding",
-        [id,userId,projectId,key,content,JSON.stringify(metadata),vector]);
-      return {...mapMemory(r.rows[0]),hasEmbedding:Boolean(r.rows[0].has_embedding)};
+        "INSERT INTO project_memory (id,user_id,project_id,memory_key,content,metadata,embedding,embedding_status,embedding_attempts,updated_at) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::vector,$8,0,NOW()) ON CONFLICT (user_id,project_id,memory_key) DO UPDATE SET content=EXCLUDED.content,metadata=EXCLUDED.metadata,embedding=COALESCE(EXCLUDED.embedding,project_memory.embedding),embedding_status=CASE WHEN EXCLUDED.embedding IS NOT NULL THEN 'ready' WHEN project_memory.embedding IS NOT NULL THEN 'ready' ELSE 'pending' END,embedding_error=NULL,updated_at=NOW() RETURNING id,user_id,project_id,memory_key,content,metadata,created_at,updated_at,embedding_status,embedding_attempts",
+        [id,userId,projectId,key,content,JSON.stringify(metadata),vector,embedding?"ready":"pending"]);
+      return {...mapMemory(r.rows[0]),embeddingStatus:r.rows[0].embedding_status,embeddingAttempts:r.rows[0].embedding_attempts};
     },
     async upsertEmbedding({userId,id,embedding}) {
       if (!userId || !id || !Array.isArray(embedding) || embedding.length!==1536 || embedding.some(value=>!Number.isFinite(value))) throw new TypeError("userId, id and a 1536-number embedding are required.");
       const vector="["+embedding.join(",")+"]";
-      const r=await pool.query("UPDATE project_memory SET embedding=$3::vector,updated_at=NOW() WHERE user_id=$1 AND id=$2 RETURNING id",[userId,id,vector]);
+      const r=await pool.query("UPDATE project_memory SET embedding=$3::vector,embedding_status='ready',embedding_error=NULL,embedding_updated_at=NOW(),embedding_attempts=embedding_attempts+1,updated_at=NOW() WHERE user_id=$1 AND id=$2 RETURNING id",[userId,id,vector]);
       return (r.rowCount??0)>0;
+    },
+    async listEmbeddingBackfillBatch({limit=25,maxAttempts=5}={}) {
+      const safeLimit=Math.max(1,Math.min(100,Number.isInteger(limit)?limit:25));
+      const safeAttempts=Math.max(1,Math.min(20,Number.isInteger(maxAttempts)?maxAttempts:5));
+      const r=await pool.query("SELECT id,user_id,project_id,memory_key,content,embedding_attempts FROM project_memory WHERE embedding IS NULL AND embedding_status IN ('pending','failed') AND embedding_attempts<$1 ORDER BY created_at ASC LIMIT $2",[safeAttempts,safeLimit]);
+      return r.rows.map(row=>({id:row.id,userId:row.user_id,projectId:row.project_id,key:row.memory_key,content:row.content,embeddingAttempts:row.embedding_attempts}));
+    },
+    async markEmbeddingFailed({userId,id,error}) {
+      const safeError=String(error??"Embedding failed").slice(0,500);
+      const r=await pool.query("UPDATE project_memory SET embedding_status='failed',embedding_error=$3,embedding_attempts=embedding_attempts+1,updated_at=NOW() WHERE user_id=$1 AND id=$2 AND embedding IS NULL RETURNING id",[userId,id,safeError]);
+      return (r.rowCount??0)>0;
+    },
+    async getEmbeddingStats() {
+      const r=await pool.query("SELECT COUNT(*)::int AS total,COUNT(*) FILTER (WHERE embedding_status='ready')::int AS ready,COUNT(*) FILTER (WHERE embedding_status='pending')::int AS pending,COUNT(*) FILTER (WHERE embedding_status='failed')::int AS failed,COUNT(*) FILTER (WHERE embedding IS NULL AND embedding_attempts>=5)::int AS exhausted FROM project_memory");
+      return r.rows[0]??{total:0,ready:0,pending:0,failed:0,exhausted:0};
     },
     async searchSemantic({userId,projectId=null,embedding,limit=5,minSimilarity=0.2}) {
       if(!userId || !Array.isArray(embedding) || embedding.length!==1536 || embedding.some(value=>!Number.isFinite(value))) throw new TypeError("userId and a 1536-number embedding are required.");
