@@ -44,6 +44,17 @@ test("project memory reads and deletes are owner-scoped", async () => {
   assert.match(pool.calls[1].sql,/user_id=\$1 AND id=\$2/);
 });
 
+test("memory search uses PostgreSQL full-text ranking and scopes query by owner and project",async()=>{
+ const row={id:"m1",user_id:"u1",project_id:null,memory_key:"language",content:"Bangla",metadata:{},created_at:"2026-01-01T00:00:00Z",updated_at:"2026-01-02T00:00:00Z",relevance:"0.75"};
+ const pool=fakePool(()=>({rows:[row],rowCount:1}));
+ const results=await createPostgresMemoryStore(pool).search({userId:"u1",query:"Bangla",limit:12});
+ assert.equal(results[0].content,"Bangla");
+ assert.equal(results[0].relevance,0.75);
+ assert.deepEqual(pool.calls[0].params,["u1",null,"Bangla",12]);
+ assert.match(pool.calls[0].sql,/plainto_tsquery/);
+ assert.match(pool.calls[0].sql,/ts_rank/);
+ assert.match(pool.calls[0].sql,/user_id=\\$1/);
+});
 test("memory list clamps limit and rejects missing owner", async () => {
   const pool = fakePool(() => ({rows:[],rowCount:0}));
   const store = createPostgresMemoryStore(pool);
