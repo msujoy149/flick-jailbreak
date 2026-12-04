@@ -219,3 +219,12 @@ Examples:
 - Adjust retry ceiling: `npm run backfill:memory -- --max-attempts=5`
 
 The CLI requires `DATABASE_URL`, the pg runtime package, the pgvector extension and backend-only `OPENAI_API_KEY`. Embedding requests are sequential with a configurable pause; no automatic unlimited retries occur. Failed records retain a bounded error message and can be retried by rerunning the CLI while below the attempt ceiling. No backfill is automatically run during API startup.
+
+
+## Memory intelligence and governance (Phase 10)
+
+Migration `0006_memory_governance.sql` adds owner-scoped importance (0–1), confidence (0–1), optional expiration, archive state, review timestamp and a normalized SHA-256 content fingerprint. The API rejects common credential patterns (private keys, bearer tokens, API-key/token assignments, password assignments and AWS access-key IDs) before persistence; rejection responses include reason codes only and never echo matched values. This is a conservative credential filter, not a complete PII classifier or guarantee that every secret will be detected.
+
+Memory saves can set optional `importance` and `confidence` values; defaults are 0.5 and 0.8. Exact normalized-content duplicates are checked within the same user and project scope and return HTTP 409. This is exact normalized duplicate detection, not semantic duplicate or contradiction detection. Semantic retrieval excludes archived/expired memories and combines vector similarity with importance/confidence weighting; full-text retrieval also excludes archived/expired records. Updating the content of an existing key invalidates its old vector when a replacement embedding is not available, leaving it pending for explicit backfill instead of silently retaining a stale embedding.
+
+Use `PATCH /api/v1/memory/item` with an authenticated session and approved Origin to update `importance`, `confidence`, `expiresAt` (ISO timestamp or null), or `archived` for a memory ID. The owner is always derived from the session. Each governance update writes a metadata-only audit event; memory content and secrets are not copied into the audit record. Deletion remains explicit through the existing DELETE endpoint. No automatic expiration deletion runs: expired items are excluded from retrieval but remain available for user review/deletion. Live database migration, endpoint integration against PostgreSQL, and production verification remain pending.
