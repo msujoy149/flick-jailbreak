@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { allSkills } from "../src/catalog.js";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
@@ -28,4 +29,92 @@ test("terms and about sections include license and project ownership links", () 
   assert.match(html, /Flick Corporation/);
   assert.match(html, /LICENSE-COMMERCIAL\.md/);
   assert.match(html, /Terms of Service/);
+});
+
+test("primary navigation has exactly ten first-level entries and preserves the requested order", () => {
+  const start = html.indexOf('<nav aria-label="Main navigation"');
+  const end = html.indexOf("</nav>", start);
+  const nav = html.slice(start, end);
+  const entries = [...nav.matchAll(/<a class="nav-link[^"]*"[^>]*data-view="([^"]+)"/g)].map(x => x[1]);
+  assert.deepEqual(entries, ["jailbreak-prompt","dashboard","commands","code-lab","developer-tools","security","terms","settings","about"]);
+  assert.match(nav, /<details class="more-modules" id="more-modules">/);
+  assert.equal(entries.length + 1, 10);
+  assert.doesNotMatch(nav, /data-view="(projects|prompts|agents|integrations|documentation|skills)"/);
+});
+
+test("More Modules dynamically renders the nineteen baseline specialist skills", () => {
+  assert.match(main, /function renderSkillModuleLinks\(\)/);
+  assert.match(main, /renderSkillModuleLinks\(\);renderSkills\(\)/);
+  assert.match(main, /allSkills\.filter\(s=>s\.tier==="baseline"\)/);
+  assert.match(html, /id="skill-module-links"/);
+});
+
+test("professional workspace design tokens and responsive chat layout are present", async () => {
+  const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.match(css, /Professional workspace visual system/);
+  assert.match(css, /radial-gradient\(ellipse at 76%/);
+  assert.match(css, /\.chat-layout\{grid-template-columns:225px minmax\(0,1fr\);gap:16px;min-height:650px\}/);
+  assert.match(css, /@media\(max-width:580px\)/);
+  assert.match(css, /\.composer:focus-within/);
+  assert.match(css, /\.chat-history\{display:block;padding:10px\}/);
+  assert.match(css, /#conversation-list\{display:flex;gap:8px;overflow-x:auto/);
+});
+
+test("Code Lab prepares a local engineering prompt without claiming execution", () => {
+  assert.match(html, /id="code-context"/);
+  assert.match(html, /id="prepare-code-prompt"/);
+  assert.match(main, /No code is executed in this preview/);
+  assert.match(main, /preparedCodePrompt=/);
+});
+test("Security Center requires an explicit authorized-scope confirmation", () => {
+  assert.match(html, /id="security-confirm"/);
+  assert.match(html, /id="prepare-security-brief" disabled/);
+  assert.ok(main.includes('$("#security-confirm").checked'));
+  assert.match(main, /No live scan has been performed/);
+});
+test("Settings exposes a locally persisted reduced-motion preference and reset", () => {
+  assert.match(html, /id="reduced-motion-setting"/);
+  assert.match(main, /flick-reduced-motion/);
+  assert.match(html, /id="reset-preferences"/);
+});
+
+test("Developer Tools provides four browser-local utilities with no network execution", () => {
+  for (const id of ["json-format","json-minify","json-validate","base64-encode","base64-decode","url-parse","regex-test"]) assert.ok(html.includes('id="'+id+'"'),id);
+  assert.match(main,/JSON\.stringify\(JSON\.parse/);
+  assert.match(main,/new TextEncoder\(\)/);
+  assert.match(main,/new URL\(/);
+  assert.match(main,/new RegExp\(/);
+  assert.match(html,/No request was sent/);
+  assert.match(html,/Local processing only/);
+});
+
+
+test("conversation history switches between independent chats and preserves activation state", () => {
+  assert.match(main, /function saveActiveConversation\(\)/);
+  assert.match(main, /function ensureConversation\(title\)/);
+  assert.match(main, /function openConversation\(id\)/);
+  assert.match(main, /data-conversation-id/);
+  assert.match(main, /#conversation-list"\)\.addEventListener\("click"/);
+  assert.match(main, /jailbreakActive=current\.jailbreakActive/);
+  assert.match(main, /activeConversationId=null/);
+  assert.ok(main.includes("@(jailbreak|flickjailbreak)"));
+  assert.doesNotMatch(main, /@flick-jailbreak/);
+});
+
+test("the More Modules baseline contains exactly nineteen unique specialist skill IDs", () => {
+  const baseline = allSkills.filter(skill => skill.tier === "baseline");
+  assert.equal(baseline.length, 19);
+  assert.deepEqual(baseline.map(skill => skill.id), Array.from({ length: 19 }, (_, i) => "FSK-" + String(i + 1).padStart(3, "0")));
+  assert.equal(new Set(baseline.map(skill => skill.name)).size, 19);
+});
+
+
+test("Settings can inspect the backend AI gateway without collecting provider secrets", () => {
+  assert.match(html, /id="ai-api-base"/);
+  assert.match(html, /id="check-ai-gateway"/);
+  assert.match(html, /id="ai-gateway-status"/);
+  assert.match(main, /\/api\/v1\/ai\/providers/);
+  assert.match(main, /credentials:"omit"/);
+  assert.match(main, /No chat content is sent/);
+  assert.doesNotMatch(html, /id="(?:openai|gemini|anthropic)-api-key"/);
 });
