@@ -108,3 +108,37 @@ test("providers reject missing credentials without making network requests", asy
   await assert.rejects(adapter.complete({ model: "x", messages }), { code: "PROVIDER_NOT_CONFIGURED" });
   assert.equal(called, false);
 });
+
+test("OpenAI streaming normalizes text deltas and terminates on DONE", async () => {
+  const stream = [
+    'data: {"choices":[{"delta":{"content":"Hello"}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":" world"}}]}\n\n',
+    'data: [DONE]\n\n'
+  ].join("");
+  const adapter = createOpenAIAdapter({ apiKey: "test-openai", fetchImpl: async () => new Response(stream, { headers: { "content-type": "text/event-stream" } }) });
+  const chunks = [];
+  for await (const part of adapter.stream({ model: "model-x", messages })) chunks.push(part.text);
+  assert.deepEqual(chunks, ["Hello", " world"]);
+});
+
+test("provider HTTP errors are normalized and retain retryability", async () => {
+  const adapter = createOpenAIAdapter({ apiKey: "test-openai", fetchImpl: async () => response({ error: { message: "Rate limit exceeded" } }, 429) });
+  await assert.rejects(adapter.complete({ model: "model-x", messages }), error => {
+    assert.ok(error instanceof ProviderError);
+    assert.equal(error.status, 429);
+    assert.equal(error.retryable, true);
+    assert.equal(error.provider, "openai");
+    return true;
+  });
+});
+
+test("Skiv public-video search does not send an account credential", async () => {
+  let captured;
+  const skiv = createSkivAdapter({ apiKey: "skiv-test", fetchImpl: async (url, init) => {
+    captured = { url: String(url), init };
+    return response([["video-1", [4.2]]]);
+  }});
+  await skiv.searchVideo({ videoId: "video-1", query: "spoken words" });
+  assert.match(captured.url, /skiv.com\/api\/search\/video\/video-1\?q=spoken\+words/);
+  assert.equal(new Headers(captured.init.headers).has("Key"), false);
+});
