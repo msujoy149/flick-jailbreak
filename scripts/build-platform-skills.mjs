@@ -53,11 +53,13 @@ const safeName = value => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace
 const quote = value => JSON.stringify(value);
 const built=[];
 const antigravityRules=await readFile(path.join(root,"platforms/antigravity/AGENTS.md"),"utf8");
+const museCodeRules=await readFile(path.join(root,"platforms/muse-code/AGENTS.md"),"utf8");
 for (const target of targets) {
  const outRoot=path.join(root,"dist","platforms",target.id,target.root);
- if(target.id==="antigravity") {
+ if(target.id==="antigravity" || target.id==="muse-code") {
   await mkdir(path.join(root,"dist","platforms",target.id),{recursive:true});
-  await writeFile(path.join(root,"dist","platforms",target.id,"AGENTS.md"),antigravityRules);
+  const workspaceRules=target.id==="muse-code"?museCodeRules:antigravityRules;
+  await writeFile(path.join(root,"dist","platforms",target.id,"AGENTS.md"),workspaceRules);
  }
  for (const skill of registry.skills) {
   const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
