@@ -47,6 +47,31 @@ export function createPostgresAuthStore(pool) {
   };
 }
 
+
+/** PostgreSQL-backed, cross-instance fixed-window rate-limit counter. */
+export function createPostgresRateLimitStore(pool) {
+  if (!pool || typeof pool.query !== "function") throw new TypeError("A PostgreSQL-compatible pool with query() is required.");
+  return {
+    async consume({ key, limit, windowMs, now = Date.now() }) {
+      if (!key || !Number.isSafeInteger(limit) || limit < 1 || !Number.isSafeInteger(windowMs) || windowMs < 1000) {
+        throw new TypeError("A key, positive limit and windowMs >= 1000 are required.");
+      }
+      const windowStart = new Date(Math.floor(now / windowMs) * windowMs);
+      const resetAt = new Date(windowStart.getTime() + windowMs);
+      const result = await pool.query(
+        "INSERT INTO auth_rate_limits (bucket_key,window_start,request_count,expires_at) VALUES ($1,$2,1,$3) ON CONFLICT (bucket_key,window_start) DO UPDATE SET request_count=auth_rate_limits.request_count+1,expires_at=EXCLUDED.expires_at RETURNING request_count,expires_at",
+        [key, windowStart, resetAt]
+      );
+      const row = result.rows[0];
+      return { allowed: row.request_count <= limit, remaining: Math.max(0, limit - row.request_count), resetAt: new Date(row.expires_at).getTime() };
+    },
+    async cleanup(now = Date.now()) {
+      const result = await pool.query("DELETE FROM auth_rate_limits WHERE expires_at <= $1", [new Date(now)]);
+      return result.rowCount ?? 0;
+    }
+  };
+}
+
 /** Persistent user-scoped memory store. Every read/write is constrained by userId. */
 export function createPostgresMemoryStore(pool) {
   if (!pool || typeof pool.query !== "function") throw new TypeError("A PostgreSQL-compatible pool with query() is required.");
