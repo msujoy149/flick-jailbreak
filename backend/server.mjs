@@ -12,7 +12,8 @@ const ROUTES = [
   { method: "GET", path: `${API_PREFIX}/health/live`, purpose: "Liveness probe" },
   { method: "GET", path: `${API_PREFIX}/health/ready`, purpose: "Readiness probe" },
   { method: "GET", path: `${API_PREFIX}/meta`, purpose: "Service metadata and API version" },
-  { method: "GET", path: `${API_PREFIX}/routes`, purpose: "Public route catalogue" }
+  { method: "GET", path: `${API_PREFIX}/routes`, purpose: "Public route catalogue" },
+  { method: "GET", path: `${API_PREFIX}/ai/providers`, purpose: "Non-secret AI provider configuration status" }
 ];
 
 function json(res, status, payload, headers = {}) {
@@ -38,6 +39,9 @@ function error(res, status, code, message, requestId, details) {
 export function createAppServer(options = {}) {
   const allowedOrigins = new Set(options.allowedOrigins ?? (process.env.CORS_ORIGINS ?? "http://localhost:4173,http://localhost:5173").split(",").map(x => x.trim()).filter(Boolean));
   const serviceName = options.serviceName ?? "Flick Jailbreak Command Center API";
+  const aiEnv = options.env ?? process.env;
+  const aiGateway = options.aiGateway ?? createConfiguredAiGateway({ env: aiEnv });
+  const aiDefaultProvider = aiEnv.AI_DEFAULT_PROVIDER ?? null;
 
   return createHttpServer((req, res) => {
     const requestId = randomUUID();
@@ -99,7 +103,7 @@ export function createAppServer(options = {}) {
     if (pathname === `${API_PREFIX}/routes`) {
       return json(res, 200, { data: { version: "v1", routes: ROUTES }, meta: { count: ROUTES.length, requestId } }, commonHeaders);
     }
-    return error(res, 404, "ROUTE_NOT_FOUND", "The requested API route does not exist.", requestId);
+    if (pathname === API_PREFIX + "/ai/providers") {\n      const providers = aiGateway.listProviders().map(provider => ({ id: provider.id, capabilities: provider.capabilities ?? [] }));\n      return json(res, 200, { data: { status: providers.length ? "configured" : "not_configured", defaultProvider: aiDefaultProvider, providers }, meta: { requestId } }, commonHeaders);\n    }\n    return error(res, 404, "ROUTE_NOT_FOUND", "The requested API route does not exist.", requestId);
   });
 }
 
