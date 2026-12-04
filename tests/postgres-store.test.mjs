@@ -133,7 +133,7 @@ test("semantic memory search uses cosine distance and owner/project constraints"
  const found=await createPostgresMemoryStore(pool).searchSemantic({userId:"u1",embedding:vector,limit:5,minSimilarity:0.25});
  assert.equal(found[0].similarity,0.91);
  assert.deepEqual(pool.calls[0].params.slice(0,2),["u1",null]);
- assert.match(pool.calls[0].sql,/embedding <=> \\$3::vector/);
+ assert.ok(pool.calls[0].sql.includes("embedding <=> $3::vector"));
  assert.ok(pool.calls[0].sql.includes("user_id=$1"));
  assert.equal(pool.calls[0].params[3],0.25);
 });
