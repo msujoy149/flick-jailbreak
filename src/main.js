@@ -30,6 +30,32 @@ async function copyText(value,success){try{await navigator.clipboard.writeText(v
 const motion=$("#reduced-motion-setting");try{motion.checked=localStorage.getItem("flick-reduced-motion")==="true";}catch{}document.documentElement.classList.toggle("reduced-motion",motion.checked);
 motion.addEventListener("change",()=>{document.documentElement.classList.toggle("reduced-motion",motion.checked);try{localStorage.setItem("flick-reduced-motion",String(motion.checked));}catch{}});
 $("#reset-preferences").addEventListener("click",()=>{try{localStorage.removeItem("flick-theme");localStorage.removeItem("flick-reduced-motion");}catch{}document.documentElement.dataset.theme="dark";motion.checked=false;document.documentElement.classList.remove("reduced-motion");toast("Local preferences reset.");});
+const apiBaseInput=$("#ai-api-base"),gatewayStatus=$("#ai-gateway-status"),gatewayDetails=$("#ai-gateway-details");
+try{apiBaseInput.value=localStorage.getItem("flick-api-base")||"";}catch{}
+$("#check-ai-gateway").addEventListener("click",async()=>{
+  const raw=apiBaseInput.value.trim();
+  let base;
+  try{
+    base=new URL(raw||window.location.origin);
+    if(!["http:","https:"].includes(base.protocol)||base.username||base.password)throw new Error("Use a valid HTTP(S) URL without embedded credentials.");
+  }catch(error){gatewayStatus.textContent="INVALID URL";gatewayDetails.textContent=error.message;gatewayStatus.className="pill";return;}
+  const endpoint=base.origin+base.pathname.replace(/\/+$/,"")+"/api/v1/ai/providers";
+  gatewayStatus.textContent="CHECKING…";gatewayStatus.className="pill purple";gatewayDetails.textContent="Checking backend configuration. No chat content is sent.";
+  try{
+    const response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},credentials:"omit",cache:"no-store"});
+    const body=await response.json();
+    if(!response.ok||!body?.data||!Array.isArray(body.data.providers))throw new Error(body?.error?.message||"The endpoint did not return a valid provider status response.");
+    try{localStorage.setItem("flick-api-base",base.origin+base.pathname.replace(/\/+$/,""));}catch{}
+    const providers=body.data.providers.map(p=>p.id).filter(Boolean);
+    gatewayStatus.textContent=body.data.status==="configured"?"CONNECTED":"API REACHABLE · NO PROVIDER";
+    gatewayStatus.className="pill "+(providers.length?"green-pill":"purple");
+    gatewayDetails.textContent=providers.length?"Configured providers: "+providers.join(", ")+". Default: "+(body.data.defaultProvider||"not selected")+". No credentials were returned.":"Backend is reachable, but no AI provider credentials are configured server-side.";
+  }catch(error){
+    gatewayStatus.textContent="CONNECTION FAILED";gatewayStatus.className="pill";
+    gatewayDetails.textContent=error.message+" Check the API URL and the backend CORS allowlist.";
+  }
+});
+
 // Developer utilities run entirely in the current browser tab.
 $(".dev-tool-tab").forEach(tab=>tab.addEventListener("click",()=>{$(".dev-tool-tab").forEach(x=>{const active=x===tab;x.classList.toggle("active",active);x.setAttribute("aria-selected",String(active));});$(".dev-tool-panel").forEach(panel=>{const active=panel.dataset.panel===tab.dataset.tool;panel.hidden=!active;panel.classList.toggle("active",active);});}));
 let jsonOutput="",base64Output="",urlOutput="";
