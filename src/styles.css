@@ -227,3 +227,6 @@ footer{border-top:1px solid #252e40;margin-top:30px;padding-top:17px;color:var(-
 .button.danger{border:1px solid #7b3945;background:#3b2028;color:#ff9eaa}
 .memory-form-actions button:disabled,.memory-toolbar button:disabled{opacity:.5;cursor:wait}
 @media(max-width:580px){.memory-toolbar{grid-template-columns:1fr 1fr}.memory-toolbar input{grid-column:1/-1}.memory-card{flex-direction:column}.memory-card-actions{width:100%}}
+
+.memory-consent{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface2)}
+.memory-consent span{font-size:10px;line-height:1.5}
