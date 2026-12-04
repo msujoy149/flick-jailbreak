@@ -1,6 +1,44 @@
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { deflateRawSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
+
+const crc32 = buffer => {
+ let crc=0xffffffff;
+ for(const byte of buffer){
+  crc^=byte;
+  for(let bit=0;bit<8;bit++) crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+ }
+ return (crc^0xffffffff)>>>0;
+};
+const makeZip = entries => {
+ const local=[],central=[];
+ let offset=0;
+ for(const [name,content] of entries){
+  const nameBytes=Buffer.from(name);
+  const raw=Buffer.from(content);
+  const compressed=deflateRawSync(raw);
+  const crc=crc32(raw);
+  const lh=Buffer.alloc(30);
+  lh.writeUInt32LE(0x04034b50,0); lh.writeUInt16LE(20,4); lh.writeUInt16LE(0x0800,6);
+  lh.writeUInt16LE(8,8); lh.writeUInt32LE(crc,14); lh.writeUInt32LE(compressed.length,18);
+  lh.writeUInt32LE(raw.length,22); lh.writeUInt16LE(nameBytes.length,26);
+  local.push(lh,nameBytes,compressed);
+  const ch=Buffer.alloc(46);
+  ch.writeUInt32LE(0x02014b50,0); ch.writeUInt16LE(20,4); ch.writeUInt16LE(20,6);
+  ch.writeUInt16LE(0x0800,8); ch.writeUInt16LE(8,10); ch.writeUInt32LE(crc,16);
+  ch.writeUInt32LE(compressed.length,20); ch.writeUInt32LE(raw.length,24);
+  ch.writeUInt16LE(nameBytes.length,28); ch.writeUInt32LE(offset,42);
+  central.push(ch,nameBytes);
+  offset+=lh.length+nameBytes.length+compressed.length;
+ }
+ const centralSize=central.reduce((n,b)=>n+b.length,0);
+ const end=Buffer.alloc(22);
+ end.writeUInt32LE(0x06054b50,0); end.writeUInt16LE(entries.length,8); end.writeUInt16LE(entries.length,10);
+ end.writeUInt32LE(centralSize,12); end.writeUInt32LE(offset,16);
+ return Buffer.concat([...local,...central,end]);
+};
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const registry = JSON.parse(await readFile(path.join(root, "skills/registry.json"), "utf8"));
 const targets = [
@@ -38,7 +76,31 @@ for (const target of targets) {
   "These are instruction bundles. Tool permissions, approvals, host policies and user authorization remain controlled by the target platform."
  ].join("\n")+"\n");
 }
-const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false}))};
+
+const claudeAppRoot=path.join(root,"dist","platforms","claude-app");
+const claudeZipRoot=path.join(claudeAppRoot,"zips");
+await mkdir(claudeZipRoot,{recursive:true});
+const claudeReadme=[
+ "# Claude Skills upload package",
+ "",
+ "Each ZIP in zips/ is one independently uploadable Claude custom skill. Upload from Claude > Customize > Skills > Create skill > Upload a skill. Enable code execution and file creation where required by your plan or organization.",
+ "",
+ "Each archive contains exactly one root skill folder with a lowercase skill.md and required YAML name/description metadata. Review and enable skills individually; upload availability and organization policy are controlled by Anthropic.",
+ "",
+ "This export is packaging-verified only. It does not prove upload or runtime invocation."
+].join("\\n")+"\\n";
+for(const skill of registry.skills){
+ const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
+ const body=source.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\r?\\n?/,"").trimStart();
+ const slug=safeName(skill.id+"-"+skill.name);
+ const description=("Use for "+skill.scope.toLowerCase()+". Activate when the user requests work in this specialist area.").slice(0,200);
+ const skillText=["---","name: "+slug,"description: "+quote(description),"---","",body.trimEnd(),""].join("\\n");
+ const zip=makeZip([[slug+"/skill.md",skillText]]);
+ await writeFile(path.join(claudeZipRoot,slug+".zip"),zip);
+}
+await writeFile(path.join(claudeAppRoot,"README.md"),claudeReadme);
+
+const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude-app",format:"anthropic-custom-skill-zip",output:"dist/platforms/claude-app/zips",support:"package-generated",liveVerified:false}]};
 await mkdir(path.join(root,"dist","platforms"),{recursive:true});
 await writeFile(path.join(root,"dist","platforms","manifest.json"),JSON.stringify(manifest,null,2)+"\n");
-console.log("Generated "+built.length+" platform skill files across "+targets.length+" targets.");
+console.log("Generated "+built.length+" platform skill files across "+targets.length+" targets and "+registry.skills.length+" Claude upload ZIPs.");

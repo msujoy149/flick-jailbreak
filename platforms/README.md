@@ -8,13 +8,18 @@ Flick keeps one canonical skill source in skills/registry.json and generates hos
 | --- | --- | --- | --- |
 | Codex | .agents/skills | Implemented by build script | Not yet live-verified |
 | Muse Code | .agents/skills | Implemented by build script | Not yet live-verified |
-| Claude Code | .claude/skills | Implemented by build script | Not yet live-verified |
+| Claude Code | `.claude/skills` | Implemented by build script | Not yet live-verified |
+| Claude app | `zips/*.zip` | One ZIP per canonical skill, with `skill.md` | Not yet live-verified |
 
 Codex, Muse Code and Antigravity discover workspace skills from `.agents/skills`. Antigravity also loads workspace guidance from `AGENTS.md`; this adapter emits persistent project guardrails separately from on-demand skill instructions. Claude Code uses `.claude/skills`; Gemini CLI uses `.gemini/skills`. The generated files transform only metadata required by the host format; the canonical instruction body is preserved.
 
 ## Antigravity usage
 
 Copy the generated `.agents/` directory and `AGENTS.md` from `dist/platforms/antigravity/` into the root of the target workspace. Antigravity discovers skills from `.agents/skills/<skill-folder>/SKILL.md` and reads workspace guidance from `AGENTS.md`. Skills can be selected automatically or invoked by their host-generated slash command. The bundle does not grant tools or change approval settings.
+
+## Claude app usage
+
+The builder creates one ZIP per skill under `dist/platforms/claude-app/zips/`. Each ZIP contains one root skill folder and lowercase `skill.md` with required YAML `name` and `description` metadata. In Claude, open Customize → Skills → Create skill → Upload a skill. Enable code execution and file creation where required by your plan or organization. Upload and enable skills individually; availability is controlled by Anthropic. Packaging tests do not prove successful upload or runtime invocation.
 
 ## Build
 
@@ -36,5 +41,7 @@ Generated bundles are written to dist/platforms/. Copy the relevant generated sk
 
 - Codex and ChatGPT skill format: https://learn.chatgpt.com/docs/build-skills
 - Claude Agent Skills: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
+- Claude custom skill upload: https://support.claude.com/en/articles/12512198-how-to-create-custom-skills
+- Use skills in Claude: https://support.claude.com/en/articles/12512180-use-skills-in-claude
 - Muse Code skill discovery and commands: https://dev.meta.ai/docs/muse-code/extending
 - Gemini CLI Agent Skills: https://geminicli.com/docs/cli/skills/\n- Antigravity Agent Skills: https://antigravity.google/docs/skills\n- Antigravity Rules: https://antigravity.google/docs/rules/
