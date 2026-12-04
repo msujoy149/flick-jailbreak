@@ -56,6 +56,8 @@ test("professional workspace design tokens and responsive chat layout are presen
   assert.match(css, /\.chat-layout\{grid-template-columns:225px minmax\(0,1fr\);gap:16px;min-height:650px\}/);
   assert.match(css, /@media\(max-width:580px\)/);
   assert.match(css, /\.composer:focus-within/);
+  assert.match(css, /\.chat-history\{display:block;padding:10px\}/);
+  assert.match(css, /#conversation-list\{display:flex;gap:8px;overflow-x:auto/);
 });
 
 test("Code Lab prepares a local engineering prompt without claiming execution", () => {
