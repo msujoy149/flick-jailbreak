@@ -39,11 +39,22 @@ test("project memory reads and deletes are owner-scoped", async () => {
   const item = await store.get({userId:"u1",projectId:"p1",key:"plan"});
   assert.equal(item.content,"private");
   assert.deepEqual(pool.calls[0].params,["u1","p1","plan"]);
-  assert.match(pool.calls[0].sql,/user_id=\$1/);
+  assert.ok(pool.calls[0].sql.includes("user_id=$1"));
   assert.equal(await store.delete({userId:"u1",id:"m1"}),true);
   assert.match(pool.calls[1].sql,/user_id=\$1 AND id=\$2/);
 });
 
+test("memory search uses PostgreSQL full-text ranking and scopes query by owner and project",async()=>{
+ const row={id:"m1",user_id:"u1",project_id:null,memory_key:"language",content:"Bangla",metadata:{},created_at:"2026-01-01T00:00:00Z",updated_at:"2026-01-02T00:00:00Z",relevance:"0.75"};
+ const pool=fakePool(()=>({rows:[row],rowCount:1}));
+ const results=await createPostgresMemoryStore(pool).search({userId:"u1",query:"Bangla",limit:12});
+ assert.equal(results[0].content,"Bangla");
+ assert.equal(results[0].relevance,0.75);
+ assert.deepEqual(pool.calls[0].params,["u1",null,"Bangla",12]);
+ assert.match(pool.calls[0].sql,/plainto_tsquery/);
+ assert.match(pool.calls[0].sql,/ts_rank/);
+ assert.ok(pool.calls[0].sql.includes("user_id=$1"));
+});
 test("memory list clamps limit and rejects missing owner", async () => {
   const pool = fakePool(() => ({rows:[],rowCount:0}));
   const store = createPostgresMemoryStore(pool);
@@ -102,4 +113,47 @@ test("conversation store rejects invalid messages and missing owners", async () 
   const store = createPostgresConversationStore(pool);
   await assert.rejects(store.list({}),/userId is required/);
   await assert.rejects(store.appendMessage({id:"m",conversationId:"c",userId:"u",role:"system",content:"x"}),/valid message/);
+});
+
+
+test("memory save validates and stores 1536-dimensional embeddings",async()=>{
+ const row={id:"m1",user_id:"u1",project_id:null,memory_key:"language",content:"Bangla",metadata:{},created_at:"2026-01-01T00:00:00Z",updated_at:"2026-01-02T00:00:00Z",has_embedding:true};
+ const pool=fakePool(()=>({rows:[row],rowCount:1}));
+ const vector=Array(1536).fill(0.01);
+ const saved=await createPostgresMemoryStore(pool).save({id:"m1",userId:"u1",key:"language",content:"Bangla",embedding:vector});
+ assert.equal(saved.hasEmbedding,true);
+ assert.equal(pool.calls[0].params[6],"["+vector.join(",")+"]");
+ await assert.rejects(createPostgresMemoryStore(pool).save({id:"m2",userId:"u1",key:"x",content:"y",embedding:[1]}),/1536/);
+});
+
+test("semantic memory search uses cosine distance and owner/project constraints",async()=>{
+ const row={id:"m1",user_id:"u1",project_id:null,memory_key:"language",content:"Bangla",metadata:{},created_at:"2026-01-01T00:00:00Z",updated_at:"2026-01-02T00:00:00Z",similarity:"0.91"};
+ const pool=fakePool(()=>({rows:[row],rowCount:1}));
+ const vector=Array(1536).fill(0.02);
+ const found=await createPostgresMemoryStore(pool).searchSemantic({userId:"u1",embedding:vector,limit:5,minSimilarity:0.25});
+ assert.equal(found[0].similarity,0.91);
+ assert.deepEqual(pool.calls[0].params.slice(0,2),["u1",null]);
+ assert.ok(pool.calls[0].sql.includes("embedding <=> $3::vector"));
+ assert.ok(pool.calls[0].sql.includes("user_id=$1"));
+ assert.equal(pool.calls[0].params[3],0.25);
+});
+
+
+test("embedding backfill store lists only pending or failed owner records with attempt limits",async()=>{
+ const pool=fakePool(()=>({rows:[{id:"m1",user_id:"u1",project_id:null,memory_key:"language",content:"Bangla",embedding_attempts:1}],rowCount:1}));
+ const rows=await createPostgresMemoryStore(pool).listEmbeddingBackfillBatch({limit:10,maxAttempts:3});
+ assert.equal(rows[0].userId,"u1");
+ assert.ok(pool.calls[0].sql.includes("embedding IS NULL"));
+ assert.ok(pool.calls[0].sql.includes("embedding_status IN ('pending','failed')"));
+ assert.deepEqual(pool.calls[0].params,[3,10]);
+});
+
+test("embedding lifecycle marks failures and reports aggregate state",async()=>{
+ const pool=fakePool((sql)=>sql.includes("COUNT(*)")?{rows:[{total:9,ready:5,pending:2,failed:1,exhausted:1}],rowCount:1}:{rows:[{id:"m1"}],rowCount:1});
+ const store=createPostgresMemoryStore(pool);
+ assert.equal(await store.markEmbeddingFailed({userId:"u1",id:"m1",error:"provider timeout"}),true);
+ assert.ok(pool.calls[0].sql.includes("embedding_status='failed'"));
+ assert.equal(pool.calls[0].params[0],"u1");
+ const stats=await store.getEmbeddingStats();
+ assert.deepEqual(stats,{total:9,ready:5,pending:2,failed:1,exhausted:1});
 });

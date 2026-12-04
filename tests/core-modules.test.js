@@ -135,3 +135,24 @@ test("frontend API client never stores bearer tokens and uses credentialed reque
   assert.match(client, /consent: consent === true/);
   assert.doesNotMatch(client, /localStorage.*token|sessionStorage.*token/i);
 });
+
+test("Settings exposes an authenticated persistent memory manager with explicit save, edit, delete and search controls",()=>{
+  for(const id of ["memory-manager","memory-search","memory-form","memory-list","memory-cancel-edit"]) assert.ok(html.includes('id="'+id+'"'),id);
+  assert.match(main,/async function loadMemories\(query=""/);
+  assert.match(main,/apiClient\.searchMemories/);
+  assert.match(main,/apiClient\.deleteMemory/);
+  assert.match(main,/source:"user-explicit-save"/);
+});
+
+test("Settings exposes authenticated persistent memory management controls",()=>{
+ for(const id of ["memory-manager","memory-search","memory-form","memory-list","memory-cancel-edit"]) assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(main,/async function loadMemories/);
+ assert.match(main,/apiClient\.searchMemories/);
+ assert.match(main,/apiClient\.deleteMemory/);
+ assert.match(main,/user-explicit-save/);
+});
+
+test("chat composer exposes saved memory context as a separate opt-in control",()=>{
+ assert.match(html,/id="use-saved-memory" type="checkbox"/);
+ assert.match(main,/useMemory:\$\("#use-saved-memory"\)\.checked/);
+});

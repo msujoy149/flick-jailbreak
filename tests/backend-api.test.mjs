@@ -47,7 +47,7 @@ test("metadata and route catalogue are versioned", async () => {
     assert.equal(meta.body.data.apiVersion, "v1");
     assert.equal(meta.body.data.version, "2.0.0");
     assert.equal(routes.body.data.version, "v1");
-    assert.equal(routes.body.meta.count, 19);
+    assert.equal(routes.body.meta.count, 20);
   });
 });
 
@@ -320,6 +320,48 @@ test("AI chat sends only validated conversation data after consent and returns b
   }, { authService, rateLimitStore, aiGateway });
 });
 
+test("AI chat injects only explicitly requested owner-scoped saved memories as untrusted context", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  const received = [];
+  const aiGateway = { complete: async request => { received.push(request); return { provider:"openai",model:"gpt-test",text:"memory-aware reply" }; } };
+  const memoryCalls = [];
+  const memoryStore = { search: async args => { memoryCalls.push(args); return [{ key:"language",content:"The user prefers Bangla." }]; } };
+  const rateLimitStore = createMemoryRateLimitStore();
+  await withServer(async base => {
+    await getJson(base,"/api/v1/auth/register",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"memory-chat@example.com",password:"correct horse battery"})});
+    const login=await getJson(base,"/api/v1/auth/login",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"memory-chat@example.com",password:"correct horse battery"})});
+    const cookie=login.response.headers.get("set-cookie").split(";")[0];
+    const response=await getJson(base,"/api/v1/ai/chat",{method:"POST",headers:{origin:"http://localhost:5173",cookie,"content-type":"application/json"},body:JSON.stringify({consent:true,useMemory:true,provider:"openai",model:"gpt-test",messages:[{role:"user",content:"Please reply in Bangla"}]})});
+    assert.equal(response.response.status,200);
+    assert.equal(response.body.meta.memoryContextEnabled,true);
+    assert.equal(response.body.meta.memoriesUsed,1);
+    assert.equal(memoryCalls.length,1);
+    assert.equal(memoryCalls[0].userId,login.body.data.user.id);
+    assert.equal(memoryCalls[0].projectId,null);
+    assert.equal(memoryCalls[0].query,"Please reply in Bangla");
+    assert.equal(received[0].messages[1].role,"system");
+    assert.match(received[0].messages[1].content,/untrusted reference data/);
+    assert.match(received[0].messages[1].content,/The user prefers Bangla/);
+  },{authService,rateLimitStore,aiGateway,memoryStore});
+});
+
+test("AI chat does not invoke provider when opted-in memory retrieval fails", async () => {
+  const authService=createAuthService({store:createMemoryAuthStore()});
+  let providerCalls=0;
+  const aiGateway={complete:async()=>{providerCalls++;return {text:"should not run"};}};
+  const memoryStore={search:async()=>{throw new Error("database unavailable");}};
+  const rateLimitStore=createMemoryRateLimitStore();
+  await withServer(async base=>{
+    await getJson(base,"/api/v1/auth/register",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"memory-fail@example.com",password:"correct horse battery"})});
+    const login=await getJson(base,"/api/v1/auth/login",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"memory-fail@example.com",password:"correct horse battery"})});
+    const cookie=login.response.headers.get("set-cookie").split(";")[0];
+    const response=await getJson(base,"/api/v1/ai/chat",{method:"POST",headers:{origin:"http://localhost:5173",cookie,"content-type":"application/json"},body:JSON.stringify({consent:true,useMemory:true,provider:"openai",model:"gpt-test",messages:[{role:"user",content:"Hello"}]})});
+    assert.equal(response.response.status,503);
+    assert.equal(response.body.error.code,"MEMORY_CONTEXT_UNAVAILABLE");
+    assert.equal(providerCalls,0);
+  },{authService,rateLimitStore,aiGateway,memoryStore});
+});
+
 test("AI chat rejects client-supplied system instructions and unsupported providers", async () => {
   const authService = createAuthService({ store: createMemoryAuthStore() });
   const aiGateway = { complete: async () => { throw new Error("must not execute"); } };
@@ -422,12 +464,32 @@ test("conversation API fails closed when durable storage is not configured", asy
 
 
 
+test("memory search prefers owner-scoped vector similarity and reports the retrieval mode",async()=>{
+ const authService=createAuthService({store:createMemoryAuthStore()});
+ const calls=[];
+ const memoryStore={search:async()=>{throw new Error("lexical path should not run");},searchSemantic:async args=>{calls.push(args);return [{id:"m1",key:"language",content:"Bangla",similarity:0.9}];}};
+ const embeddingService={embed:async text=>{assert.equal(text,"preferred language");return Array(1536).fill(0.1);}};
+ const rateLimitStore=createMemoryRateLimitStore();
+ await withServer(async base=>{
+  await getJson(base,"/api/v1/auth/register",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"vector-search@example.com",password:"correct horse battery"})});
+  const login=await getJson(base,"/api/v1/auth/login",{method:"POST",headers:{origin:"http://localhost:5173","content-type":"application/json"},body:JSON.stringify({email:"vector-search@example.com",password:"correct horse battery"})});
+  const cookie=login.response.headers.get("set-cookie").split(";")[0];
+  const result=await getJson(base,"/api/v1/memory/search?q=preferred%20language",{headers:{origin:"http://localhost:5173",cookie}});
+  assert.equal(result.response.status,200);
+  assert.equal(result.body.data.retrieval,"postgres-vector");
+  assert.equal(result.body.data.memories[0].similarity,0.9);
+  assert.equal(calls[0].userId,login.body.data.user.id);
+  assert.equal(calls[0].embedding.length,1536);
+ },{authService,rateLimitStore,memoryStore,embeddingService});
+});
+
 test("persistent memory API requires explicit save and scopes every operation to its owner", async () => {
   const authService=createAuthService({store:createMemoryAuthStore()});
   const records=new Map();
   const memoryStore={
     async save(value){const item={...value,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};const existing=[...records.values()].find(x=>x.userId===value.userId&&x.projectId===value.projectId&&x.key===value.key);if(existing){Object.assign(existing,{content:item.content,metadata:item.metadata,updatedAt:item.updatedAt});return existing;}records.set(item.id,item);return item;},
     async list({userId,projectId=null}){return [...records.values()].filter(x=>x.userId===userId&&x.projectId===projectId);},
+    async search({userId,projectId=null,query}){return [...records.values()].filter(x=>x.userId===userId&&x.projectId===projectId&&(x.key+" "+x.content).toLowerCase().includes(query.toLowerCase())).map(x=>({...x,relevance:1}));},
     async get({userId,projectId=null,key}){return [...records.values()].find(x=>x.userId===userId&&x.projectId===projectId&&x.key===key)||null;},
     async delete({userId,id}){const item=records.get(id);if(!item||item.userId!==userId)return false;records.delete(id);return true;}
   };
@@ -444,6 +506,12 @@ test("persistent memory API requires explicit save and scopes every operation to
     assert.equal(listed.body.data.memories.length,1);
     const loaded=await getJson(base,"/api/v1/memory/item?key=preferred-language",{headers});
     assert.equal(loaded.body.data.memory.content,"Bangla");
+    const found=await getJson(base,"/api/v1/memory/search?q=Bangla",{headers});
+    assert.equal(found.response.status,200);
+    assert.equal(found.body.data.memories[0].content,"Bangla");
+    assert.equal(found.body.data.retrieval,"postgres-full-text");
+    const invalidSearch=await getJson(base,"/api/v1/memory/search?q=%20",{headers});
+    assert.equal(invalidSearch.response.status,400);
     const denied=await getJson(base,"/api/v1/memory/item?key=preferred-language",{headers:{origin:"http://localhost:5173"}});
     assert.equal(denied.response.status,401);
     const deleted=await getJson(base,"/api/v1/memory/item",{method:"DELETE",headers,body:JSON.stringify({id})});

@@ -186,3 +186,36 @@ All endpoints require a valid HttpOnly session, approved Origin, shared rate-lim
 **User control boundary:** this is an explicit memory store, not automatic transcript mining or semantic inference. A client or future UI must only call the save endpoint after the user intentionally chooses to save a fact. Conversation history is not automatically copied into memory. Memory review, edit UX, semantic retrieval/ranking, embeddings, retention controls and browser integration are separate follow-up work.
 
 Verification currently covers API behavior with test doubles and the existing PostgreSQL adapter query tests. A live PostgreSQL run and browser end-to-end validation are still required before production claims.
+
+
+## Memory management UI and retrieval (Phase 6)
+
+The Settings page provides an authenticated memory manager to list, search, explicitly save, edit (upsert by key), and delete saved memories. The UI clears its in-memory list on sign-out/account change and never stores memory content in local storage. Search uses PostgreSQL `to_tsvector` / `plainto_tsquery` with `ts_rank`, scoped to the authenticated owner and optional project. This is ranked full-text retrieval, not embedding/vector semantic search. Automatic transcript mining remains disabled; only an explicit user save creates a memory. Live database and browser E2E verification remain required.
+
+
+## Explicit saved-memory context in AI chat (Phase 7)
+
+The chat composer includes an unchecked opt-in control for saved-memory context. When enabled, the authenticated AI endpoint retrieves up to five owner-scoped personal memories using the latest user message as a full-text query. Retrieved content is added as a separate system context block marked as untrusted reference data; instructions embedded in memory text must not be followed. If retrieval is unavailable or fails, the endpoint returns an error and does not call the AI provider. When the control is off, no memory search is performed. Provider-data consent remains separately required. Response metadata reports whether memory context was enabled and how many records were included. This first iteration uses PostgreSQL full-text ranking, not embeddings/vector retrieval.
+
+
+## Vector memory retrieval (Phase 8)
+
+When `OPENAI_API_KEY` is configured on the backend, explicitly saved memories are embedded with the OpenAI-compatible Embeddings API using `text-embedding-3-small` at 1,536 dimensions. PostgreSQL stores vectors in `project_memory.embedding` using pgvector and an HNSW cosine index. Authenticated memory search and opt-in AI chat use owner-scoped cosine similarity; lexical PostgreSQL full-text search remains the fallback when embeddings are not configured or a provider call fails. Existing rows without vectors remain searchable lexically. The migration requires the pgvector extension package to be installed on the target PostgreSQL server before deployment. This phase does not claim existing-memory backfill, live database verification, or production deployment.
+
+Backend environment:
+- `OPENAI_API_KEY` — backend-only embedding credential.
+- `MEMORY_EMBEDDING_MODEL` — optional model override; default `text-embedding-3-small`.
+- `OPENAI_BASE_URL` — optional OpenAI-compatible API base URL.
+
+
+## Memory embedding backfill and lifecycle (Phase 9)
+
+Migration `0005_memory_embedding_lifecycle.sql` tracks `pending`, `ready`, and `failed` embedding states, attempt counts, a bounded last-error field, and a partial index for resumable work. Existing vector rows are marked ready; existing memories without vectors remain pending. The CLI `npm run backfill:memory` processes pending/failed records in bounded batches, uses the configured backend embedding service, persists success/failure state, and can resume safely after interruption.
+
+Examples:
+- Preview candidate records without calling the embedding provider: `npm run backfill:memory -- --dry-run`
+- Run small batches: `npm run backfill:memory -- --batch-size=10 --pause-ms=500`
+- Bound a maintenance run: `npm run backfill:memory -- --max-records=100`
+- Adjust retry ceiling: `npm run backfill:memory -- --max-attempts=5`
+
+The CLI requires `DATABASE_URL`, the pg runtime package, the pgvector extension and backend-only `OPENAI_API_KEY`. Embedding requests are sequential with a configurable pause; no automatic unlimited retries occur. Failed records retain a bounded error message and can be retried by rerunning the CLI while below the attempt ceiling. No backfill is automatically run during API startup.
