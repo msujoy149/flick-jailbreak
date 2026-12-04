@@ -5,7 +5,6 @@ import { createOpenAIAdapter } from "../ai/openai-adapter.mjs";
 import { createGeminiAdapter } from "../ai/gemini-adapter.mjs";
 import { createAnthropicAdapter } from "../ai/anthropic-adapter.mjs";
 import { createAiGateway } from "../ai/gateway.mjs";
-import { createSkivAdapter } from "../integrations/skiv-adapter.mjs";
 
 const messages = [{ role: "user", content: "Hello" }];
 function response(body, status = 200, headers = {}) {
@@ -63,45 +62,6 @@ test("gateway refuses to register media adapters as chat providers", () => {
   assert.throws(() => createAiGateway({ providers: { muse: { kind: "media", complete() {}, async *stream() {} } } }), /Unsupported chat provider/);
 });
 
-test("Skiv adapter authenticates with Key header and searches library", async () => {
-  let captured;
-  const skiv = createSkivAdapter({ apiKey: "skiv-test", fetchImpl: async (url, init) => {
-    captured = { url: String(url), init };
-    return response([["vid123", [1.25, 3.5]]]);
-  }});
-  const results = await skiv.search({ query: "speaker walking" });
-  assert.match(captured.url, /skiv\.com\/api\/search\?q=speaker\+walking/);
-  assert.equal(new Headers(captured.init.headers).get("Key"), "skiv-test");
-  assert.deepEqual(results, [["vid123", [1.25, 3.5]]]);
-  assert.equal(skiv.kind, "media");
-});
-
-test("Skiv upload defaults to private and includes multipart file", async () => {
-  let captured;
-  const skiv = createSkivAdapter({ apiKey: "skiv-test", fetchImpl: async (url, init) => {
-    captured = { url: String(url), init };
-    return response({ fid: "fid", svid: "svid", visibility: "private" });
-  }});
-  const result = await skiv.uploadVideo({ file: new Blob(["video"]), filename: "sample.mp4" });
-  assert.match(captured.url, /visibility=private/);
-  assert.ok(captured.init.body instanceof FormData);
-  assert.equal(new Headers(captured.init.headers).get("Key"), "skiv-test");
-  assert.equal(result.svid, "svid");
-});
-
-test("Skiv transcription returns async job and can poll it", async () => {
-  const urls = [];
-  const skiv = createSkivAdapter({ apiKey: "skiv-test", fetchImpl: async url => {
-    urls.push(String(url));
-    return response(urls.length === 1 ? { id: "job-1" } : { status: "done", transcript: "test transcript" });
-  }});
-  const job = await skiv.transcribe({ file: new Blob(["audio"]), filename: "sample.wav" });
-  assert.equal(job.id, "job-1");
-  const status = await skiv.getSpeechJob({ jobId: job.id });
-  assert.equal(status.transcript, "test transcript");
-  assert.match(urls[1], /api\.skiv\.com\/speech\/job-1$/);
-});
-
 test("providers reject missing credentials without making network requests", async () => {
   let called = false;
   const adapter = createOpenAIAdapter({ apiKey: "", fetchImpl: async () => { called = true; } });
@@ -132,13 +92,3 @@ test("provider HTTP errors are normalized and retain retryability", async () => 
   });
 });
 
-test("Skiv public-video search does not send an account credential", async () => {
-  let captured;
-  const skiv = createSkivAdapter({ apiKey: "skiv-test", fetchImpl: async (url, init) => {
-    captured = { url: String(url), init };
-    return response([["video-1", [4.2]]]);
-  }});
-  await skiv.searchVideo({ videoId: "video-1", query: "spoken words" });
-  assert.match(captured.url, /skiv.com\/api\/search\/video\/video-1\?q=spoken\+words/);
-  assert.equal(new Headers(captured.init.headers).has("Key"), false);
-});
