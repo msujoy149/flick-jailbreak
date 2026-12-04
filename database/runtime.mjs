@@ -12,9 +12,9 @@ function positiveInteger(value, fallback, max) {
 }
 
 function databaseSsl(env) {
-  const mode = String(env.DATABASE_SSL ?? (env.NODE_ENV === "production" ? "require" : "disable")).toLowerCase();
+  const mode = String(env.DATABASE_SSL ?? (env.NODE_ENV === "production" ? "verify-full" : "disable")).toLowerCase();
   if (mode === "disable") return false;
-  if (mode === "require") return { rejectUnauthorized: false };
+  if (mode === "require") return { rejectUnauthorized: true };
   if (mode === "verify-full") return { rejectUnauthorized: true };
   throw new Error("DATABASE_SSL must be disable, require, or verify-full.");
 }
