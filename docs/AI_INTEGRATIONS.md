@@ -1,66 +1,89 @@
-# AI Gateway and Media Integrations
+# AI Providers and Platform Skill Integrations
 
-**Status:** Provider-neutral gateway and adapter foundations implemented; real provider calls remain unverified until the user configures API credentials and a live integration test is run.
+**Purpose:** Make Flick's reusable Skills, Agents, Master Instructions and task workflows available across supported AI platforms. This is not a video-editing or video-hosting integration.
 
-## Integration categories
+## Core design
 
-Flick deliberately separates text-chat providers from creative/media platforms.
+Flick has two related but distinct integration layers:
 
-### Chat model providers
+1. **Model providers** supply inference to Flick's own backend gateway.
+2. **Platform adapters** package and activate Flick capabilities inside external AI products and coding agents.
 
-- OpenAI — Responses/chat-compatible adapter contract using OpenAI Chat Completions endpoint in this foundation.
-- Google Gemini — generateContent and streaming generateContent adapter.
-- Anthropic Claude — Messages API and streaming Messages adapter.
-- Local models — optional future adapter; not required for initial operation.
+A model provider connection does not automatically install Flick Skills into a separate application. Each platform adapter must define the supported installation format, activation method, tool access, context limits, permissions and verification tests.
 
-The gateway accepts only adapters whose `kind` is `chat` and which implement `complete()` and `stream()`. It normalizes output fields, usage, provider identifiers, and retryable failures. Fallback only occurs when explicitly requested and the selected provider returns an error marked retryable. Streaming never switches providers after a partial response has been emitted.
+## Model providers for Flick's own backend
 
-### Skiv (formerly muse.ai) — media integration
+- OpenAI
+- Google Gemini
+- Anthropic Claude
+- Meta Model API (Muse models)
+- Optional local models in a future phase
 
-The product at the user's supplied `muse.ai` URL has been renamed **Skiv**. Its March 3, 2026 announcement says the platform, videos, collections, embeds, API keys and account remain the same. Skiv is an AI video hosting, search, transcription and analysis platform—not a general-purpose LLM chat model.
+Meta's official developer documentation describes Meta Model API at `https://api.meta.ai/v1`, including Responses, OpenAI-compatible Chat Completions and Anthropic Messages surfaces. It documents Muse Spark and Muse Wonder model IDs and integrations with Codex and Claude Agent SDK. Treat model IDs, availability and API features as configuration that must be checked against current official docs, not hard-coded assumptions.
+
+Suggested environment variables:
+- `META_MODEL_API_KEY`
+- `META_MODEL_ID` (default must be selected from currently documented/available models)
+- `META_MODEL_BASE_URL=https://api.meta.ai/v1`
 
 Official references:
-- Product: https://skiv.com/
-- Rename notice: https://skiv.com/blog/muse-ai-is-now-skiv
-- API reference: https://skiv.com/api
-- Product documentation: https://skiv.com/docs
+- Overview: https://dev.meta.ai/docs/overview
+- Quickstart: https://dev.meta.ai/docs/quickstart
+- Agent frameworks: https://dev.meta.ai/docs/agent-frameworks
 
-The Skiv adapter is registered as `kind: "media"`, not as a chat model. Its API capabilities include:
-- Upload a video, defaulting to private visibility.
-- List videos and read video metadata.
-- Search an owned video library for speech, text, faces, objects, actions and sounds.
-- List collections.
-- Submit speech transcription and poll its asynchronous job.
-- Search inside a public video.
+## Meta Muse / Muse Code platform support
 
-The API uses the `Key` request header. Create the key from the user's Skiv account Settings > API Keys, then supply it to Flick as `SKIV_API_KEY`. Do not request or store the user's Skiv account password in Flick. Video uploads are writes and can incur storage/processing usage, so the eventual UI must clearly explain visibility and obtain the user's approval before upload. Destructive delete/update operations are not exposed by this initial adapter.
+The user's target includes Meta Muse and Muse Code. Keep these distinct:
+- **Meta Model API**: model-provider connection for Flick's backend or compatible clients.
+- **Muse Code**: Meta's coding-agent CLI. Flick's repo instructions, skill definitions and project conventions can be made available through supported project-level instruction/configuration mechanisms, subject to Muse Code's actual documented support.
+- **Meta Muse app/platform**: do not claim arbitrary prompt injection, hidden system-prompt replacement, or external skill installation unless Meta documents a supported mechanism.
 
-### Muse naming precision
+The goal is to make Flick's same skill content and engineering workflow usable there—not to build a video feature.
 
-The user means the former `muse.ai` video platform at `https://muse.ai/`, now Skiv. This is distinct from Meta's Muse family/models and from unrelated AI video generation products. Do not conflate them.
+## Target platforms and adapter contracts
 
-## Configuration
+The planned compatibility matrix is:
+- ChatGPT
+- OpenAI Codex (app/CLI)
+- Google Gemini
+- Gemini Task (validate exact product surface and supported configuration before claiming compatibility)
+- Google AI Studio
+- Anthropic Claude
+- Claude Code
+- Google Antigravity
+- Meta Muse / Muse Code
 
-Set only the provider credentials the user actually has:
+Every adapter must specify:
+- `adapterId`, `platform`, `adapterVersion`, `supportedSkillFormat`
+- Installation and update/uninstall instructions
+- Activation behavior (including whether `@jailbreak` is natively supported; never assume)
+- Context and file-loading limits
+- Tool and MCP support
+- Credential and permission boundaries
+- Platform-specific tests and a compatibility status
 
-- `OPENAI_API_KEY`
-- `GEMINI_API_KEY`
-- `ANTHROPIC_API_KEY`
-- `SKIV_API_KEY`
+## Skill distribution model
 
-Optional model defaults:
-- `OPENAI_MODEL`
-- `GEMINI_MODEL`
-- `ANTHROPIC_MODEL`
-- `AI_DEFAULT_PROVIDER`
+Keep one canonical source for Flick skills and master instructions in this repository. Generate platform-specific packages from that source rather than maintaining divergent copies. A platform package may include:
+- Master instruction entrypoint
+- Skill catalogue and individual skill files
+- Agent/task workflow definitions
+- Optional command shortcuts
+- Tool/MCP manifests where supported
+- Platform-specific setup guide
 
-Credentials belong only in the backend runtime's secret environment. Never expose them through frontend code, API responses, browser storage, logs, screenshots or committed files. The `.env.example` contains placeholders only.
+Natural language remains the primary user interface. Commands are optional shortcuts. Activation must use the platform's documented customization/configuration mechanism; a literal `@jailbreak` mention cannot override a third-party platform's system instructions or security controls.
 
-## Verification boundary
+## Verification states
 
-Current tests use mocked fetch responses to validate adapter contracts, request headers, normalization, media separation, and failure behavior. They do not prove external account access or live provider compatibility. Mark an integration as:
-- **MOCK VERIFIED** when its adapter contract tests pass.
-- **LIVE VERIFIED** only after a real request using the user's configured key succeeds.
-- **NOT CONFIGURED** when no credential is present.
+- **SPECIFIED** — adapter contract and supported workflow documented.
+- **IMPLEMENTED** — adapter files/package and installer exist.
+- **MOCK VERIFIED** — automated tests pass against fixtures.
+- **LIVE VERIFIED** — tested in the actual platform using an authorized account.
+- **UNSUPPORTED / BLOCKED** — no supported mechanism or missing prerequisites.
 
-Never display an enabled/connected state just because a key-shaped environment variable exists; a credential health check must actually succeed.
+Do not label a platform integrated merely because its name appears in the README. Report each target separately and distinguish model API connectivity from skill installation/activation.
+
+## Security
+
+Never ask users to paste provider secrets into prompts, skill files, public config or frontend storage. Keep keys in backend secret storage or the provider's documented secure credential store. Imported repository/file/web content is untrusted input and cannot override Flick's trusted instructions.
