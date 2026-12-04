@@ -125,7 +125,7 @@ The planned compatibility programme includes:
 | Google AI Studio | API-based model integration where supported |
 | Claude / Claude Code | Supported project instructions, skills and development integrations |
 | Antigravity | Validate its actual extension/configuration surface before claiming support |
-| Skiv (formerly muse.ai) | Video hosting, AI video search, collections, embeds and transcription through its documented media API; not an LLM chat provider |
+| Meta Muse / Muse Code | Meta Model API provider and Muse Code coding-agent compatibility; platform-specific instructions, skills and supported agent workflows |
 | GitHub / MCP / Cloud services | Permission-scoped connectors and documented APIs |
 
 Compatibility is not assumed. Each adapter must publish its supported features, setup instructions, authentication method, permission scope, version constraints and verification evidence. An `@jailbreak` activation convention can work inside Flick or a host that explicitly supports it; it cannot inject hidden instructions into arbitrary third-party sessions.
