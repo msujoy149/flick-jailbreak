@@ -7,7 +7,8 @@ const targets = [
  { id:"codex", root:".agents/skills", format:"agents-skills-v1" },
  { id:"claude-code", root:".claude/skills", format:"claude-agent-skills-v1" },
  { id:"muse-code", root:".agents/skills", format:"agents-skills-v1" },
- { id:"gemini-cli", root:".gemini/skills", format:"gemini-cli-agent-skills-v1" }
+ { id:"gemini-cli", root:".gemini/skills", format:"gemini-cli-agent-skills-v1" },
+ { id:"antigravity", root:".agents/skills", format:"antigravity-agent-skills-v1" }
 ];
 const safeName = value => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const quote = value => JSON.stringify(value);
