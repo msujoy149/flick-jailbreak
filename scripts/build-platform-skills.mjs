@@ -89,13 +89,13 @@ const claudeReadme=[
  "Each archive contains exactly one root skill folder with a lowercase skill.md and required YAML name/description metadata. Review and enable skills individually; upload availability and organization policy are controlled by Anthropic.",
  "",
  "This export is packaging-verified only. It does not prove upload or runtime invocation."
-].join("\\n")+"\\n";
+].join("\n")+"\n";
 for(const skill of registry.skills){
  const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
- const body=source.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\r?\\n?/,"").trimStart();
+ const body=source.replace(/^---\r?\n[\\s\\S]*?\r?\n---\r?\n?/,"").trimStart();
  const slug=safeName(skill.id+"-"+skill.name);
  const description=("Use for "+skill.scope.toLowerCase()+". Activate when the user requests work in this specialist area.").slice(0,200);
- const skillText=["---","name: "+slug,"description: "+quote(description),"---","",body.trimEnd(),""].join("\\n");
+ const skillText=["---","name: "+slug,"description: "+quote(description),"---","",body.trimEnd(),""].join("\n");
  const zip=makeZip([[slug+"/skill.md",skillText]]);
  await writeFile(path.join(claudeZipRoot,slug+".zip"),zip);
 }
@@ -130,9 +130,9 @@ await mkdir(aiStudioPrompts,{recursive:true});
 const promptIndex=[];
 for(const skill of registry.skills){
  const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
- const body=source.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\r?\\n?/,"").trimStart();
+ const body=source.replace(/^---\r?\n[\\s\\S]*?\r?\n---\r?\n?/,"").trimStart();
  const slug=safeName(skill.id+"-"+skill.name);
- const prompt=["# "+skill.name,"","Skill ID: "+skill.id,"","## When to use","Use when the task involves "+skill.scope.toLowerCase()+".","","## Instructions",body.trimEnd(),""].join("\\n");
+ const prompt=["# "+skill.name,"","Skill ID: "+skill.id,"","## When to use","Use when the task involves "+skill.scope.toLowerCase()+".","","## Instructions",body.trimEnd(),""].join("\n");
  await writeFile(path.join(aiStudioPrompts,slug+".md"),prompt);
  promptIndex.push("- ["+skill.id+" — "+skill.name+"](prompts/"+slug+".md)");
 }
@@ -151,7 +151,7 @@ await writeFile(path.join(aiStudioRoot,"PROJECT_INSTRUCTIONS.md"),[
  "",
  ...promptIndex,
  ""
-].join("\\n"));
+].join("\n"));
 await writeFile(path.join(aiStudioRoot,"README.md"),[
  "# Google AI Studio prompt pack",
  "",
@@ -161,8 +161,9 @@ await writeFile(path.join(aiStudioRoot,"README.md"),[
  "",
  "Google AI Studio Build mode supports starting from a natural-language prompt and importing an existing project from GitHub. See https://ai.google.dev/gemini-api/docs/aistudio-build-mode.",
  ""
-].join("\\n"));
-\nconst manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude-app",format:"anthropic-custom-skill-zip",output:"dist/platforms/claude-app/zips",support:"package-generated",liveVerified:false},{id:"chatgpt",format:"openai-agent-skill-zip",output:"dist/platforms/chatgpt/zips",support:"package-generated",liveVerified:false},{id:"gemini-app",format:"google-gemini-app-skill-md",output:"dist/platforms/gemini-app/skills",support:"package-generated",liveVerified:false},{id:"google-ai-studio",format:"google-ai-studio-prompt-pack",output:"dist/platforms/google-ai-studio",support:"reference-pack-generated",liveVerified:false}]};
+].join("\n"));
+
+const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude-app",format:"anthropic-custom-skill-zip",output:"dist/platforms/claude-app/zips",support:"package-generated",liveVerified:false},{id:"chatgpt",format:"openai-agent-skill-zip",output:"dist/platforms/chatgpt/zips",support:"package-generated",liveVerified:false},{id:"gemini-app",format:"google-gemini-app-skill-md",output:"dist/platforms/gemini-app/skills",support:"package-generated",liveVerified:false},{id:"google-ai-studio",format:"google-ai-studio-prompt-pack",output:"dist/platforms/google-ai-studio",support:"reference-pack-generated",liveVerified:false}]};
 await mkdir(path.join(root,"dist","platforms"),{recursive:true});
 await writeFile(path.join(root,"dist","platforms","manifest.json"),JSON.stringify(manifest,null,2)+"\n");
 console.log("Generated "+built.length+" platform skill files across "+targets.length+" targets and "+registry.skills.length+" Claude plus "+registry.skills.length+" ChatGPT upload ZIPs.");
