@@ -47,7 +47,7 @@ test("metadata and route catalogue are versioned", async () => {
     assert.equal(meta.body.data.apiVersion, "v1");
     assert.equal(meta.body.data.version, "2.0.0");
     assert.equal(routes.body.data.version, "v1");
-    assert.equal(routes.body.meta.count, 14);
+    assert.equal(routes.body.meta.count, 15);
   });
 });
 
@@ -382,6 +382,7 @@ test("conversation API creates and reads only authenticated owner history", asyn
     async create(value) { const item={...value,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),messages:[]};records.set(item.id,item);return item; },
     async list({userId}) { return [...records.values()].filter(x=>x.userId===userId).map(({messages,...x})=>x); },
     async appendMessage(value) { const item=records.get(value.conversationId);if(!item||item.userId!==value.userId)return null;const message={...value,createdAt:new Date().toISOString()};item.messages.push(message);return message; },
+    async setJailbreakActive({userId,id,active}) { const item=records.get(id);if(!item||item.userId!==userId)return null;item.jailbreakActive=active;return item; },
     async get({userId,id}) { const item=records.get(id);return item?.userId===userId?item:null; }
   };
   await withServer(async base => {
@@ -391,6 +392,9 @@ test("conversation API creates and reads only authenticated owner history", asyn
     const created=await getJson(base,"/api/v1/conversations",{method:"POST",headers:{origin:"http://localhost:5173",cookie,"content-type":"application/json"},body:JSON.stringify({title:"Project planning",jailbreakActive:true})});
     assert.equal(created.response.status,201);
     const id=created.body.data.conversation.id;
+    const activation=await getJson(base,"/api/v1/conversations/activation",{method:"POST",headers:{origin:"http://localhost:5173",cookie,"content-type":"application/json"},body:JSON.stringify({conversationId:id,jailbreakActive:true})});
+    assert.equal(activation.response.status,200);
+    assert.equal(activation.body.data.conversation.jailbreakActive,true);
     const saved=await getJson(base,"/api/v1/conversations/messages",{method:"POST",headers:{origin:"http://localhost:5173",cookie,"content-type":"application/json"},body:JSON.stringify({conversationId:id,role:"user",content:"Remember this plan"})});
     assert.equal(saved.response.status,201);
     const loaded=await getJson(base,"/api/v1/conversations/messages?conversationId="+id,{headers:{origin:"http://localhost:5173",cookie}});

@@ -64,4 +64,8 @@ test("persistent conversation helpers use encoded IDs and authenticated JSON req
   assert.equal(calls[0].url,"https://api.example.com/api/v1/conversations/messages?conversationId=id%2Fwith%20spaces");
   assert.equal(JSON.parse(calls[1].options.body).conversationId,"c1");
   assert.equal(calls[1].options.credentials,"include");
+  await client.updateConversation({conversationId:"c1",jailbreakActive:true});
+  assert.equal(calls[2].url,"https://api.example.com/api/v1/conversations/activation");
+  assert.equal(calls[2].options.method,"POST");
+  assert.deepEqual(JSON.parse(calls[2].options.body),{conversationId:"c1",jailbreakActive:true});
 });

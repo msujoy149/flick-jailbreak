@@ -24,6 +24,7 @@ const ROUTES = [
   { method: "POST", path: `${API_PREFIX}/ai/chat`, purpose: "Authenticated, consent-gated AI chat completion" },
   { method: "GET", path: `${API_PREFIX}/conversations`, purpose: "List the authenticated user’s conversations" },
   { method: "POST", path: `${API_PREFIX}/conversations`, purpose: "Create a conversation" },
+  { method: "POST", path: `${API_PREFIX}/conversations/activation`, purpose: "Update conversation activation state" },
   { method: "GET", path: `${API_PREFIX}/conversations/messages`, purpose: "Read an owner-scoped conversation history" },
   { method: "POST", path: `${API_PREFIX}/conversations/messages`, purpose: "Append an owner-scoped conversation message" }
 ];
@@ -182,6 +183,15 @@ export function createAppServer(options = {}) {
           if (!title || title.length > 200) return error(res, 400, "INVALID_CONVERSATION", "A title of 1-200 characters is required.", requestId);
           const conversation = await conversationStore.create({ id: randomUUID(), userId: user.id, title, jailbreakActive: body.jailbreakActive === true });
           return json(res, 201, { data: { conversation }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/conversations/activation` && req.method === "POST") {
+          const body = await readJsonBody(req);
+          if (typeof body.conversationId !== "string" || !body.conversationId || typeof body.jailbreakActive !== "boolean") {
+            return error(res, 400, "INVALID_CONVERSATION", "A conversationId and boolean jailbreakActive value are required.", requestId);
+          }
+          const conversation = await conversationStore.setJailbreakActive({ userId: user.id, id: body.conversationId, active: body.jailbreakActive });
+          if (!conversation) return error(res, 404, "CONVERSATION_NOT_FOUND", "Conversation not found.", requestId);
+          return json(res, 200, { data: { conversation }, meta: { requestId } }, commonHeaders);
         }
         if (pathname === `${API_PREFIX}/conversations/messages` && req.method === "GET") {
           const conversationId = requestUrl.searchParams.get("conversationId");
