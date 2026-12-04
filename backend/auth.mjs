@@ -131,3 +131,22 @@ export function sessionCookie(token, { secure = false, maxAgeSeconds = 604800 } 
 export function clearSessionCookie({ secure = false } = {}) {
   return `flick_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure ? "; Secure" : ""}`;
 }
+
+/** Development/test-only fixed-window limiter. Production should use the PostgreSQL adapter. */
+export function createMemoryRateLimitStore({ now = () => Date.now() } = {}) {
+  const buckets = new Map();
+  return {
+    async consume({ key, limit, windowMs }) {
+      const current = now();
+      const windowStart = Math.floor(current / windowMs) * windowMs;
+      const bucketId = key + ":" + windowStart;
+      for (const [id, bucket] of buckets) if (bucket.resetAt <= current) buckets.delete(id);
+      const previous = buckets.get(bucketId);
+      const count = (previous?.count ?? 0) + 1;
+      const resetAt = windowStart + windowMs;
+      buckets.set(bucketId, { count, resetAt });
+      return { allowed: count <= limit, remaining: Math.max(0, limit - count), resetAt };
+    }
+  };
+}
+
