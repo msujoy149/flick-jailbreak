@@ -46,7 +46,7 @@ test("metadata and route catalogue are versioned", async () => {
     assert.equal(meta.body.data.apiVersion, "v1");
     assert.equal(meta.body.data.version, "2.0.0");
     assert.equal(routes.body.data.version, "v1");
-    assert.equal(routes.body.meta.count, 4);
+    assert.equal(routes.body.meta.count, 5);
   });
 });
 
@@ -96,4 +96,52 @@ test("preflight requests are answered without exposing wildcard CORS", async () 
     assert.equal(response.status, 204);
     assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:5173");
   });
+});
+
+
+test("AI provider status exposes only configured provider IDs and capabilities", async () => {
+  const aiGateway = {
+    listProviders() {
+      return [
+        { id: "openai", capabilities: ["text", "streaming"] },
+        { id: "gemini", capabilities: ["text", "streaming"] }
+      ];
+    }
+  };
+  const server = createAppServer({
+    allowedOrigins: ["http://localhost:5173"],
+    aiGateway,
+    env: { AI_DEFAULT_PROVIDER: "openai", OPENAI_API_KEY: "must-never-be-returned" }
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  try {
+    const { response, body } = await getJson(`http://127.0.0.1:${address.port}`, "/api/v1/ai/providers");
+    assert.equal(response.status, 200);
+    assert.equal(body.data.status, "configured");
+    assert.equal(body.data.defaultProvider, "openai");
+    assert.deepEqual(body.data.providers, [
+      { id: "openai", capabilities: ["text", "streaming"] },
+      { id: "gemini", capabilities: ["text", "streaming"] }
+    ]);
+    assert.equal(JSON.stringify(body).includes("must-never-be-returned"), false);
+    assert.ok(body.meta.requestId);
+  } finally {
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+});
+
+test("AI provider status reports not configured without exposing credentials", async () => {
+  const server = createAppServer({ env: {} });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  try {
+    const { response, body } = await getJson(`http://127.0.0.1:${address.port}`, "/api/v1/ai/providers");
+    assert.equal(response.status, 200);
+    assert.equal(body.data.status, "not_configured");
+    assert.equal(body.data.defaultProvider, null);
+    assert.deepEqual(body.data.providers, []);
+  } finally {
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
 });
