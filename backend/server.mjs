@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { createConfiguredAiGateway } from "../ai/gateway.mjs";
 import { clearSessionCookie, createAuthService, createMemoryRateLimitStore, sessionCookie } from "./auth.mjs";
-import { createPostgresAuthStore, createPostgresRateLimitStore } from "./postgres-store.mjs";
+import { createPostgresAuthStore, createPostgresRateLimitStore, createPostgresConversationStore } from "./postgres-store.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(await readFile(resolve(here, "../package.json"), "utf8"));
@@ -20,7 +20,7 @@ const ROUTES = [
   { method: "POST", path: `${API_PREFIX}/auth/login`, purpose: "Create an authenticated session" },
   { method: "GET", path: `${API_PREFIX}/auth/me`, purpose: "Get the current authenticated user" },
   { method: "POST", path: `${API_PREFIX}/auth/logout`, purpose: "Revoke the current session" },
-  { method: "POST", path: `${API_PREFIX}/ai/chat`, purpose: "Authenticated, consent-gated AI chat completion" }
+  { method: "POST", path: `${API_PREFIX}/ai/chat`, purpose: "Authenticated, consent-gated AI chat completion" },\n  { method: "GET", path: `${API_PREFIX}/conversations`, purpose: "List the authenticated user’s conversations" },\n  { method: "POST", path: `${API_PREFIX}/conversations`, purpose: "Create a conversation" },\n  { method: "GET", path: `${API_PREFIX}/conversations/messages`, purpose: "Read an owner-scoped conversation history" },\n  { method: "POST", path: `${API_PREFIX}/conversations/messages`, purpose: "Append an owner-scoped conversation message" }
 ];
 
 function json(res, status, payload, headers = {}) {
@@ -63,7 +63,7 @@ export function createAppServer(options = {}) {
   const aiEnv = options.env ?? process.env;
   const aiGateway = options.aiGateway ?? createConfiguredAiGateway({ env: aiEnv });
   const aiDefaultProvider = aiEnv.AI_DEFAULT_PROVIDER ?? null;
-  const authPool = options.authPool ?? null;
+  const authPool = options.authPool ?? null;\n  const conversationStore = options.conversationStore ?? (authPool ? createPostgresConversationStore(authPool) : null);
   const authService = options.authService ?? (authPool ? createAuthService({ store: createPostgresAuthStore(authPool) }) : null);
   const rateLimitStore = options.rateLimitStore === null ? null : (options.rateLimitStore ?? (authPool ? createPostgresRateLimitStore(authPool) : (process.env.NODE_ENV === "production" ? null : createMemoryRateLimitStore())));
   const authRateLimit = options.authRateLimit ?? { limit: 10, windowMs: 15 * 60 * 1000 };
@@ -148,6 +148,52 @@ export function createAppServer(options = {}) {
         }
       } catch (cause) {
         return error(res, cause.status ?? 500, cause.code ?? "AUTH_ERROR", cause.status ? cause.message : "Authentication request failed.", requestId);
+      }
+    }
+    if (pathname.startsWith(`${API_PREFIX}/conversations`)) {
+      if (!authService) return error(res, 503, "AUTH_NOT_CONFIGURED", "Authentication storage is not configured.", requestId);
+      if (!conversationStore) return error(res, 503, "CONVERSATION_STORE_NOT_CONFIGURED", "Persistent conversation storage is not configured.", requestId);
+      if (!origin || !allowedOrigins.has(origin)) return error(res, 403, "ORIGIN_NOT_ALLOWED", "Conversation requests require an approved browser origin.", requestId);
+      const token = readCookie(req, authService.cookieName ?? "flick_session");
+      let user;
+      try { user = await authService.authenticate(token); }
+      catch { return error(res, 503, "AUTH_UNAVAILABLE", "Authentication could not be verified.", requestId); }
+      if (!user) return error(res, 401, "AUTH_REQUIRED", "A valid session is required.", requestId);
+      try {
+        const quota = await rateLimitStore.consume({ key: "conversation-user:" + user.id, limit: 300, windowMs: 60 * 60 * 1000 });
+        if (!quota.allowed) return error(res, 429, "CONVERSATION_QUOTA_EXCEEDED", "Conversation request quota reached.", requestId);
+        if (pathname === `${API_PREFIX}/conversations` && req.method === "GET") {
+          const limit = Number(requestUrl.searchParams.get("limit") ?? 50);
+          const conversations = await conversationStore.list({ userId: user.id, limit });
+          return json(res, 200, { data: { conversations }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/conversations` && req.method === "POST") {
+          const body = await readJsonBody(req);
+          const title = typeof body.title === "string" ? body.title.trim() : "";
+          if (!title || title.length > 200) return error(res, 400, "INVALID_CONVERSATION", "A title of 1-200 characters is required.", requestId);
+          const conversation = await conversationStore.create({ id: randomUUID(), userId: user.id, title, jailbreakActive: body.jailbreakActive === true });
+          return json(res, 201, { data: { conversation }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/conversations/messages` && req.method === "GET") {
+          const conversationId = requestUrl.searchParams.get("conversationId");
+          if (!conversationId || conversationId.length > 128) return error(res, 400, "INVALID_CONVERSATION_ID", "A valid conversationId query parameter is required.", requestId);
+          const conversation = await conversationStore.get({ userId: user.id, id: conversationId });
+          if (!conversation) return error(res, 404, "CONVERSATION_NOT_FOUND", "Conversation not found.", requestId);
+          return json(res, 200, { data: { conversation }, meta: { requestId } }, commonHeaders);
+        }
+        if (pathname === `${API_PREFIX}/conversations/messages` && req.method === "POST") {
+          const body = await readJsonBody(req, 24 * 1024);
+          if (typeof body.conversationId !== "string" || !body.conversationId || !["user","assistant"].includes(body.role) || typeof body.content !== "string" || !body.content.trim() || body.content.length > 20_000) {
+            return error(res, 400, "INVALID_MESSAGE", "A conversationId, valid role and 1-20,000 character message are required.", requestId);
+          }
+          const message = await conversationStore.appendMessage({ id: randomUUID(), conversationId: body.conversationId, userId: user.id, role: body.role, content: body.content });
+          if (!message) return error(res, 404, "CONVERSATION_NOT_FOUND", "Conversation not found.", requestId);
+          return json(res, 201, { data: { message }, meta: { requestId } }, commonHeaders);
+        }
+        res.setHeader("allow", "GET, POST, OPTIONS");
+        return error(res, 405, "METHOD_NOT_ALLOWED", "The HTTP method is not supported for this route.", requestId);
+      } catch (cause) {
+        return error(res, 500, "CONVERSATION_STORE_ERROR", "The conversation could not be saved or loaded.", requestId);
       }
     }
     if (pathname === `${API_PREFIX}/ai/chat`) {
