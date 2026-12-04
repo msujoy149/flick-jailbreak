@@ -179,6 +179,15 @@ export function createAppServer(options = {}) {
         if (!quota.allowed) return error(res, 429, "MEMORY_QUOTA_EXCEEDED", "Memory request quota reached.", requestId);
         const projectId = requestUrl.searchParams.get("projectId") || null;
         if (projectId && projectId.length > 128) return error(res, 400, "INVALID_PROJECT_ID", "projectId must be 1-128 characters.", requestId);
+        if (pathname === `${API_PREFIX}/memory/search` && req.method === "GET") {
+          const query = requestUrl.searchParams.get("q") || "";
+          if (!query.trim() || query.length > 240) return error(res, 400, "INVALID_MEMORY_QUERY", "Search query must contain 1-240 characters.", requestId);
+          if (typeof memoryStore.search !== "function") return error(res, 503, "MEMORY_SEARCH_NOT_CONFIGURED", "Memory search is not available in this storage adapter.", requestId);
+          const limit = Number(requestUrl.searchParams.get("limit") ?? 20);
+          if (!Number.isInteger(limit) || limit < 1 || limit > 50) return error(res, 400, "INVALID_MEMORY_LIMIT", "Search limit must be between 1 and 50.", requestId);
+          const memories = await memoryStore.search({ userId: user.id, projectId, query, limit });
+          return json(res, 200, { data: { memories, query, retrieval: "postgres-full-text" }, meta: { requestId } }, commonHeaders);
+        }
         if (pathname === `${API_PREFIX}/memory` && req.method === "GET") {
           const limit = Number(requestUrl.searchParams.get("limit") ?? 50);
           const memories = await memoryStore.list({ userId: user.id, projectId, limit });
