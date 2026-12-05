@@ -1,6 +1,6 @@
 # UI/UX Design System
 
-**Status:** Design brief plus initial static frontend preview; formal design QA not complete
+**Status:** Premium visual refresh and canonical skill reader implemented on the finalization branch; browser, accessibility and visual QA pending
 
 ## Non-negotiable direction
 
@@ -28,6 +28,10 @@ Create a premium professional AI engineering workspace: clear, calm, confident, 
 5. Components: navigation, buttons, inputs, tabs, tables, badges, dialogs, command palette, toasts, skeletons, empty/error states, charts, editor panels.
 6. Motion: purposeful, short, respect reduced-motion settings.
 7. Responsive behavior: desktop multi-pane; tablet collapsible/stacked panes; mobile single-column navigation and focused task views.
+
+## Current implementation update
+
+The finalization branch now adds a skip link, keyboard-accessible mobile navigation state, command search, a full canonical skill-source reader/copy action, production-build inclusion of the 19 skill files, refined mobile search behavior and explicit light-theme surface overrides. The local static workspace remains a preview: it does not execute code, run a live model or orchestrate tools. Server-backed account/chat/memory features remain optional.
 
 ## Remaining design workflow
 
