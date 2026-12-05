@@ -34,6 +34,7 @@ for (const skill of registry.skills.filter(item => item.tier === "baseline")) {
 
 test("the production static build ships canonical skill files beside the application", () => {
   assert.match(build, /cp\("skills","dist\/skills",\{recursive:true\}\)/);
+  assert.doesNotMatch(build, /rm\("dist",\{recursive:true,force:true\}\)/, "UI build must not erase platform packages");
 });
 
 test("portable build remains independent of optional backend, database and AI provider services", () => {
