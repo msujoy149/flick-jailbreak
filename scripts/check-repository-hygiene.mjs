@@ -34,6 +34,25 @@ for (const file of files) {
   if (path.basename(file) === ".env" && !relative.endsWith(".env.example")) findings.push(relative + ": real .env files must not be committed");
 }
 
+for (const file of files.filter(file => path.extname(file).toLowerCase() === ".md")) {
+  let content = await readFile(file, "utf8");
+  content = content.replace(/```[\\s\\S]*?```/g, "").replace(/`[^`]*`/g, "");
+  for (const match of content.matchAll(/\\[[^\\]]+\\]\\(([^)]+)\\)/g)) {
+    const raw = match[1].trim().replace(/^<|>$/g, "");
+    const destination = raw.split(/\\s+/)[0];
+    if (!destination || /^(?:https?:|mailto:|tel:|data:|#)/i.test(destination)) continue;
+    let decoded;
+    try { decoded = decodeURIComponent(destination.split("#")[0].split("?")[0]); }
+    catch { findings.push(path.relative(root, file) + ": malformed local link " + destination); continue; }
+    if (!decoded) continue;
+    const target = decoded.startsWith("/")
+      ? path.join(root, decoded.slice(1))
+      : path.resolve(path.dirname(file), decoded);
+    try { await stat(target); }
+    catch { findings.push(path.relative(root, file) + ": broken relative link " + destination); }
+  }
+}
+
 const registry = JSON.parse(await readFile(path.join(root, "skills/registry.json"), "utf8"));
 const proposals = JSON.parse(await readFile(path.join(root, "skills/proposals.json"), "utf8"));
 const manifest = JSON.parse(await readFile(path.join(root, "dist/platforms/manifest.json"), "utf8"));
