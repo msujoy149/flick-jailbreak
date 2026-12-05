@@ -84,7 +84,7 @@ assert.equal(await page.locator("#view-security").getAttribute("class").then(val
 await navigate("commands", 1440);
 await page.locator('.command-card[data-command="/debug"]').click();
 assert.equal(await page.locator("#view-jailbreak-prompt").getAttribute("class").then(value => value.includes("active")), true, "Command action must open the prompt workspace");
-assert.match(await page.locator("#message-input").inputValue(), /debug/i);
+await page.waitForFunction(() => document.querySelector("#message-list")?.textContent.toLowerCase().includes("/debug"));
 
 const axeResults = [];
 for (const viewport of viewports) {
