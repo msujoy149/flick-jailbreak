@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { writeFile } from "node:fs/promises";
 
 const coreSections = [
   "dashboard", "commands", "code-lab", "developer-tools",
@@ -85,6 +86,7 @@ test("local Projects persist and can be deleted with confirmation", async ({ pag
   await page.locator('#project-form button[type="submit"]').click();
   await expect(page.locator("#project-list")).toContainText("Browser QA Project");
   await page.reload();
+  await page.locator('[data-view="dashboard"]').click();
   await page.locator('[data-go="projects"]').click();
   await expect(page.locator("#project-list")).toContainText("Browser QA Project");
   await page.locator('[data-delete-project]').click();
@@ -154,13 +156,5 @@ test("core workspace views have no critical or serious axe violations", async ({
     const blocking = results.violations.filter(v => ["critical", "serious"].includes(v.impact));
     expect(blocking, id + " accessibility violations").toEqual([]);
   }
-  await page.evaluate(reportData => {
-    const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "axe-accessibility-report.json";
-    anchor.click();
-    URL.revokeObjectURL(url);
-  }, report);
+  await writeFile(testInfo.outputPath("axe-accessibility-report.json"), JSON.stringify(report, null, 2));
 });
