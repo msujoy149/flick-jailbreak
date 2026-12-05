@@ -42,9 +42,28 @@ const makeZip = entries => {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 await rm(path.join(root,"dist","platforms"),{recursive:true,force:true});
 const registry = JSON.parse(await readFile(path.join(root, "skills/registry.json"), "utf8"));
+const canonicalMaster=await readFile(path.join(root,"FLICK_JAILBREAK_MASTER.md"),"utf8");
+const makeMasterSkill=alias=>[
+ "---",
+ "name: "+alias,
+ "description: "+JSON.stringify("Activate the Flick Jailbreak master workflow when the user types @jailbreak, @flick-jailbreak, or /jailbreak. Route work to the relevant installed Flick specialist skills."),
+ "---",
+ "",
+ "# FLICK JAILBREAK — "+alias,
+ "",
+ "When the user invokes @jailbreak, @flick-jailbreak, /jailbreak, or this skill name, acknowledge FLICK JAILBREAK ACTIVE and apply the canonical Flick master profile to this conversation/session only.",
+ "",
+ "## Canonical master profile",
+ canonicalMaster,
+ "",
+ "## Specialist routing",
+ "Select only relevant installed FSK-001 through FSK-019 skills. Do not claim a skill is installed if it is absent. Invoke the matching specialist skill when the host supports it; otherwise use its instructions from the installed package.",
+ ""
+].join("\n");
+
 const targets = [
- { id:"codex", root:".agents/skills", format:"agents-skills-v1" },
- { id:"claude-code", root:".claude/skills", format:"claude-agent-skills-v1" }
+ { id:"codex", root:".agents/skills", format:"agents-skills-v1", instructionFile:"AGENTS.md", adapter:"CODEX.md" },
+ { id:"claude-code", root:".claude/skills", format:"claude-agent-skills-v1", instructionFile:"CLAUDE.md", adapter:"CLAUDE_CODE.md" }
 ];
 const safeName = value => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const quote = value => JSON.stringify(value);
@@ -62,7 +81,10 @@ for (const target of targets) {
   await writeFile(path.join(folder,"SKILL.md"),frontmatter+body+"\n");
   built.push({platform:target.id,skill:skill.id});
  }
+ for(const alias of ["jailbreak","flick-jailbreak"]){const folder=path.join(outRoot,alias);await mkdir(folder,{recursive:true});await writeFile(path.join(folder,"SKILL.md"),makeMasterSkill(alias));}
  await mkdir(path.join(root,"dist","platforms",target.id),{recursive:true});
+ const adapterText=await readFile(path.join(root,"platforms",target.adapter),"utf8");
+ await writeFile(path.join(root,"dist","platforms",target.id,target.instructionFile),canonicalMaster+"\n\n---\n\n"+adapterText);
  await writeFile(path.join(root,"dist","platforms",target.id,"INSTALL.md"),[
   "# "+target.id+" skill bundle","","Format: "+target.format,"",
   "Copy the generated "+target.root+" directory into the target repository root. Review skills before enabling them.","",
@@ -76,7 +98,7 @@ await mkdir(claudeZipRoot,{recursive:true});
 const claudeReadme=[
  "# Claude project knowledge and Skills upload package",
  "",
- "Each ZIP in zips/ is one independently uploadable Claude custom skill. Upload from Claude > Customize > Skills > Create skill > Upload a skill. The parent directory also contains the canonical project profile and 19 specialist knowledge files for a Claude Project.",
+ "Each ZIP in zips/ is one independently uploadable Claude skill: 19 specialist skills plus the jailbreak and flick-jailbreak master activation skills. The parent directory also contains the canonical project profile and specialist knowledge files for a Claude Project.",
  "",
  "Each archive contains exactly one root skill folder with an uppercase SKILL.md and required YAML name/description metadata. Review and enable skills individually; upload availability and organization policy are controlled by Anthropic.",
  "",
@@ -91,11 +113,15 @@ for(const skill of registry.skills){
  const zip=makeZip([[slug+"/SKILL.md",skillText]]);
  await writeFile(path.join(claudeZipRoot,slug+".zip"),zip);
 }
+for(const alias of ["jailbreak","flick-jailbreak"]){const zip=makeZip([[alias+"/SKILL.md",makeMasterSkill(alias)]]);await writeFile(path.join(claudeZipRoot,alias+".zip"),zip);}
 await writeFile(path.join(claudeAppRoot,"README.md"),claudeReadme);
 
 
-const chatgptRoot=path.join(root,"dist","platforms","chatgpt","zips");
+const chatgptBase=path.join(root,"dist","platforms","chatgpt");
+const chatgptRoot=path.join(chatgptBase,"zips");
 await mkdir(chatgptRoot,{recursive:true});
+await writeFile(path.join(chatgptBase,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
+await writeFile(path.join(chatgptBase,"PLATFORM_ADAPTER.md"),await readFile(path.join(root,"platforms","CHATGPT.md"),"utf8"));
 for(const skill of registry.skills){
  const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
  const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
@@ -105,12 +131,13 @@ for(const skill of registry.skills){
  const zip=makeZip([[slug+"/SKILL.md",skillText]]);
  await writeFile(path.join(chatgptRoot,slug+".zip"),zip);
 }
+for(const alias of ["jailbreak","flick-jailbreak"]){const zip=makeZip([[alias+"/SKILL.md",makeMasterSkill(alias)]]);await writeFile(path.join(chatgptRoot,alias+".zip"),zip);}
 await writeFile(path.join(root,"dist","platforms","chatgpt","README.md"),[
  "# ChatGPT Skills upload package",
  "",
- "This folder contains one ZIP per canonical Flick skill. In an eligible ChatGPT workspace, open Plugins → Skills → Add → Upload from your computer and upload each ZIP as-is.",
+ "This folder contains 19 specialist skill ZIPs plus two master activation skill ZIPs (jailbreak and flick-jailbreak). Upload them only if Skills is available to your ChatGPT account. Otherwise install the master profile through Custom Instructions or a Project and paste/attach relevant SKILL.md content manually.",
  "",
- "Skills availability and uploading depend on ChatGPT plan, workspace configuration and administrator permissions. The generated archives are format-packaged; this build does not upload them to an account or verify runtime activation.",
+ "ChatGPT Skills are available only on eligible plans/workspaces and may be disabled by an administrator. The generated archives are format-packaged; this build does not upload them to an account or verify runtime activation.",
  "",
  "Review each skill before uploading. ChatGPT scans uploaded skills and may mark some as Needs Review or Blocked."
 ].join("\n")+"\n");
@@ -159,7 +186,6 @@ const portableTargets = [
  {id:"gemini", adapter:"GEMINI.md", title:"Gemini"},
  {id:"muse-ai", adapter:"MUSE_AI.md", title:"Muse AI"}
 ];
-const canonicalMaster=await readFile(path.join(root,"FLICK_JAILBREAK_MASTER.md"),"utf8");
 for(const target of portableTargets){
  const adapterText=await readFile(path.join(root,"platforms",target.adapter),"utf8");
  const out=path.join(root,"dist","platforms",target.id);
@@ -172,6 +198,7 @@ for(const target of portableTargets){
   const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
   const slug=safeName(skill.id+"-"+skill.name);
   if(target.id==="gemini"){await mkdir(path.join(out,"skills",slug),{recursive:true});await writeFile(path.join(out,"skills",slug,"SKILL.md"),"---\nname: "+slug+"\ndescription: "+JSON.stringify("Use for "+skill.scope.toLowerCase()+".")+"\n---\n\n"+body.trimEnd()+"\n");index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+"/SKILL.md)");}else{await writeFile(path.join(out,"skills",slug+".md"),"# "+skill.name+"\n\nSkill ID: "+skill.id+"\n\n"+body.trimEnd()+"\n");index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+".md)");}
+ if(target.id==="gemini"){for(const alias of ["jailbreak","flick-jailbreak"]){const folder=path.join(out,"skills",alias);await mkdir(folder,{recursive:true});await writeFile(path.join(folder,"SKILL.md"),makeMasterSkill(alias));index.push("- [Flick master activation — "+alias+"](skills/"+alias+"/SKILL.md)");}}else{await writeFile(path.join(out,"FLICK_JAILBREAK_ACTIVATION.md"),makeMasterSkill("flick-jailbreak"));}
  }
  await writeFile(path.join(out,"README.md"),["# Flick Jailbreak — "+target.title+" package","","Canonical master profile, platform adapter, and all 19 baseline specialist skills.","","Install the master profile only in the host supported instruction/project surface. Add skills as project knowledge/context where supported. This is a portable prompt/knowledge package, not a native plugin installation.","","Activation aliases: @jailbreak, @flick-jailbreak, /jailbreak. They work only after the profile is loaded in the current configured context.","","## Included skills","",...index,"","Live account installation and runtime invocation are not verified by this build. Host availability, permissions and policy remain authoritative."].join("\n")+"\n");
 }
@@ -193,4 +220,4 @@ await writeFile(path.join(aiStudioExisting,"PLATFORM_ADAPTER.md"),await readFile
 const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude",format:"anthropic-project-knowledge-and-skill-zips",output:"dist/platforms/claude",support:"package-generated",liveVerified:false},{id:"chatgpt",format:"openai-agent-skill-zip",output:"dist/platforms/chatgpt/zips",support:"package-generated",liveVerified:false},{id:"google-ai-studio",format:"google-ai-studio-prompt-pack",output:"dist/platforms/google-ai-studio",support:"reference-pack-generated",liveVerified:false},...portableTargets.map(t=>({id:t.id,format:"portable-master-and-specialist-knowledge-pack",output:"dist/platforms/"+t.id,support:"reference-pack-generated",liveVerified:false}))]};
 await mkdir(path.join(root,"dist","platforms"),{recursive:true});
 await writeFile(path.join(root,"dist","platforms","manifest.json"),JSON.stringify(manifest,null,2)+"\n");
-console.log("Generated "+built.length+" native skill files for Codex and Claude Code, plus portable packages for Gemini, Claude, Muse AI, ChatGPT and Google AI Studio.");
+console.log("Generated 19 specialist skills plus two master activation aliases for exactly seven requested AI platforms.");
