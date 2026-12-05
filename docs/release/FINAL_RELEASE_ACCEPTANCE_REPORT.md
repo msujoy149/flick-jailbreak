@@ -5,7 +5,7 @@
 **Product merge commit:** `45afdad1e2df9b485d725a9d42257b4452a4b04c`  
 **Post-merge correction commit:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`  
 **Finalization PRs:** [#46 — merged](https://github.com/msujoy149/flick-jailbreak/pull/46), [#47 — merged](https://github.com/msujoy149/flick-jailbreak/pull/47)  
-**Latest documentation sync before this report refresh:** `69673e34d37135208a7b8740ee9887eacaee00ec`  
+**Changelog correction commit:** `69673e34d37135208a7b8740ee9887eacaee00ec`  
 **Acceptance date:** 2026-12-05  
 **Overall status:** PARTIALLY VERIFIED
 
