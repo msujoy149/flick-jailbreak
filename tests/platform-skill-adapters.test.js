@@ -88,8 +88,10 @@ test("Gemini, Claude and Muse AI portable knowledge packages include master, ada
   await access(path.join(dir,"FLICK_JAILBREAK_MASTER.md"));
   await access(path.join(dir,"PLATFORM_ADAPTER.md"));
   await access(path.join(dir,"README.md"));
-  const skills=await (await import("node:fs/promises")).readdir(path.join(dir,"skills"));
-  assert.equal(skills.filter(name=>name.endsWith(".md")).length,registry.skills.length);
+  const skills=await (await import("node:fs/promises")).readdir(path.join(dir,"skills"),{withFileTypes:true});
+  assert.equal(skills.length,registry.skills.length);
+  if(id==="gemini") assert.ok(skills.every(entry=>entry.isDirectory()));
+  else assert.ok(skills.every(entry=>entry.isFile()&&entry.name.endsWith(".md")));
  }
  const muse=await readFile(path.join(root,"dist/platforms/muse-ai/MUSE_AI_WORKFLOW.md"),"utf8");
  assert.match(muse,/character\/asset bible first/);
