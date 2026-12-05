@@ -42,6 +42,7 @@ const makeZip = entries => {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 await rm(path.join(root,"dist","platforms"),{recursive:true,force:true});
 const registry = JSON.parse(await readFile(path.join(root, "skills/registry.json"), "utf8"));
+const packageJson = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
 const canonicalMaster=await readFile(path.join(root,"FLICK_JAILBREAK_MASTER.md"),"utf8");
 const makeMasterSkill=alias=>[
  "---",
@@ -221,7 +222,7 @@ for(const alias of ["jailbreak","flickjailbreak"]){await writeFile(path.join(cla
 const aiStudioExisting=path.join(root,"dist","platforms","google-ai-studio");
 await writeFile(path.join(aiStudioExisting,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
 await writeFile(path.join(aiStudioExisting,"PLATFORM_ADAPTER.md"),await readFile(path.join(root,"platforms","GOOGLE_AI_STUDIO.md"),"utf8"));
-const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude",format:"anthropic-project-knowledge-and-skill-zips",output:"dist/platforms/claude",support:"package-generated",liveVerified:false},{id:"chatgpt",format:"openai-agent-skill-zip",output:"dist/platforms/chatgpt/zips",support:"package-generated",liveVerified:false},{id:"google-ai-studio",format:"google-ai-studio-prompt-pack",output:"dist/platforms/google-ai-studio",support:"reference-pack-generated",liveVerified:false},...portableTargets.map(t=>({id:t.id,format:"portable-master-and-specialist-knowledge-pack",output:"dist/platforms/"+t.id,support:"reference-pack-generated",liveVerified:false}))]};
+const manifest={schemaVersion:1,packageVersion:packageJson.version,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude",format:"anthropic-project-knowledge-and-skill-zips",output:"dist/platforms/claude",support:"package-generated",liveVerified:false},{id:"chatgpt",format:"openai-agent-skill-zip",output:"dist/platforms/chatgpt/zips",support:"package-generated",liveVerified:false},{id:"google-ai-studio",format:"google-ai-studio-prompt-pack",output:"dist/platforms/google-ai-studio",support:"reference-pack-generated",liveVerified:false},...portableTargets.map(t=>({id:t.id,format:"portable-master-and-specialist-knowledge-pack",output:"dist/platforms/"+t.id,support:"reference-pack-generated",liveVerified:false}))]};
 await mkdir(path.join(root,"dist","platforms"),{recursive:true});
 await writeFile(path.join(root,"dist","platforms","manifest.json"),JSON.stringify(manifest,null,2)+"\n");
 console.log("Generated 19 specialist skills plus two master activation aliases for exactly seven requested AI platforms.");
