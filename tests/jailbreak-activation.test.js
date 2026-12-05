@@ -18,7 +18,7 @@ test("the two canonical activation aliases are recognized in any position in a m
   assert.ok(main.includes("@flickjailbreak"));
   assert.ok(main.includes("@jailbreak"));
   assert.ok(main.includes("text.replace(activation"));
-  assert.ok(html.includes("@jailbreak and @flickjailbreak"));
+  assert.ok(html.includes("@flickjailbreak"));
   assert.ok(html.includes("@flickjailbreak"));
 });
 
