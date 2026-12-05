@@ -37,6 +37,7 @@ for (const file of files) {
 const registry = JSON.parse(await readFile(path.join(root, "skills/registry.json"), "utf8"));
 const proposals = JSON.parse(await readFile(path.join(root, "skills/proposals.json"), "utf8"));
 const manifest = JSON.parse(await readFile(path.join(root, "dist/platforms/manifest.json"), "utf8"));
+const packageJson = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
 const master = await readFile(path.join(root, "FLICK_JAILBREAK_MASTER.md"), "utf8");
 const expectedTargets = ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"];
 const expectedIds = Array.from({ length: 19 }, (_, index) => "FSK-" + String(index + 1).padStart(3, "0"));
@@ -45,6 +46,7 @@ if (registry.baselineCount !== 19 || registry.skills.length !== 19) findings.pus
 if (JSON.stringify(registry.skills.map(skill => skill.id)) !== JSON.stringify(expectedIds)) findings.push("skills/registry.json: baseline IDs/order changed");
 if (new Set(registry.skills.map(skill => skill.entrypoint)).size !== 19) findings.push("skills/registry.json: duplicate skill entrypoints");
 if (proposals.skills.length !== 60 || proposals.skills.some(skill => skill.tier !== "additional" || skill.status !== "proposed")) findings.push("skills/proposals.json: expected 60 explicitly unimplemented proposals");
+if (manifest.packageVersion !== packageJson.version) findings.push("dist/platforms/manifest.json: package version does not match package.json");
 if (JSON.stringify(manifest.targets.map(target => target.id)) !== JSON.stringify(expectedTargets)) findings.push("dist/platforms/manifest.json: platform target allowlist mismatch");
 if (!master.includes("@jailbreak") || !master.includes("@flickjailbreak")) findings.push("FLICK_JAILBREAK_MASTER.md: missing an approved activation alias");
 if (master.includes("@flick-jailbreak") || master.includes("/jailbreak")) findings.push("FLICK_JAILBREAK_MASTER.md: contains a forbidden activation alias");
