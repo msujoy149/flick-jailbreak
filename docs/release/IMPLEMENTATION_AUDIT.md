@@ -23,6 +23,7 @@
 - Added full-source copy and task-prompt preparation that embeds the complete canonical skill instructions.
 - Added command search and connected the global search to the command/skill catalogues.
 - Added a keyboard shortcut (Ctrl/Cmd+K) for global search and Escape behavior for mobile navigation.
+- Global search now submits through a semantic search form, supports Enter and Ctrl/Cmd+K, and routes queries to command or skill results.
 - Added a skip-to-content link and explicit mobile menu expanded state.
 - Replaced dashboard quick actions that pointed to unavailable Projects/Integrations with working Code Lab and Security Center journeys.
 - Disabled project creation in the local-only view and clarified that project persistence is not part of the portable workspace.
@@ -36,6 +37,7 @@
 - Moved the 60 unimplemented catalogue proposals into `skills/proposals.json`, explicitly separate from implemented skills.
 - Documented the portable-first / optional-server architecture in ADR-001.
 - Added machine-readable positive, edge/failure and safety fixtures for each of the 19 skills.
+- Fixed the authenticated chat activation path: when the current conversation is marked active, the API client sends a boolean activation flag and the backend injects the canonical master profile into the provider system message. Inactive chats retain the standard system prompt; invalid activation types are rejected.
 
 ### Automated QA added
 
