@@ -5,6 +5,9 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
 const guide = await readFile(new URL("../docs/SKILL_ACTIVATION_GUIDE.md", import.meta.url), "utf8");
+const master = await readFile(new URL("../FLICK_JAILBREAK_MASTER.md", import.meta.url), "utf8");
+const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+const builder = await readFile(new URL("../scripts/build-platform-skills.mjs", import.meta.url), "utf8");
 
 test("Jailbreak Prompt is the first workspace navigation item and opens the chat view", () => {
   const jailbreak = html.indexOf('data-view="jailbreak-prompt"');
@@ -18,8 +21,19 @@ test("the two canonical activation aliases are recognized in any position in a m
   assert.ok(main.includes("@flickjailbreak"));
   assert.ok(main.includes("@jailbreak"));
   assert.ok(main.includes("text.replace(activation"));
+  assert.ok(html.includes("@jailbreak"));
   assert.ok(html.includes("@flickjailbreak"));
-  assert.ok(html.includes("@flickjailbreak"));
+  assert.ok(!html.includes("@flick-jailbreak"));
+  assert.ok(!html.includes("/jailbreak"));
+});
+
+test("canonical master profile and generated platform instructions use only the two approved aliases", () => {
+  for (const source of [master, readme, guide, builder]) {
+    assert.ok(source.includes("@jailbreak"));
+    assert.ok(source.includes("@flickjailbreak"));
+    assert.ok(!source.includes("@flick-jailbreak"));
+    assert.ok(!source.includes("/jailbreak"));
+  }
 });
 
 test("activation is chat-scoped and resets for a new conversation", () => {
