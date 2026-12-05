@@ -52,7 +52,7 @@ Open the matching folder and follow its `README.md`:
 | AI | Package directory | Installation approach |
 |---|---|---|
 | ChatGPT | `dist/platforms/chatgpt/` | Upload the individual Agent Skills ZIPs where Skills upload is available; install the master instructions in the supported Custom Instructions or Project surface |
-| Gemini | `dist/platforms/gemini/` | Use the master profile and specialist SKILL.md files as Gem/project instructions and knowledge where supported |
+| Gemini | `dist/platforms/gemini/` | Import the two master activation skills and 19 specialist SKILL.md files through Gemini Apps → Customize → Skills |
 | Claude | `dist/platforms/claude/` | Add the master profile and specialist files to a Claude Project; upload individual skill ZIPs where Skills upload is available |
 | Claude Code | `dist/platforms/claude-code/` | Copy `.claude/skills/` and merge the provided project instructions into `CLAUDE.md` |
 | Codex | `dist/platforms/codex/` | Copy `.agents/skills/` and merge the provided instructions into `AGENTS.md` |
