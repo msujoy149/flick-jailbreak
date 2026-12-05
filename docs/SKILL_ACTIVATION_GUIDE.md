@@ -59,7 +59,7 @@ Flick must not activate globally merely because the repository or package is ins
 
 - `@jailbreak`
 - `@flickjailbreak`
-- `/jailbreak`
+- 
 
 When any alias appears anywhere in a conversation message, activate Flick instructions for that conversation only, remove the alias from the task text, and keep the activation state scoped to that conversation/thread. A new or unrelated conversation starts inactive unless its own user explicitly activates Flick. Do not modify other conversations or account-wide instructions.
 
