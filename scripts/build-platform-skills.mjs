@@ -98,7 +98,7 @@ for (const target of targets) {
   ];
  await writeFile(path.join(root,"dist","platforms",target.id,"INSTALL.md"),[
   "# "+target.id+" skill bundle","","Format: "+target.format,"",
-  "Merge the provided "+target.instructionFile+" into the target repository's existing instruction file without overwriting unrelated project guidance.","",
+  "Copy "+target.instructionFile+" to the repository root if none exists; otherwise merge its instructions into the existing file without overwriting unrelated project guidance.","",
   "Copy the generated "+target.root+" directory into the target repository root. Review skills before enabling them.","",
   ...hostInstallNotes,"",
   "These are instruction bundles. Tool permissions, approvals, host policies and user authorization remain controlled by the target platform."
