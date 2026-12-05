@@ -58,3 +58,8 @@ Generated bundles are written to dist/platforms/. Copy the relevant generated sk
 - Antigravity Agent Skills: https://antigravity.google/docs/skills
 - Antigravity Rules: https://antigravity.google/docs/rules/
 - Google AI Studio Build mode: https://ai.google.dev/gemini-api/docs/aistudio-build-mode
+
+
+## Adapter registry and MCP status
+
+`adapter-registry.mjs` is the machine-readable compatibility source. It intentionally separates generated package formats from actual host installation and live verification. `mcp/tool-registry.mjs` is a permission-gated dispatch core, not a complete MCP transport/server. See `docs/AI_INTEGRATIONS.md` for exact support boundaries.
