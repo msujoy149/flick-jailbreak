@@ -18,7 +18,7 @@ No other AI platforms are in scope.
 
 ## Build all packages
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 20.10+ and npm.
 
     npm ci
     npm run build:portable
