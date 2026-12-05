@@ -1,6 +1,6 @@
 // Finalization acceptance suite: exercised against the built production dist/ output.
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
@@ -123,7 +123,7 @@ for (const viewport of viewports) {
     for (const [id] of coreViews) {
       await navigate(id, viewport.width);
       const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-      axeResults.push({ view: id, violations: result.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.length })) });
+      axeResults.push({ view: id, violations: result.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.map(n => ({ target: n.target, failureSummary: n.failureSummary })) })) });
       await page.screenshot({ path: path.join(artifactDir, `desktop-${id}.png`), fullPage: true });
     }
   }
@@ -237,6 +237,7 @@ assert.match(await page.locator("#view-terms").textContent(), /Purpose and permi
 await navigate("about", 1440);
 assert.match(await page.locator("#view-about").textContent(), /Flick Jailbreak Command Center/);
 
+await writeFile(path.join(artifactDir, "axe-accessibility-report.json"), JSON.stringify(axeResults, null, 2));
 const seriousAxe = axeResults.flatMap(item => item.violations.filter(v => v.impact === "critical" || v.impact === "serious").map(v => ({ view: item.view, ...v })));
 console.log("Axe results:", JSON.stringify(axeResults, null, 2));
 console.log("Screenshots:", artifactDir);
