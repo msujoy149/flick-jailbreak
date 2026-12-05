@@ -2,12 +2,12 @@
 
 The canonical behavior profile lives in `FLICK_JAILBREAK_MASTER.md`; the 19 baseline specialist skills live in `skills/`. This repository generates a platform-specific installation package for exactly seven requested AI targets.
 
-## Supported targets
+## Universal compatibility baseline\n\nAll seven generated platform packages include a complete copy/paste session starter, the canonical master profile and all 19 specialist instructions as plain Markdown. This is the required baseline for Free/Go accounts and any host without native Skills or persistent project instructions. Start an ordinary chat, paste `FLICK_JAILBREAK_SESSION_PROMPT.md` as the first message, then paste only the relevant specialist file when needed. Repeat in each new conversation unless the host provides persistence. Native Skills, Projects, Gems, custom instructions and repository discovery are optional enhancements—not prerequisites.\n\nThis guarantees an installation path, not identical provider capabilities: model access, tools, message limits, context windows and account eligibility remain controlled by each provider.\n\n## Supported targets
 
 | Platform | Generated package | Installation model | Status |
 |---|---|---|---|
-| ChatGPT | `dist/platforms/chatgpt/zips/` | Individual Agent Skills ZIPs plus master instructions | Package generation; account upload not verified |
-| Gemini | `dist/platforms/gemini/` | Two master activation skills plus 19 specialist native SKILL.md folders | Package generation; live account import not verified |
+| ChatGPT | `dist/platforms/chatgpt/` | Universal conversation starter + 19 Markdown skills; optional native Skill ZIPs | Package generation; account upload not verified |
+| Gemini | `dist/platforms/gemini/` | Universal conversation starter + 19 Markdown skills; optional native skill folders | Package generation; live account import not verified |
 | Claude | `dist/platforms/claude/` | Project knowledge files plus individual skill ZIPs | Package generation; account upload not verified |
 | Claude Code | `dist/platforms/claude-code/` | `.claude/skills/` and `CLAUDE.md` instructions | Package generation; local installation test pending |
 | Codex | `dist/platforms/codex/` | `.agents/skills/` and `AGENTS.md` instructions | Package generation; local installation test pending |
