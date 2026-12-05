@@ -32,7 +32,7 @@ test("generated skill metadata follows host requirements and preserves instructi
 });
 test("platform manifest does not claim live verification",async()=>{
  const manifest=JSON.parse(await readFile(path.join(root,"dist/platforms/manifest.json"),"utf8"));
- assert.deepEqual(manifest.targets.map(t=>t.id),["codex","claude-code","muse-code","gemini-cli","gemini-app","antigravity","claude-app","chatgpt","google-ai-studio"]);
+ assert.deepEqual(manifest.targets.map(t=>t.id),["codex","claude-code","muse-code","gemini-cli","gemini-app","antigravity","claude-app","chatgpt","google-ai-studio","gemini","claude","muse-ai"]);
  assert.ok(manifest.targets.every(t=>t.liveVerified===false));
  const rules=await readFile(path.join(root,"dist/platforms/antigravity/AGENTS.md"),"utf8");
  assert.match(rules,/Required workflow/);
@@ -89,4 +89,23 @@ test("Google AI Studio prompt pack contains all 19 specialist references and saf
  assert.match(instructions,/not a native installable Skills extension/);
  const prompts=await (await import("node:fs/promises")).readdir(path.join(dir,"prompts"));
  assert.equal(prompts.filter(name=>name.endsWith(".md")).length,registry.skills.length);
+});
+
+
+test("Gemini, Claude and Muse AI portable knowledge packages include master, adapter and all baseline skills",async()=>{
+ for(const id of ["gemini","claude","muse-ai"]){
+  const dir=path.join(root,"dist/platforms",id);
+  await access(path.join(dir,"FLICK_JAILBREAK_MASTER.md"));
+  await access(path.join(dir,"PLATFORM_ADAPTER.md"));
+  await access(path.join(dir,"README.md"));
+  const skills=await (await import("node:fs/promises")).readdir(path.join(dir,"skills"));
+  assert.equal(skills.filter(name=>name.endsWith(".md")).length,registry.skills.length);
+ }
+ const muse=await readFile(path.join(root,"dist/platforms/muse-ai/MUSE_PRODUCT_CONFIRMATION_REQUIRED.md"),"utf8");
+ assert.match(muse,/does not assume Meta Muse/);
+});
+test("Google AI Studio export includes canonical master and platform adapter",async()=>{
+ const dir=path.join(root,"dist/platforms/google-ai-studio");
+ await access(path.join(dir,"FLICK_JAILBREAK_MASTER.md"));
+ await access(path.join(dir,"PLATFORM_ADAPTER.md"));
 });
