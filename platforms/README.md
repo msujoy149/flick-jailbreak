@@ -7,7 +7,7 @@ The canonical behavior profile lives in `FLICK_JAILBREAK_MASTER.md`; the 19 base
 | Platform | Generated package | Installation model | Status |
 |---|---|---|---|
 | ChatGPT | `dist/platforms/chatgpt/zips/` | Individual Agent Skills ZIPs plus master instructions | Package generation; account upload not verified |
-| Gemini | `dist/platforms/gemini/` | Two master activation skills plus 19 specialist native SKILL.md files | Package generation; account import pending |
+| Gemini | `dist/platforms/gemini/` | Two master activation skills plus 19 specialist native SKILL.md folders | Package generation; live account import not verified |
 | Claude | `dist/platforms/claude/` | Project knowledge files plus individual skill ZIPs | Package generation; account upload not verified |
 | Claude Code | `dist/platforms/claude-code/` | `.claude/skills/` and `CLAUDE.md` instructions | Package generation; local installation test pending |
 | Codex | `dist/platforms/codex/` | `.agents/skills/` and `AGENTS.md` instructions | Package generation; local installation test pending |
@@ -35,7 +35,6 @@ The GitHub Actions workflow also builds these packages and publishes them as a d
 After installing the master profile in the supported target context, use one of:
 - `@jailbreak`
 - `@flickjailbreak`
-- 
 
 Expected acknowledgement: `FLICK JAILBREAK ACTIVE`.
 
