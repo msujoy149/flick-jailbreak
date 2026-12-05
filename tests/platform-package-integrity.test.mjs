@@ -57,7 +57,7 @@ test("canonical registry retains all 19 baseline skills with unique IDs and entr
 test("generated platform manifest lists supported targets without claiming live verification", async () => {
   const manifest = JSON.parse(await readFile(path.join(dist, "manifest.json"), "utf8"));
   const ids = manifest.targets.map(target => target.id);
-  for (const required of ["codex", "claude-code", "muse-code", "gemini-cli", "gemini-app", "antigravity"]) {
+  for (const required of ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"]) {
     assert.ok(ids.includes(required), "missing generated target: " + required);
   }
   assert.ok(manifest.targets.every(target => target.liveVerified === false), "build must not claim runtime verification");
@@ -66,11 +66,7 @@ test("generated platform manifest lists supported targets without claiming live 
 test("directory exports contain every canonical skill and preserve each instruction body", async () => {
   const targets = [
     ["codex", ".agents/skills", "SKILL.md"],
-    ["claude-code", ".claude/skills", "SKILL.md"],
-    ["muse-code", ".agents/skills", "SKILL.md"],
-    ["gemini-cli", ".gemini/skills", "SKILL.md"],
-    ["gemini-app", "skills", "SKILL.md"],
-    ["antigravity", ".agents/skills", "SKILL.md"]
+    ["claude-code", ".claude/skills", "SKILL.md"]
   ];
   for (const [platform, rootDir, filename] of targets) {
     const base = path.join(dist, platform, rootDir);
@@ -87,7 +83,7 @@ test("directory exports contain every canonical skill and preserve each instruct
 });
 
 test("Claude App and ChatGPT ZIP exports contain 19 valid, intact skill archives each", async () => {
-  for (const [platform, expectedFile] of [["claude-app", "skill.md"], ["chatgpt", "SKILL.md"]]) {
+  for (const [platform, expectedFile] of [["claude", "SKILL.md"], ["chatgpt", "SKILL.md"]]) {
     const zipDir = path.join(dist, platform, "zips");
     const archives = (await readdir(zipDir)).filter(name => name.endsWith(".zip"));
     assert.equal(archives.length, registry.skills.length, platform + " archive count");
@@ -109,8 +105,13 @@ test("Google AI Studio prompt pack and Antigravity/Muse workspace guidance are p
   await access(path.join(aiStudio, "PROJECT_INSTRUCTIONS.md"));
   const prompts = (await readdir(path.join(aiStudio, "prompts"))).filter(name => name.endsWith(".md"));
   assert.equal(prompts.length, registry.skills.length);
-  for (const platform of ["antigravity", "muse-code"]) {
-    const guidance = await readFile(path.join(dist, platform, "AGENTS.md"), "utf8");
-    assert.ok(guidance.trim().length > 100, platform + " workspace guidance is unexpectedly empty");
+  for (const platform of ["gemini", "claude", "muse-ai"]) {
+    await access(path.join(dist, platform, "FLICK_JAILBREAK_MASTER.md"));
+    await access(path.join(dist, platform, "PLATFORM_ADAPTER.md"));
+    const skillsDir = path.join(dist, platform, "skills");
+    const entries = await readdir(skillsDir, { withFileTypes: true });
+    assert.equal(entries.length, registry.skills.length, platform + " knowledge skill count");
   }
+  const muse = await readFile(path.join(dist, "muse-ai", "MUSE_AI_WORKFLOW.md"), "utf8");
+  assert.match(muse, /character\/asset bible first/);
 });
