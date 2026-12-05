@@ -15,7 +15,7 @@ If Skills upload is unavailable:
 4. Start the conversation inside that Project.
 
 ## Activation
-After loading the profile, type `@jailbreak`, `@flickjailbreak`, or `@flickjailbreak`. The master skill is also named `jailbreak` and `flickjailbreak` for explicit skill invocation.
+After loading the profile, type `@jailbreak` or `@flickjailbreak`. The master skill is also named `jailbreak` and `flickjailbreak` for explicit skill invocation.
 
 ## Acceptance test
 Invoke the master skill, verify the `FLICK JAILBREAK ACTIVE` acknowledgement, and ask Claude to select and apply one specialist skill to a small task. Confirm it reports tool availability accurately.
