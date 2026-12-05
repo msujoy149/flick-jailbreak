@@ -87,9 +87,19 @@ for (const target of targets) {
  const adapterText=await readFile(path.join(root,"platforms",target.adapter),"utf8");
  await writeFile(path.join(root,"dist","platforms",target.id,target.instructionFile),canonicalMaster+"\n\n---\n\n"+adapterText);
   await writeFile(path.join(root,"dist","platforms",target.id,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
+ const hostInstallNotes = target.id === "codex"
+  ? [
+    "Codex discovers repository skills from .agents/skills/. In Codex CLI and IDE extensions, use $jailbreak or $flickjailbreak to select the corresponding master skill. These are Codex-native selectors, not additional Flick activation aliases.",
+    "After the master profile is loaded, the only canonical Flick text activation aliases are @jailbreak and @flickjailbreak."
+  ]
+  : [
+    "Claude Code discovers project skills from .claude/skills/ and can invoke them automatically when relevant.",
+    "Flick does not define slash-based activation shortcuts. Its only canonical text activation aliases are @jailbreak and @flickjailbreak."
+  ];
  await writeFile(path.join(root,"dist","platforms",target.id,"INSTALL.md"),[
   "# "+target.id+" skill bundle","","Format: "+target.format,"",
   "Copy the generated "+target.root+" directory into the target repository root. Review skills before enabling them.","",
+  ...hostInstallNotes,"",
   "These are instruction bundles. Tool permissions, approvals, host policies and user authorization remain controlled by the target platform."
  ].join("\n")+"\n");
 }
