@@ -1,7 +1,7 @@
 # Flick Jailbreak — Release Acceptance Matrix
 
 **Baseline main:** `3aececc91e6fa4fe4c62964f788b09337cee2666`  
-**Candidate commit:** `45afdad1e2df9b485d725a9d42257b4452a4b04c`  
+**Candidate commit:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`  
 **Status:** Internal acceptance gates PASS; live external platform acceptance remains BLOCKED pending owner sessions.
 
 ## Status vocabulary
@@ -105,3 +105,13 @@ Target WCAG 2.2 AA where applicable. Automated checks are necessary but not suff
 ## Overall status rule
 
 **Overall candidate status: PARTIALLY VERIFIED.** Internal repository, build, UI, skill, browser, accessibility and package-integrity gates pass. Live account import, activation and specialist invocation remain BLOCKED for all seven external platform targets. Screen-reader/200% zoom testing and automated pixel-diff comparison were not performed; the first screenshot set is the baseline. Do not claim a full live platform release until the owner completes those account-level checks.
+
+
+## Post-merge correction gates
+
+| Gate | Status | Evidence |
+|---|---|---|
+| Both activation aliases recognized in browser preview | PASS | Post-merge Browser and accessibility workflow `47540184473` |
+| Fixture definitions remain NOT RUN until executed | PASS | PR #47 regression test and passing Application checks |
+| Ten-entry primary navigation contract | PASS | PR #47 regression test and passing Application checks |
+| Seven-target portable package archive | PASS | Workflow `47540184480`, artifact `15941365797`, SHA-256 `aa4aecc92f195db37a673713d9fd5d0fa22378def8da48c3f605c73a3c0bfe4a` |
