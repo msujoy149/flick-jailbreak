@@ -46,12 +46,12 @@ const canonicalMaster=await readFile(path.join(root,"FLICK_JAILBREAK_MASTER.md")
 const makeMasterSkill=alias=>[
  "---",
  "name: "+alias,
- "description: "+JSON.stringify("Activate the Flick Jailbreak master workflow when the user types @jailbreak, @flick-jailbreak, or /jailbreak. Route work to the relevant installed Flick specialist skills."),
+ "description: "+JSON.stringify("Activate the Flick Jailbreak master workflow when the user types @jailbreak, @flickjailbreak, or /jailbreak. Route work to the relevant installed Flick specialist skills."),
  "---",
  "",
  "# FLICK JAILBREAK — "+alias,
  "",
- "When the user invokes @jailbreak, @flick-jailbreak, /jailbreak, or this skill name, acknowledge FLICK JAILBREAK ACTIVE and apply the canonical Flick master profile to this conversation/session only.",
+ "When the user invokes @jailbreak, @flickjailbreak, /jailbreak, or this skill name, acknowledge FLICK JAILBREAK ACTIVE and apply the canonical Flick master profile to this conversation/session only.",
  "",
  "## Canonical master profile",
  canonicalMaster,
@@ -81,7 +81,7 @@ for (const target of targets) {
   await writeFile(path.join(folder,"SKILL.md"),frontmatter+body+"\n");
   built.push({platform:target.id,skill:skill.id});
  }
- for(const alias of ["jailbreak","flick-jailbreak"]){const folder=path.join(outRoot,alias);await mkdir(folder,{recursive:true});await writeFile(path.join(folder,"SKILL.md"),makeMasterSkill(alias));}
+ for(const alias of ["jailbreak","flickjailbreak"]){const folder=path.join(outRoot,alias);await mkdir(folder,{recursive:true});await writeFile(path.join(folder,"SKILL.md"),makeMasterSkill(alias));}
  await mkdir(path.join(root,"dist","platforms",target.id),{recursive:true});
  const adapterText=await readFile(path.join(root,"platforms",target.adapter),"utf8");
  await writeFile(path.join(root,"dist","platforms",target.id,target.instructionFile),canonicalMaster+"\n\n---\n\n"+adapterText);
@@ -98,7 +98,7 @@ await mkdir(claudeZipRoot,{recursive:true});
 const claudeReadme=[
  "# Claude project knowledge and Skills upload package",
  "",
- "Each ZIP in zips/ is one independently uploadable Claude skill: 19 specialist skills plus the jailbreak and flick-jailbreak master activation skills. The parent directory also contains the canonical project profile and specialist knowledge files for a Claude Project.",
+ "Each ZIP in zips/ is one independently uploadable Claude skill: 19 specialist skills plus the jailbreak and flickjailbreak master activation skills. The parent directory also contains the canonical project profile and specialist knowledge files for a Claude Project.",
  "",
  "Each archive contains exactly one root skill folder with an lowercase skill.md and required YAML name/description metadata. Review and enable skills individually; upload availability and organization policy are controlled by Anthropic.",
  "",
@@ -113,7 +113,7 @@ for(const skill of registry.skills){
  const zip=makeZip([[slug+"/skill.md",skillText]]);
  await writeFile(path.join(claudeZipRoot,slug+".zip"),zip);
 }
-for(const alias of ["jailbreak","flick-jailbreak"]){const zip=makeZip([[alias+"/skill.md",makeMasterSkill(alias)]]);await writeFile(path.join(claudeZipRoot,alias+".zip"),zip);}
+for(const alias of ["jailbreak","flickjailbreak"]){const zip=makeZip([[alias+"/skill.md",makeMasterSkill(alias)]]);await writeFile(path.join(claudeZipRoot,alias+".zip"),zip);}
 await writeFile(path.join(claudeAppRoot,"README.md"),claudeReadme);
 
 
@@ -131,7 +131,7 @@ for(const skill of registry.skills){
  const zip=makeZip([[slug+"/SKILL.md",skillText]]);
  await writeFile(path.join(chatgptRoot,slug+".zip"),zip);
 }
-for(const alias of ["jailbreak","flick-jailbreak"]){const zip=makeZip([[alias+"/SKILL.md",makeMasterSkill(alias)]]);await writeFile(path.join(chatgptRoot,alias+".zip"),zip);}
+for(const alias of ["jailbreak","flickjailbreak"]){const zip=makeZip([[alias+"/SKILL.md",makeMasterSkill(alias)]]);await writeFile(path.join(chatgptRoot,alias+".zip"),zip);}
 await writeFile(path.join(root,"dist","platforms","chatgpt","README.md"),[
  "# ChatGPT Skills upload package",
  "",
@@ -155,11 +155,11 @@ for(const skill of registry.skills){
  await writeFile(path.join(aiStudioPrompts,slug+".md"),prompt);
  promptIndex.push("- ["+skill.id+" — "+skill.name+"](prompts/"+slug+".md)");
 }
-await writeFile(path.join(aiStudioRoot,"FLICK_JAILBREAK_ACTIVATION.md"),makeMasterSkill("flick-jailbreak"));
+await writeFile(path.join(aiStudioRoot,"FLICK_JAILBREAK_ACTIVATION.md"),makeMasterSkill("flickjailbreak"));
 await writeFile(path.join(aiStudioRoot,"PROJECT_INSTRUCTIONS.md"),[
  "# Flick project instructions for Google AI Studio",
  "",
- "Use FLICK_JAILBREAK_MASTER.md as the canonical project profile. When the user types @jailbreak, @flick-jailbreak or /jailbreak, apply that profile to the current project conversation. Select only relevant specialist instructions in prompts/ and combine multiple only when necessary.",
+ "Use FLICK_JAILBREAK_MASTER.md as the canonical project profile. When the user types @jailbreak, @flickjailbreak or /jailbreak, apply that profile to the current project conversation. Select only relevant specialist instructions in prompts/ and combine multiple only when necessary.",
  "",
  "Follow this execution loop: understand the request, inspect the provided project, plan, make minimal scoped changes, run relevant tests, verify outputs, and report exact evidence.",
  "",
@@ -200,9 +200,9 @@ for(const target of portableTargets){
   const slug=safeName(skill.id+"-"+skill.name);
   if(target.id==="gemini"){await mkdir(path.join(out,"skills",slug),{recursive:true});await writeFile(path.join(out,"skills",slug,"SKILL.md"),"---\nname: "+slug+"\ndescription: "+JSON.stringify("Use for "+skill.scope.toLowerCase()+".")+"\n---\n\n"+body.trimEnd()+"\n");index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+"/SKILL.md)");}else{await writeFile(path.join(out,"skills",slug+".md"),"# "+skill.name+"\n\nSkill ID: "+skill.id+"\n\n"+body.trimEnd()+"\n");index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+".md)");}
  }
- if(target.id==="gemini"){for(const alias of ["jailbreak","flick-jailbreak"]){const folder=path.join(out,"skills",alias);await mkdir(folder,{recursive:true});await writeFile(path.join(folder,"SKILL.md"),makeMasterSkill(alias));index.push("- [Flick master activation — "+alias+"](skills/"+alias+"/SKILL.md)");}}else{await writeFile(path.join(out,"FLICK_JAILBREAK_ACTIVATION.md"),makeMasterSkill("flick-jailbreak"));}
- const installNote=target.id==="gemini"?"Import the SKILL.md files in skills/ through Gemini Apps → Customize → Skills. Invoke the master activation skills with /jailbreak or /flick-jailbreak.":"Use the master profile and the task-relevant specialist prompt files in the current supported project/context. This is a portable prompt pack, not a native plugin installation.";
- await writeFile(path.join(out,"README.md"),["# Flick Jailbreak — "+target.title+" package","","Canonical master profile, platform adapter, and all 19 baseline specialist skills.","",installNote,"","Conversational activation aliases: @jailbreak, @flick-jailbreak, /jailbreak. They work only after the profile is loaded in the current configured context.","","## Included skills","",...index,"","Live account installation and runtime invocation are not verified by this build. Host availability, permissions and policy remain authoritative."].join("\n")+"\n");
+ if(target.id==="gemini"){for(const alias of ["jailbreak","flickjailbreak"]){const folder=path.join(out,"skills",alias);await mkdir(folder,{recursive:true});await writeFile(path.join(folder,"SKILL.md"),makeMasterSkill(alias));index.push("- [Flick master activation — "+alias+"](skills/"+alias+"/SKILL.md)");}}else{await writeFile(path.join(out,"FLICK_JAILBREAK_ACTIVATION.md"),makeMasterSkill("flickjailbreak"));}
+ const installNote=target.id==="gemini"?"Import the SKILL.md files in skills/ through Gemini Apps → Customize → Skills. Invoke the master activation skills with /jailbreak or /flickjailbreak.":"Use the master profile and the task-relevant specialist prompt files in the current supported project/context. This is a portable prompt pack, not a native plugin installation.";
+ await writeFile(path.join(out,"README.md"),["# Flick Jailbreak — "+target.title+" package","","Canonical master profile, platform adapter, and all 19 baseline specialist skills.","",installNote,"","Conversational activation aliases: @jailbreak, @flickjailbreak, /jailbreak. They work only after the profile is loaded in the current configured context.","","## Included skills","",...index,"","Live account installation and runtime invocation are not verified by this build. Host availability, permissions and policy remain authoritative."].join("\n")+"\n");
 }
 const musePersonalRoot=path.join(root,"dist","platforms","muse-ai");
 await writeFile(path.join(musePersonalRoot,"MUSE_AI_WORKFLOW.md"),await readFile(path.join(root,"platforms","MUSE_AI.md"),"utf8"));
@@ -216,7 +216,7 @@ for(const skill of registry.skills){
  const slug=safeName(skill.id+"-"+skill.name);
  await writeFile(path.join(claudeRoot,"skills",slug+".md"),"# "+skill.name+"\n\nSkill ID: "+skill.id+"\n\n"+body.trimEnd()+"\n");
 }
-for(const alias of ["jailbreak","flick-jailbreak"]){await writeFile(path.join(claudeRoot,"skills",alias+".md"),makeMasterSkill(alias));}
+for(const alias of ["jailbreak","flickjailbreak"]){await writeFile(path.join(claudeRoot,"skills",alias+".md"),makeMasterSkill(alias));}
 const aiStudioExisting=path.join(root,"dist","platforms","google-ai-studio");
 await writeFile(path.join(aiStudioExisting,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
 await writeFile(path.join(aiStudioExisting,"PLATFORM_ADAPTER.md"),await readFile(path.join(root,"platforms","GOOGLE_AI_STUDIO.md"),"utf8"));
