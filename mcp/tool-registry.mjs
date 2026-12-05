@@ -33,9 +33,9 @@ export function createMcpToolRegistry({ audit = () => {}, maxResultBytes = 64000
     return [...tools.values()].map(({ handler, ...tool }) => cloneJson(tool));
   }
   async function callTool({ name, arguments:args = {}, grantedPermissions = [], signal } = {}) {
+    if (signal?.aborted) throw Object.assign(new Error("Tool call cancelled."), { code:"TOOL_CANCELLED" });
     const tool = tools.get(name);
     if (!tool) throw Object.assign(new Error("Unknown MCP tool."), { code:"TOOL_NOT_FOUND" });
-    if (signal?.aborted) throw Object.assign(new Error("Tool call cancelled."), { code:"TOOL_CANCELLED" });
     const granted = new Set(grantedPermissions);
     const denied = tool.permissions.filter(permission => !granted.has(permission));
     if (denied.length) {
