@@ -165,7 +165,34 @@ await writeFile(path.join(aiStudioRoot,"README.md"),[
  ""
 ].join("\n"));
 
-const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude-app",format:"anthropic-custom-skill-zip",output:"dist/platforms/claude-app/zips",support:"package-generated",liveVerified:false},{id:"chatgpt",format:"openai-agent-skill-zip",output:"dist/platforms/chatgpt/zips",support:"package-generated",liveVerified:false},{id:"google-ai-studio",format:"google-ai-studio-prompt-pack",output:"dist/platforms/google-ai-studio",support:"reference-pack-generated",liveVerified:false}]};
+const portableTargets = [
+ {id:"gemini", adapter:"GEMINI.md", title:"Gemini"},
+ {id:"claude", adapter:"CLAUDE.md", title:"Claude"},
+ {id:"muse-ai", adapter:"MUSE_AI.md", title:"Muse AI"}
+];
+const canonicalMaster=await readFile(path.join(root,"FLICK_JAILBREAK_MASTER.md"),"utf8");
+for(const target of portableTargets){
+ const adapterText=await readFile(path.join(root,"platforms",target.adapter),"utf8");
+ const out=path.join(root,"dist","platforms",target.id);
+ await mkdir(path.join(out,"skills"),{recursive:true});
+ await writeFile(path.join(out,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
+ await writeFile(path.join(out,"PLATFORM_ADAPTER.md"),adapterText);
+ const index=[];
+ for(const skill of registry.skills){
+  const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
+  const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
+  const slug=safeName(skill.id+"-"+skill.name);
+  await writeFile(path.join(out,"skills",slug+".md"),"# "+skill.name+"\n\nSkill ID: "+skill.id+"\n\n"+body.trimEnd()+"\n");
+  index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+".md)");
+ }
+ await writeFile(path.join(out,"README.md"),["# Flick Jailbreak — "+target.title+" package","","Canonical master profile, platform adapter, and all 19 baseline specialist skills.","","Install the master profile only in the host supported instruction/project surface. Add skills as project knowledge/context where supported. This is a portable prompt/knowledge package, not a native plugin installation.","","Activation aliases: @jailbreak, @flick-jailbreak, /jailbreak. They work only after the profile is loaded in the current configured context.","","## Included skills","",...index,"","Live account installation and runtime invocation are not verified by this build. Host availability, permissions and policy remain authoritative."].join("\n")+"\n");
+}
+const musePersonalRoot=path.join(root,"dist","platforms","muse-ai");
+await writeFile(path.join(musePersonalRoot,"MUSE_PRODUCT_CONFIRMATION_REQUIRED.md"),"# Muse AI product identification required\n\nMuse AI can refer to multiple products. This build does not assume Meta Muse, Muse Code, or an AI video tool is the intended product. Confirm the exact official product URL, then verify its real instruction, project, prompt-template, skill-import or API mechanisms. Until then this is a portable manual prompt/knowledge pack only; do not invent endpoints or claim global skill installation.\n");
+const aiStudioExisting=path.join(root,"dist","platforms","google-ai-studio");
+await writeFile(path.join(aiStudioExisting,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
+await writeFile(path.join(aiStudioExisting,"PLATFORM_ADAPTER.md"),await readFile(path.join(root,"platforms","GOOGLE_AI_STUDIO.md"),"utf8"));
+const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude-app",format:"anthropic-custom-skill-zip",output:"dist/platforms/claude-app/zips",support:"package-generated",liveVerified:false},{id:"chatgpt",format:"openai-agent-skill-zip",output:"dist/platforms/chatgpt/zips",support:"package-generated",liveVerified:false},{id:"google-ai-studio",format:"google-ai-studio-prompt-pack",output:"dist/platforms/google-ai-studio",support:"reference-pack-generated",liveVerified:false},...portableTargets.map(t=>({id:t.id,format:"portable-master-and-specialist-knowledge-pack",output:"dist/platforms/"+t.id,support:"reference-pack-generated",liveVerified:false}))]};
 await mkdir(path.join(root,"dist","platforms"),{recursive:true});
 await writeFile(path.join(root,"dist","platforms","manifest.json"),JSON.stringify(manifest,null,2)+"\n");
 console.log("Generated "+built.length+" platform skill files across "+targets.length+" targets and "+registry.skills.length+" Claude plus "+registry.skills.length+" ChatGPT upload ZIPs.");
