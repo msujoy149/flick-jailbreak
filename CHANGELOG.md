@@ -28,6 +28,8 @@ All notable changes to this project are documented here.
 ### Changed
  skill selection and `.agents/skills/` discovery separately from Flick's canonical `@` aliases.
 - Clarified Claude Code's `.claude/skills/` auto-discovery and explicitly avoided defining a Flick slash-based activation shortcut.
+- Completed the generated Codex and Claude Code INSTALL.md files with profile-file copy/merge steps, skill-folder installation, and host-native selection guidance.
+- Added package regression tests that verify the generated install guides preserve the two canonical Flick aliases and do not define additional Flick activation shortcuts.
 
 ## [2.1.0] - 2026-12-05 (finalization candidate)
 
