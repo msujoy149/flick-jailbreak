@@ -1,9 +1,9 @@
 # Seven-Platform Acceptance Report
 
-**Candidate commit with successful package integrity checks:** `dda580a4af2a091928c3e79a51f5faaa303f2d13`  
-**Portable package workflow run:** `47541169911` — PASS
-**Main artifact:** `flick-jailbreak-portable-packages`, ID `15940769108`, 431,429 bytes  
-**SHA-256:** `8e83f5582b21d0eafb7f4ef320e01374a71912b572c336fc16d0d2536ad4ecaf`  
+**Candidate commit with successful package integrity checks:** `3d207b8fed3b0245086c2cf8602d65ae2b51ae88`  
+**Portable package workflow run:** `47541948577` — PASS
+**Main artifact:** `flick-jailbreak-portable-packages`, ID `15941547899`, 431,867 bytes  
+**SHA-256:** `d7730512ee64f7f2ada443f41a242db73a41870800015a9b1871f422f1f2acb3`  
 **Documentation review date:** 2026-12-05  
 **Overall platform status:** PARTIALLY VERIFIED — all seven package layouts are generated and integrity-tested; live account import and invocation remain owner actions.
 
@@ -43,6 +43,14 @@ The latest main-branch artifact on run `47541169911` (artifact `15940769108`, 43
 - Both approved master aliases, `@jailbreak` and `@flickjailbreak`, are present in each target's canonical master profile.
 - The forbidden hyphenated alias and undocumented `/jailbreak` activation are absent.
 - Generated manifest explicitly sets `liveVerified: false`; package generation does not imply account installation.
+
+## Generated installation-guide verification
+
+PR #49 completed the portable Codex and Claude Code installation instructions. The latest main package archive was downloaded and inspected:
+
+- Codex `INSTALL.md`: copy or merge `AGENTS.md`, copy `.agents/skills/`, then use Codex-native `$jailbreak` / `$flickjailbreak` selection. These are not additional Flick aliases.
+- Claude Code `INSTALL.md`: copy or merge `CLAUDE.md`, copy `.claude/skills/`, and rely on native automatic skill discovery. No Flick slash-based activation shortcut is defined.
+- Package regression tests verify the install instructions and preserve only `@jailbreak` and `@flickjailbreak` as Flick aliases.
 
 ## Official product documentation reviewed
 
