@@ -40,7 +40,7 @@ page.on("console", message => {
     pageErrors.push("console: " + message.text());
   }
 });
-await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, route => route.abort());
+await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, route => route.fulfill({ status: 200, contentType: "text/css", body: "" }));
 await page.goto(baseURL, { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(150);
 console.log("Initial browser diagnostics:", JSON.stringify({ pageErrors, requestErrors }));
