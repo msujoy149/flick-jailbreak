@@ -66,7 +66,7 @@ The repository includes exact adapter guides in [platforms/](platforms/README.md
 After the Flick master profile has been installed in a supported context, type one of:
 
 - `@jailbreak`
-- `@flick-jailbreak`
+- `@flickjailbreak`
 - `/jailbreak`
 
 Expected acknowledgement: **FLICK JAILBREAK ACTIVE**.
