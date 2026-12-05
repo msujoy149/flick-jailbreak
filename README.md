@@ -16,7 +16,7 @@ Flick Jailbreak is a **repository-first, portable instruction and skills system*
 
 It is not a hosted SaaS product. **You do not need a Flick hosting plan, Cloudflare, Vercel, a production server, or a production database to install and use the prompt/skill packages.** GitHub is the source repository and distribution point.
 
-The Command Center UI is an optional local project interface. It reads the canonical 19 skill files and prepares full-source task prompts; it does not invoke a model or execute tools by itself. The portable skill packages are the main deliverable.
+The Command Center has a local preview mode that reads the canonical 19 skill files, prepares full-source task prompts and runs built-in browser utilities without a model. If you separately configure the optional authenticated API server and an AI provider, live chat is available; when a conversation is activated, the backend adds the canonical master profile to that request's system message. This optional server path is not required to build or install the portable skill packages.
 
 ## Platforms & integrations
 
@@ -164,6 +164,10 @@ Skills provide instructions, not additional tool permissions. Keep secrets out o
 - [UI/UX design system](docs/design/UI_UX_DESIGN_SYSTEM.md)
 - [Skill activation guide](docs/SKILL_ACTIVATION_GUIDE.md)
 - [Security policy](SECURITY.md)
+- [Final release acceptance](docs/release/FINAL_RELEASE_ACCEPTANCE_REPORT.md)
+- [19-skill evaluation](docs/release/SKILL_EVALUATION_REPORT.md)
+- [Seven-platform acceptance](docs/release/PLATFORM_ACCEPTANCE_REPORT.md)
+- [Repository cleanup audit](docs/release/REPOSITORY_CLEANUP_REPORT.md)
 
 ## License
 
