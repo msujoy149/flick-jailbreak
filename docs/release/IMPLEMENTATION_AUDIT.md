@@ -1,10 +1,10 @@
 # Finalization Implementation Audit
 
 **Baseline main commit:** `3aececc91e6fa4fe4c62964f788b09337cee2666`  
-**Branch snapshot:** `5c51412cd88db2c69cd7b511e1d3bd9b57a98b5a`  
+**Branch snapshot:** `d07fbec9461b6c41d30cc5b47f16196be77d00c6` (implementation candidate; report updates follow)  
 **Branch:** `feat/command-center-finalization-2026-12`  
 **Audit date:** 2026-12-05  
-**Status:** Implementation in progress; not a release acceptance report.
+**Status:** Implementation and internal verification complete on the candidate; external live platform acceptance remains owner-blocked. See the final acceptance report.
 
 ## Confirmed baseline architecture
 
@@ -44,7 +44,10 @@
 - Added a Node source/UI contract test for all 19 baseline skill files.
 - Added a Playwright + axe browser acceptance suite for all eight core sections, six viewport sizes, browser-local developer utilities, Code Lab, Security Center, skill source loading/copy, settings, Terms and About.
 - Added a GitHub Actions workflow that builds the static app and runs the browser suite against the production `dist/` output.
-- Browser evidence is not marked PASS until the workflow actually runs and its screenshot/axe artifacts are reviewed.
+- Fixed the Developer Tools initialization bug caused by using the single-element selector for NodeList iteration; all Developer Tools tabs now initialize correctly.
+- Added real chat-scoped activation-profile injection: the authenticated API request carries a boolean activation flag and the backend prepends the canonical master profile only when active.
+- Corrected light-theme contrast for status badges and success output; added an accessible label for Reduced Motion.
+- Browser workflow `47538244351` passed: all eight core sections and critical interactions, 6 viewport sizes, keyboard/global search flows, and 16 axe scans (8 core views in dark and light themes) with zero violations. Browser evidence artifact: `15940421769`.
 
 ## Repository cleanup disposition
 
@@ -58,14 +61,15 @@
 | Legacy PRs #26–#36 | Do not merge or close automatically | Stacked/independent changes require separate review |
 | PR #44 | Do not merge blindly | Earlier base and different UI test expectations; this branch contains an updated browser suite |
 
-## Evidence still required
+## Verified evidence and remaining owner action
 
-- GitHub Actions result for the finalization branch.
-- Actual Node test counts and exit status.
-- Actual Playwright browser run, axe report and screenshots.
-- ZIP/package integrity and checksum output from the exact candidate commit.
-- Per-platform live import/activation evidence in logged-in product accounts.
-- Manual accessibility review and screenshot visual-diff review.
-- Final diff and branch/PR merge verification.
+- Application checks, Backend API CI, Authentication Foundation CI, Documentation checks, Portable skill packages and Browser/Accessibility acceptance all passed on candidate `d07fbec9461b6c41d30cc5b47f16196be77d00c6`.
+- Three Node test workflows each reported 128/128 passing tests and 0 failures.
+- Runtime dependency audit reported 0 vulnerabilities; repository hygiene inspected 109 text files and passed.
+- The package artifact was downloaded and independently checked; checksum and manifest are recorded in `PLATFORM_ACCEPTANCE_REPORT.md`.
+- Browser suite captured 22 screenshot/evidence files; desktop, tablet and mobile screenshots were visually reviewed.
+- Axe reported zero violations across 16 core-view/theme combinations. Keyboard navigation, focus, Escape, Ctrl/Cmd+K and reduced-motion behavior were exercised in browser tests.
+- No automated pixel-diff baseline or screen-reader hardware/assistive-technology session was run; this first accepted screenshot set can serve as the baseline for future visual regression.
+- Live import, activation and skill invocation in the seven user-owned platform accounts remain BLOCKED until the owner supplies or opens those sessions. No credentials are requested.
 
-No item in the evidence-required section is presumed passed by the existence of a workflow or report file.
+Final PR diff and merge status are recorded in `FINAL_RELEASE_ACCEPTANCE_REPORT.md` after merge.
