@@ -35,7 +35,7 @@ No `@flick-jailbreak`, extra Flick alias or Flick slash-based activation shortcu
 
 ## Package-level verification
 
-The final candidate artifact on run `47538932495` was downloaded and independently inspected. The outer ZIP passed `unzip -t`; it contains 232 entries and the seven approved target IDs. Codex and Claude Code each include 21 hidden skill files (19 specialist skills plus 2 master skills). The manifest explicitly sets `liveVerified: false` for every target. The build-tree integrity tests verify:
+The latest main-branch artifact on run `47541169911` (artifact `15940769108`, 431,429 bytes, SHA-256 `8e83f5582b21d0eafb7f4ef320e01374a71912b572c336fc16d0d2536ad4ecaf`) was downloaded and independently inspected. The outer ZIP passed `unzip -t`; it contains 232 entries and the seven approved target IDs. Codex and Claude Code each include 21 hidden skill files (19 specialist skills plus 2 master skills). The manifest explicitly sets `liveVerified: false` for every target. The build-tree integrity tests verify:
 
 - Exactly seven approved platform target IDs.
 - All 19 canonical specialist instruction bodies are preserved in each of the seven generated targets.
