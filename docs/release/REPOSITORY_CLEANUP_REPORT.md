@@ -3,7 +3,7 @@
 **Baseline main:** `3aececc91e6fa4fe4c62964f788b09337cee2666`  
 **Audit date:** 2026-12-05  
 **Branch:** `feat/command-center-finalization-2026-12`  
-**Status:** PASS — automated repository, dependency and package checks passed on post-merge main `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`.
+**Status:** PASS — automated repository, dependency and package checks passed on post-merge main `dda580a4af2a091928c3e79a51f5faaa303f2d13`.
 
 ## Executive result
 
@@ -90,3 +90,8 @@ No deployment or external live platform verification is implied by this report.
 ## Post-merge correction
 
 PR #47 added a regression check for the exact ten-entry primary navigation contract, fixed activation alias matching, and corrected the skill fixture status semantics. Its Application, Backend API, Documentation and Browser CI jobs passed; post-merge package and browser workflows also passed. The portable package remains independent of hosted infrastructure.
+
+
+## Platform adapter cleanup after PR #48
+
+PR #48 was merged after all five required CI workflows passed. The seven platform adapter guides now contain only the two approved Flick aliases (`@jailbreak` and `@flickjailbreak`). Codex's native `$skill` selector and `.agents/skills/` path are documented as host-specific selection/discovery, not additional Flick aliases. Claude Code's `.claude/skills/` auto-discovery is documented separately, and no Flick slash-based activation shortcut is defined. A regression test enforces these distinctions.
