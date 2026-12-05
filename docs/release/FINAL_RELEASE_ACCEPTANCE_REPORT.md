@@ -136,7 +136,7 @@ Muse AI and Google AI Studio must be evaluated through their documented prompt/p
 
 ## Rollback
 
-No production deployment or production database migration was performed. To revert the candidate after merge, revert the PR #46 merge commit on `main`; the prior main commit remains the code rollback point. Rebuild the portable artifact from the reverted commit. No user data migration is required.
+No production deployment or production database migration was performed. To roll back the finalization implementation, revert PR #47 first and then PR #46 in separate commits on `main`; do not rewrite history. Documentation-only report/changelog commits may remain for audit provenance or be reverted separately if the owner wants a full documentation rollback. Rebuild the portable artifact from the resulting rollback commit. No user data migration is required.
 
 ## Post-merge correction record
 
