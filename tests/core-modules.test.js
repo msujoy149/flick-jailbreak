@@ -13,6 +13,27 @@ test("all eight requested core modules have independent navigable views", () => 
   }
 });
 
+test("command directory provides a live search field and empty-result state", () => {
+  assert.match(html, /id="command-search"/);
+  assert.match(html, /id="command-empty"/);
+  assert.match(main, /\.command-card/);
+  assert.match(main, /command-search.*addEventListener\("input"/);
+});
+
+test("Projects can be created, persisted and deleted locally without a backend", () => {
+  for (const id of ["project-form","project-name","project-description","project-list"]) assert.ok(html.includes('id="'+id+'"'), id);
+  assert.match(main, /localStorage\.getItem\("flick-projects"\)/);
+  assert.match(main, /localStorage\.setItem\("flick-projects"/);
+  assert.match(main, /data-delete-project/);
+  assert.match(main, /window\.confirm|confirm\(/);
+});
+
+test("Settings exports local workspace data without chat history or secrets", () => {
+  assert.match(html, /id="export-local-data"/);
+  assert.match(main, /flick-local-workspace-export\.json/);
+  assert.match(main, /Chat history and secrets were excluded/);
+});
+
 test("command directory includes all ten original shortcut commands", () => {
   for (const command of ["/help","/menu","/code","/debug","/explain","/optimize","/review","/build","/status","/reset"]) {
     assert.ok(html.includes('data-command="' + command + '"'), command);
@@ -25,6 +46,13 @@ test("skills UI exposes portable prompt preparation and states runtime boundary"
   assert.match(main, /canonical specialist instructions/);
   assert.match(main, /does not yet invoke a live model or runtime skill engine/);
   assert.match(html, /60 proposals not yet implemented/);
+});
+
+test("skill prompt actions load the complete canonical instruction source", () => {
+  assert.match(main, /async function fetchCanonicalSkill\(id\)/);
+  assert.match(main, /new URL\("\.\.\/skills\/"+encodeURIComponent\(id\)\+"\/SKILL\.md",import\.meta\.url\)/);
+  assert.match(main, /source\.startsWith\("---\\nid: "\+id\+"\\n"\)/);
+  assert.match(main, /fetchCanonicalSkill\(skill\.dataset\.useSkill\)/);
 });
 
 test("terms and about sections include license and project ownership links", () => {
