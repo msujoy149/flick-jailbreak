@@ -202,10 +202,11 @@ test("every platform includes a universal no-premium conversation starter and al
     assert.match(starter, /@flickjailbreak/);
     assert.match(guide, /Universal mode/);
     assert.match(guide, /no native Skills, Projects, Gems/i);
-    const skills = (await readdir(path.join(base, "skills"))).filter(name => name.endsWith(".md"));
+    const portableDir = platform === "gemini" ? "portable-skills" : "skills";
+    const skills = (await readdir(path.join(base, portableDir))).filter(name => name.endsWith(".md"));
     assert.equal(skills.length, registry.skills.length, platform + " portable Markdown skill count");
     for (const skill of registry.skills) {
-      const file = await readFile(path.join(base, "skills", slug(skill) + ".md"), "utf8");
+      const file = await readFile(path.join(base, portableDir, slug(skill) + ".md"), "utf8");
       const source = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
       assert.ok(file.includes(stripFrontmatter(source)), platform + " portable skill content mismatch: " + skill.id);
     }
