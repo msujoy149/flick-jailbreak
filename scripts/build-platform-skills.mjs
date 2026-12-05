@@ -137,18 +137,7 @@ const targets = [
 const safeName = value => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const quote = value => JSON.stringify(value);
 const built=[];
-const generateUniversalFallback=async platformRoot=>{
- await mkdir(path.join(platformRoot,"skills"),{recursive:true});
- await writeFile(path.join(platformRoot,"FLICK_JAILBREAK_SESSION_PROMPT.md"),makeUniversalSessionPrompt());
- await writeFile(path.join(platformRoot,"START_HERE_FREE_GO_PAID.md"),makeUniversalStartHere());
- await writeFile(path.join(platformRoot,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
- for(const skill of registry.skills){
-  const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
-  const body=source.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\r?\\n?/,"").trimStart();
-  const slug=safeName(skill.id+"-"+skill.name);
-  await writeFile(path.join(platformRoot,"skills",slug+".md"),"# "+skill.name+"\\n\\nSkill ID: "+skill.id+"\\n\\n"+body.trimEnd()+"\\n");
- }
-};
+const built=[];
 
 for (const target of targets) {
  const platformRoot=path.join(root,"dist","platforms",target.id);
