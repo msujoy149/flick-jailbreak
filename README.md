@@ -67,7 +67,7 @@ After the Flick master profile has been installed in a supported context, type o
 
 - `@jailbreak`
 - `@flickjailbreak`
-- `/jailbreak`
+- 
 
 Expected acknowledgement: **FLICK JAILBREAK ACTIVE**.
 
