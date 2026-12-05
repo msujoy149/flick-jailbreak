@@ -224,10 +224,10 @@ test("ChatGPT Free/Go guide never makes native Skills, Projects or Custom Instru
 test("canonical master profile and generated session starters contain real Markdown line breaks", async () => {
   const master = await readFile(path.join(root, "FLICK_JAILBREAK_MASTER.md"), "utf8");
   assert.match(master, /## 7\. Universal cross-plan compatibility\n\nThe required baseline/);
-  assert.doesNotMatch(master, /\\\\n/);
+  assert.doesNotMatch(master, /\\n/);
   for (const platform of ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"]) {
     const starter = await readFile(path.join(dist, platform, "FLICK_JAILBREAK_SESSION_PROMPT.md"), "utf8");
     assert.match(starter, /## 7\. Universal cross-plan compatibility\n\nThe required baseline/, platform + " must preserve readable Markdown paragraph breaks");
-    assert.doesNotMatch(starter, /\\\\n/, platform + " must not contain literal escaped newline sequences");
+    assert.doesNotMatch(starter, /\\n/, platform + " must not contain literal escaped newline sequences");
   }
 });
