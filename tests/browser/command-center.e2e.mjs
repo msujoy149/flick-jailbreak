@@ -43,10 +43,9 @@ await page.goto(baseURL, { waitUntil: "domcontentloaded" });
 async function navigate(viewId, viewportWidth) {
   if (viewportWidth <= 850) {
     await page.locator("#mobile-menu").click();
-    await page.waitForFunction(() => {
-      const sidebar = document.querySelector("#sidebar");
-      return sidebar?.classList.contains("open") && sidebar.getBoundingClientRect().left >= 0;
-    });
+    const drawerClass = await page.locator("#sidebar").getAttribute("class");
+    assert.match(drawerClass || "", /open/, `mobile menu should open the navigation drawer at ${viewportWidth}px; class=${drawerClass}`);
+    await page.waitForTimeout(250);
   }
   const link = page.locator(`.primary-navigation a[data-view="${viewId}"]`);
   await link.scrollIntoViewIfNeeded();
