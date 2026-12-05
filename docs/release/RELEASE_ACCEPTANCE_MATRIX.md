@@ -1,7 +1,7 @@
 # Flick Jailbreak — Release Acceptance Matrix
 
 **Baseline main:** `3aececc91e6fa4fe4c62964f788b09337cee2666`  
-**Candidate commit:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`  
+**Candidate commit:** `dda580a4af2a091928c3e79a51f5faaa303f2d13`  
 **Status:** Internal acceptance gates PASS; live external platform acceptance remains BLOCKED pending owner sessions.
 
 ## Status vocabulary
@@ -115,3 +115,4 @@ Target WCAG 2.2 AA where applicable. Automated checks are necessary but not suff
 | Fixture definitions remain NOT RUN until executed | PASS | PR #47 regression test and passing Application checks |
 | Ten-entry primary navigation contract | PASS | PR #47 regression test and passing Application checks |
 | Seven-target portable package archive | PASS | Workflow `47540184480`, artifact `15941365797`, SHA-256 `aa4aecc92f195db37a673713d9fd5d0fa22378def8da48c3f605c73a3c0bfe4a` |
+| Platform-native skill selection documented separately from Flick aliases | PASS | PR #48 platform guides and regression test; Codex `$skill` selector and Claude Code `.claude/skills/` discovery are not Flick aliases |
