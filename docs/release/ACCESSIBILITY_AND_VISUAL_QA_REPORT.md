@@ -1,11 +1,11 @@
 # Browser, Responsive and Accessibility QA Report
 
-**Candidate commit:** `45afdad1e2df9b485d725a9d42257b4452a4b04c`  
-**Workflow:** Browser and accessibility acceptance — run `47538932520`  
+**Candidate commit:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`  
+**Workflow:** Browser and accessibility acceptance — run `47540184473`  
 **Result:** PASS  
-**Evidence artifact:** `flick-command-center-browser-qa`, ID `15940826729`  
-**Artifact size:** 6,265,980 bytes  
-**Artifact SHA-256:** `48af2d950fda048f0265d89d434f812f0de16166f6b26d40b5d4539b6391427f`
+**Evidence artifact:** `flick-command-center-browser-qa`, ID `15940848919`  
+**Artifact size:** 6,282,357 bytes  
+**Artifact SHA-256:** `8a6a85417a14f523fb8d53f1be6228d2b3ce6390bd57f5cb8b90299c4646f8d7`
 
 ## Browser environment
 
@@ -81,3 +81,8 @@ No automated pixel-diff baseline was available before this redesign. The current
 - No screen-reader session with NVDA, VoiceOver or TalkBack was run.
 - 200% browser zoom and native-device touch testing were not separately executed.
 - These limits do not change the observed 16/16 axe result but must remain visible in the release report.
+
+
+## Post-merge activation regression
+
+Browser E2E now verifies both approved activation aliases (`@jailbreak` and `@flickjailbreak`) in separate local preview conversations. Post-merge workflow run `47540184473` passed and produced the updated 22-file evidence artifact.
