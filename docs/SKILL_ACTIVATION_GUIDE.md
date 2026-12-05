@@ -28,7 +28,7 @@ Choose a skill when the task falls within its declared scope. Examples:
 - Analyze structured data, metrics or logs → FSK-018 Data Intelligence.
 - Translate/localize a product and validate language → FSK-019 Localization.
 
-## How to activate a skill today
+## Universal activation — Free, Go and accounts without native Skills\n\nEvery platform package contains `FLICK_JAILBREAK_SESSION_PROMPT.md` and 19 portable Markdown skill files. In a normal chat, paste the complete session starter as the first message. It includes the canonical master profile and requires no paid feature, native Skills importer, Project/Gem, Custom Instructions, API key or extension. Wait for `FLICK JAILBREAK ACTIVE`. Then send the task. For specialist depth, paste only the relevant `skills/FSK-XXX-*.md` file into the same conversation. Repeat the starter in each new conversation unless the host offers a supported persistent instruction surface.\n\nThis is conversation-level instruction loading, not an account-level installation. The two aliases work only after the profile has been loaded in that conversation. Model access, tools, context and usage limits remain controlled by the provider.\n\n## How to activate a skill today
 
 1. Open **Skills** in Flick.
 2. Search by name or ID and select **Prepare skill prompt**.
@@ -44,7 +44,7 @@ The future Flick runtime will classify the user's natural-language task, match i
 
 ## Current implementation boundary
 
-- The 19 baseline canonical instruction files exist and are packaged for supported targets.
+- The 19 baseline canonical instruction files exist and are packaged for all seven targets as plain Markdown, with optional native formats where supported.
 - The Skills screen can prepare a portable activation prompt.
 - The current static frontend preview does **not** call a live AI model, automatically load the full SKILL.md into a model context, execute tools, or orchestrate skills at runtime.
 - The 60 entries FSK-020–FSK-079 are proposals in the UI catalogue, not implemented canonical skills. Do not represent them as available runtime capabilities.
