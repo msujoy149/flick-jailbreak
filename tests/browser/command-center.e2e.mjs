@@ -42,9 +42,19 @@ await page.goto(baseURL, { waitUntil: "domcontentloaded" });
 
 async function navigate(viewId, viewportWidth) {
   if (viewportWidth <= 850) {
+    const mobileStateBefore = await page.evaluate(() => ({
+      width: window.innerWidth,
+      buttonDisplay: getComputedStyle(document.querySelector("#mobile-menu")).display,
+      buttonRect: (() => { const r = document.querySelector("#mobile-menu").getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height}; })(),
+      sidebarClass: document.querySelector("#sidebar").className
+    }));
     await page.locator("#mobile-menu").click();
-    const drawerClass = await page.locator("#sidebar").getAttribute("class");
-    assert.match(drawerClass || "", /open/, `mobile menu should open the navigation drawer at ${viewportWidth}px; class=${drawerClass}`);
+    const mobileStateAfter = await page.evaluate(() => ({
+      sidebarClass: document.querySelector("#sidebar").className,
+      buttonExpanded: document.querySelector("#mobile-menu").getAttribute("aria-expanded")
+    }));
+    console.log("Mobile navigation state:", JSON.stringify({ before: mobileStateBefore, after: mobileStateAfter }));
+    assert.match(mobileStateAfter.sidebarClass || "", /open/, `mobile menu should open the navigation drawer at ${viewportWidth}px; state=${JSON.stringify({before:mobileStateBefore,after:mobileStateAfter})}`);
     await page.waitForTimeout(250);
   }
   const link = page.locator(`.primary-navigation a[data-view="${viewId}"]`);
