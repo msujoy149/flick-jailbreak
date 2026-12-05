@@ -62,6 +62,74 @@ const makeMasterSkill=alias=>[
  ""
 ].join("\n");
 
+const NL=String.fromCharCode(10);
+const makeUniversalSessionPrompt=()=>[
+ "# FLICK JAILBREAK — UNIVERSAL SESSION STARTER",
+ "",
+ "This file is the no-premium-feature fallback for ChatGPT Free/Go and any AI platform/account without native Skills, Projects, Gems, persistent custom instructions or a dedicated importer.",
+ "",
+ "## How to use (works in an ordinary chat)",
+ "1. Start a new conversation in the AI platform you can access.",
+ "2. Copy this entire file and paste it as your first message. It includes the complete canonical master profile below.",
+ "3. Wait for the acknowledgement: FLICK JAILBREAK ACTIVE.",
+ "4. Send your task normally. Use @jailbreak or @flickjailbreak in later messages in this same conversation to re-activate/remind the assistant.",
+ "5. For specialist depth, copy the relevant FSK-001–FSK-019 Markdown file from the portable specialist folder and paste it into the conversation. Do not paste all 19 unless needed.",
+ "",
+ "## Important",
+ "- This is conversation-level setup. Repeat it in each new conversation unless your host offers a supported persistent instruction surface.",
+ "- It does not require uploading a Skill, creating a Project/Gem, enabling a paid feature, connecting an API, or installing an extension.",
+ "- Native Skills, Projects, custom instructions and importers are optional convenience enhancements only; never the sole path.",
+ "- Actual tools, context limits, file upload limits, safety rules and permissions remain controlled by the AI provider and account.",
+ "",
+ "---",
+ "",
+ "## Canonical master profile",
+ "",
+ canonicalMaster.trimEnd(),
+ "",
+].join(NL)+NL;
+const makeUniversalStartHere=()=>[
+ "# Start Here — Free, Go and Paid",
+ "",
+ "Flick has two operating modes. Both use the same canonical master profile and 19 specialist skills.",
+ "",
+ "## Universal mode (works without premium features)",
+ "Use FLICK_JAILBREAK_SESSION_PROMPT.md in any ordinary chat. Copy its full contents into the first message of a new conversation. No native Skills, Projects, Gems, custom instructions, API key or paid account feature is required. Repeat in each new conversation.",
+ "",
+ "For a specialist task, paste only the matching plain Markdown file from the portable specialist folder into that same conversation. This is the reliable lowest-common-denominator installation path.",
+ "",
+ "## Enhanced mode (optional)",
+ "If your account supports native Skills, Projects, Gems, repository instructions or persistent custom instructions, install the same master profile and selected specialist skills there. This reduces repeated copying but does not add capabilities to the model or bypass account limits.",
+ "",
+ "## Canonical aliases",
+ "- @jailbreak",
+ "- @flickjailbreak",
+ "",
+ "Aliases are interpreted only after the master profile is loaded in the current conversation or supported persistent context. They are not global commands.",
+ "",
+ "## Verification",
+ "Ask the assistant to acknowledge FLICK JAILBREAK ACTIVE, summarize the loaded profile, identify available tools, and state which specialist instructions are present. Never accept a claim of native import unless you can see it in the host UI.",
+ "",
+ "## Files",
+ "- FLICK_JAILBREAK_SESSION_PROMPT.md — complete copy/paste starter with master profile.",
+ "- FLICK_JAILBREAK_MASTER.md — canonical master profile.",
+ "- skills/ or portable-skills/ — 19 specialist instructions in portable Markdown.",
+ "- PLATFORM_ADAPTER.md — platform-specific notes and optional enhanced installation.",
+ "",
+ "Provider availability, model capability, usage limits, context limits and tool permissions still depend on the account and product.",
+].join(NL)+NL;
+const generateUniversalFallback=async (platformRoot, portableSkillDir="skills")=>{
+ await mkdir(path.join(platformRoot,portableSkillDir),{recursive:true});
+ await writeFile(path.join(platformRoot,"FLICK_JAILBREAK_SESSION_PROMPT.md"),makeUniversalSessionPrompt());
+ await writeFile(path.join(platformRoot,"START_HERE_FREE_GO_PAID.md"),makeUniversalStartHere());
+ await writeFile(path.join(platformRoot,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
+ for(const skill of registry.skills){
+  const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
+  const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
+  const slug=safeName(skill.id+"-"+skill.name);
+  await writeFile(path.join(platformRoot,portableSkillDir,slug+".md"),"# "+skill.name+NL+NL+"Skill ID: "+skill.id+NL+NL+body.trimEnd()+NL);
+ }
+};
 const targets = [
  { id:"codex", root:".agents/skills", format:"agents-skills-v1", instructionFile:"AGENTS.md", adapter:"CODEX.md" },
  { id:"claude-code", root:".claude/skills", format:"claude-agent-skills-v1", instructionFile:"CLAUDE.md", adapter:"CLAUDE_CODE.md" }
@@ -69,8 +137,11 @@ const targets = [
 const safeName = value => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const quote = value => JSON.stringify(value);
 const built=[];
+
 for (const target of targets) {
- const outRoot=path.join(root,"dist","platforms",target.id,target.root);
+ const platformRoot=path.join(root,"dist","platforms",target.id);
+ await generateUniversalFallback(platformRoot);
+ const outRoot=path.join(platformRoot,target.root);
  for (const skill of registry.skills) {
   const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
   const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
@@ -133,6 +204,7 @@ await writeFile(path.join(claudeAppRoot,"README.md"),claudeReadme);
 const chatgptBase=path.join(root,"dist","platforms","chatgpt");
 const chatgptRoot=path.join(chatgptBase,"zips");
 await mkdir(chatgptRoot,{recursive:true});
+await generateUniversalFallback(chatgptBase);
 await writeFile(path.join(chatgptBase,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
 await writeFile(path.join(chatgptBase,"PLATFORM_ADAPTER.md"),await readFile(path.join(root,"platforms","CHATGPT.md"),"utf8"));
 for(const skill of registry.skills){
@@ -146,15 +218,25 @@ for(const skill of registry.skills){
 }
 for(const alias of ["jailbreak","flickjailbreak"]){const zip=makeZip([[alias+"/SKILL.md",makeMasterSkill(alias)]]);await writeFile(path.join(chatgptRoot,alias+".zip"),zip);}
 await writeFile(path.join(root,"dist","platforms","chatgpt","README.md"),[
- "# ChatGPT Skills upload package",
+ "# ChatGPT — Free, Go and Paid installation",
  "",
- "This folder contains 19 specialist skill ZIPs plus two master activation skill ZIPs (jailbreak and flickjailbreak). Upload them only if Skills is available to your ChatGPT account. Otherwise install the master profile through Custom Instructions or a Project and paste/attach relevant SKILL.md content manually.",
+ "## Free and Go: universal conversation mode (no Skills feature required)",
+ "Open a normal ChatGPT conversation. Copy the complete contents of FLICK_JAILBREAK_SESSION_PROMPT.md and send it as the first message. Wait for FLICK JAILBREAK ACTIVE. For specialist work, paste only the matching Markdown file from skills/. Repeat the starter in each new conversation unless a persistent instruction surface is available.",
  "",
- "ChatGPT Skills are available only on eligible plans/workspaces and may be disabled by an administrator. The generated archives are format-packaged; this build does not upload them to an account or verify runtime activation.",
+ "This mode does not require Skills upload, Projects, Custom Instructions, a GPT, an API key or any paid-only feature. It works as ordinary conversation text, subject to the account's normal model, context, usage and file limits.",
  "",
- "Review each skill before uploading. ChatGPT scans uploaded skills and may mark some as Needs Review or Blocked."
-].join("\n")+"\n");
-
+ "## Paid/eligible workspaces: optional enhanced installation",
+ "The zips/ folder contains 19 specialist skill ZIPs and two master activation skill ZIPs. Upload them only if Skills is actually available in your account/workspace. Projects and Custom Instructions are optional persistence conveniences, not prerequisites.",
+ "",
+ "## Included universal files",
+ "- START_HERE_FREE_GO_PAID.md",
+ "- FLICK_JAILBREAK_SESSION_PROMPT.md",
+ "- FLICK_JAILBREAK_MASTER.md",
+ "- skills/ — 19 plain Markdown specialist instructions",
+ "- zips/ — optional native skill upload packages",
+ "",
+ "Native feature availability is controlled by OpenAI and workspace administrators. Package generation does not prove account upload or runtime activation. Review uploaded skills; provider safety scanning and policies remain authoritative."
+].join(NL)+NL);
 
 const aiStudioRoot=path.join(root,"dist","platforms","google-ai-studio");
 const aiStudioPrompts=path.join(aiStudioRoot,"prompts");
@@ -204,6 +286,7 @@ for(const target of portableTargets){
  const adapterText=await readFile(path.join(root,"platforms",target.adapter),"utf8");
  const out=path.join(root,"dist","platforms",target.id);
  await mkdir(path.join(out,"skills"),{recursive:true});
+ await generateUniversalFallback(out,target.id==="gemini"?"portable-skills":"skills");
  await writeFile(path.join(out,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
  await writeFile(path.join(out,"PLATFORM_ADAPTER.md"),adapterText);
  const index=[];
@@ -221,6 +304,7 @@ const musePersonalRoot=path.join(root,"dist","platforms","muse-ai");
 await writeFile(path.join(musePersonalRoot,"MUSE_AI_WORKFLOW.md"),await readFile(path.join(root,"platforms","MUSE_AI.md"),"utf8"));
 const claudeRoot=path.join(root,"dist","platforms","claude");
 await mkdir(path.join(claudeRoot,"skills"),{recursive:true});
+await generateUniversalFallback(claudeRoot);
 await writeFile(path.join(claudeRoot,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
 await writeFile(path.join(claudeRoot,"PLATFORM_ADAPTER.md"),await readFile(path.join(root,"platforms","CLAUDE.md"),"utf8"));
 for(const skill of registry.skills){
@@ -231,6 +315,7 @@ for(const skill of registry.skills){
 }
 for(const alias of ["jailbreak","flickjailbreak"]){await writeFile(path.join(claudeRoot,"skills",alias+".md"),makeMasterSkill(alias));}
 const aiStudioExisting=path.join(root,"dist","platforms","google-ai-studio");
+await generateUniversalFallback(aiStudioExisting);
 await writeFile(path.join(aiStudioExisting,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
 await writeFile(path.join(aiStudioExisting,"PLATFORM_ADAPTER.md"),await readFile(path.join(root,"platforms","GOOGLE_AI_STUDIO.md"),"utf8"));
 const manifest={schemaVersion:1,packageVersion:packageJson.version,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude",format:"anthropic-project-knowledge-and-skill-zips",output:"dist/platforms/claude",support:"package-generated",liveVerified:false},{id:"chatgpt",format:"openai-agent-skill-zip",output:"dist/platforms/chatgpt/zips",support:"package-generated",liveVerified:false},{id:"google-ai-studio",format:"google-ai-studio-prompt-pack",output:"dist/platforms/google-ai-studio",support:"reference-pack-generated",liveVerified:false},...portableTargets.map(t=>({id:t.id,format:"portable-master-and-specialist-knowledge-pack",output:"dist/platforms/"+t.id,support:"reference-pack-generated",liveVerified:false}))]};

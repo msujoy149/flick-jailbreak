@@ -2,7 +2,7 @@
 
 # FLICK JAILBREAK COMMAND CENTER
 
-### One canonical profile. 19 specialist skills. Seven AI platforms.
+### One canonical profile. 19 specialist skills. Seven AI platforms. Free, Go and paid tiers supported through portable prompts.
 
 **Flick Corporation · Portable AI instruction and skills repository**
 
@@ -45,21 +45,21 @@ The generated packages appear in `dist/platforms/`, the canonical skill export i
 
 GitHub Actions also builds the packages and uploads a downloadable workflow artifact named **flick-jailbreak-portable-packages** whenever relevant source files change. Open the repository's Actions tab, select the latest successful **Portable skill packages** run, and download its artifact.
 
-## Install the package for your AI
+## Universal installation — works without premium features\n\nEvery generated platform package includes `FLICK_JAILBREAK_SESSION_PROMPT.md`, `START_HERE_FREE_GO_PAID.md`, and 19 plain Markdown specialist files. In any ordinary chat, copy the complete session prompt and send it as the first message. Then use `@jailbreak` or `@flickjailbreak` in that conversation. For specialist depth, paste only the matching Markdown skill file. Repeat the starter in each new chat unless persistent instructions are available. This baseline does not require native Skills, Projects, Gems, Custom Instructions, an API key, a paid plan, or an importer.\n\nNative platform features are optional convenience enhancements only. They do not define the minimum compatibility baseline.\n\n## Install the package for your AI
 
 Open the matching folder and follow its `README.md`:
 
 | AI | Package directory | Installation approach |
 |---|---|---|
-| ChatGPT | `dist/platforms/chatgpt/` | Upload the individual Agent Skills ZIPs where Skills upload is available; install the master instructions in the supported Custom Instructions or Project surface |
-| Gemini | `dist/platforms/gemini/` | Import the two master activation skills and 19 specialist SKILL.md files through Gemini Apps → Customize → Skills |
+| ChatGPT | `dist/platforms/chatgpt/` | Free/Go: paste the universal session starter in an ordinary chat and paste specialist Markdown as needed; native Skills/Projects are optional enhancements |
+| Gemini | `dist/platforms/gemini/` | Universal: paste session starter and relevant specialist Markdown in an ordinary chat; native Skills picker is optional |
 | Claude | `dist/platforms/claude/` | Add the master profile and specialist files to a Claude Project; upload individual skill ZIPs where Skills upload is available |
 | Claude Code | `dist/platforms/claude-code/` | Copy `.claude/skills/` and merge the provided project instructions into `CLAUDE.md` |
 | Codex | `dist/platforms/codex/` | Copy `.agents/skills/` and merge the provided instructions into `AGENTS.md` |
 | Muse AI | `dist/platforms/muse-ai/` | Use the creative/video prompt pack in the current Muse AI project/task context |
 | Google AI Studio | `dist/platforms/google-ai-studio/` | Use `PROJECT_INSTRUCTIONS.md` and the specialist prompt references in the AI Studio system-instruction/Build workflow |
 
-The repository includes exact adapter guides in [platforms/](platforms/README.md).
+The repository includes exact adapter guides in [platforms/](platforms/README.md). Every adapter has a no-premium-feature conversation fallback.
 
 ## Activation
 

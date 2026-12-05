@@ -188,3 +188,35 @@ test("Codex and Claude Code portable install guides explain native discovery wit
     assert.deepEqual(aliases, ["@flickjailbreak", "@jailbreak"]);
   }
 });
+
+test("every platform includes a universal no-premium conversation starter and all 19 plain Markdown skills", async () => {
+  const platforms = ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"];
+  for (const platform of platforms) {
+    const base = path.join(dist, platform);
+    const starter = await readFile(path.join(base, "FLICK_JAILBREAK_SESSION_PROMPT.md"), "utf8");
+    const guide = await readFile(path.join(base, "START_HERE_FREE_GO_PAID.md"), "utf8");
+    assert.match(starter, /no-premium-feature fallback/i);
+    assert.match(starter, /ordinary chat/i);
+    assert.match(starter, /does not require uploading a Skill/i);
+    assert.match(starter, /@jailbreak/);
+    assert.match(starter, /@flickjailbreak/);
+    assert.match(guide, /Universal mode/);
+    assert.match(guide, /no native Skills, Projects, Gems/i);
+    const portableDir = platform === "gemini" ? "portable-skills" : "skills";
+    const skills = (await readdir(path.join(base, portableDir))).filter(name => name.endsWith(".md"));
+    assert.equal(skills.length, registry.skills.length + (platform === "claude" ? 2 : 0), platform + " portable Markdown skill count");
+    for (const skill of registry.skills) {
+      const file = await readFile(path.join(base, portableDir, slug(skill) + ".md"), "utf8");
+      const source = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
+      assert.ok(file.includes(stripFrontmatter(source)), platform + " portable skill content mismatch: " + skill.id);
+    }
+  }
+});
+
+test("ChatGPT Free/Go guide never makes native Skills, Projects or Custom Instructions a prerequisite", async () => {
+  const guide = await readFile(path.join(dist, "chatgpt", "README.md"), "utf8");
+  assert.match(guide, /Free and Go/);
+  assert.match(guide, /normal ChatGPT conversation/);
+  assert.match(guide, /does not require Skills upload, Projects, Custom Instructions/i);
+  assert.match(guide, /optional enhanced installation/i);
+});
