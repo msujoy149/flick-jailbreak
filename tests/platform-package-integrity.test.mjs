@@ -170,14 +170,16 @@ test("the two master activation aliases are present in each platform package wit
 test("Codex and Claude Code portable install guides explain native discovery without adding Flick aliases", async () => {
   const codex = await readFile(path.join(dist, "codex", "INSTALL.md"), "utf8");
   assert.match(codex, /AGENTS\.md/);
-  assert.match(codex, /Merge the provided/);
+  assert.match(codex, /Copy AGENTS\.md to the repository root if none exists/);
+  assert.match(codex, /otherwise merge its instructions/);
   assert.match(codex, /\.agents\/skills/);
   assert.match(codex, /\$jailbreak/);
   assert.match(codex, /\$flickjailbreak/);
   assert.match(codex, /not additional Flick activation aliases/i);
   const claude = await readFile(path.join(dist, "claude-code", "INSTALL.md"), "utf8");
   assert.match(claude, /CLAUDE\.md/);
-  assert.match(claude, /Merge the provided/);
+  assert.match(claude, /Copy CLAUDE\.md to the repository root if none exists/);
+  assert.match(claude, /otherwise merge its instructions/);
   assert.match(claude, /\.claude\/skills/);
   assert.match(claude, /automatically/i);
   assert.match(claude, /does not define slash-based activation shortcuts/i);
