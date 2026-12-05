@@ -228,3 +228,21 @@ Migration `0006_memory_governance.sql` adds owner-scoped importance (0–1), con
 Memory saves can set optional `importance` and `confidence` values; defaults are 0.5 and 0.8. Exact normalized-content duplicates are checked within the same user and project scope and return HTTP 409. This is exact normalized duplicate detection, not semantic duplicate or contradiction detection. Semantic retrieval excludes archived/expired memories and combines vector similarity with importance/confidence weighting; full-text retrieval also excludes archived/expired records. Updating the content of an existing key invalidates its old vector when a replacement embedding is not available, leaving it pending for explicit backfill instead of silently retaining a stale embedding.
 
 Use `PATCH /api/v1/memory/item` with an authenticated session and approved Origin to update `importance`, `confidence`, `expiresAt` (ISO timestamp or null), or `archived` for a memory ID. The owner is always derived from the session. Each governance update writes a metadata-only audit event; memory content and secrets are not copied into the audit record. Deletion remains explicit through the existing DELETE endpoint. No automatic expiration deletion runs: expired items are excluded from retrieval but remain available for user review/deletion. Live database migration, endpoint integration against PostgreSQL, and production verification remain pending.
+
+
+## Provider verification (Phase 11)
+
+The provider adapters have deterministic contract tests using mocked HTTP responses; tests do not contact billable provider APIs or require credentials.
+
+- OpenAI: verifies Chat Completions endpoint, bearer authentication, request shape, response text, finish reason and token usage normalization.
+- Gemini: verifies generateContent endpoint, API-key header, system-instruction and role mapping, response text and usage normalization.
+- Anthropic Claude: verifies Messages endpoint, API-key and version headers, system/message mapping, response text and usage normalization.
+- Shared transport: caller cancellation is combined with a bounded request timeout, so providing an AbortSignal no longer disables the timeout.
+- Error handling: provider authentication failures, rate limits and server errors are classified into stable error codes; raw upstream error messages are not returned to callers.
+- Gateway: fallback remains disabled unless explicitly requested and only retries retryable failures.
+
+Verification boundary:
+- **MOCK VERIFIED** means request/response contracts pass against deterministic fixtures.
+- **LIVE VERIFIED** requires an operator to configure the provider's API key and a currently supported model ID in the backend environment, then perform a deliberate live smoke test. No credentials are stored in the repository and no billable live requests are made by CI.
+- Set model IDs explicitly per deployment; the adapter layer does not assume that a model name is available to every account or region.
+- Do not mark provider connectivity as live verified based on the provider status endpoint, because that endpoint only reports local configuration presence.

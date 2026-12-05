@@ -39,16 +39,23 @@ export async function readJsonResponse(response, provider) {
   catch { throw new ProviderError("PROVIDER_INVALID_RESPONSE", `${provider} returned invalid JSON.`, { provider }); }
   if (!response.ok) {
     const status = response.status;
-    const message = typeof body?.error?.message === "string" ? body.error.message.slice(0, 300) : `${provider} request failed.`;
-    throw new ProviderError("PROVIDER_REQUEST_FAILED", message, {
-      provider, status: status === 429 ? 429 : status >= 500 ? 502 : 400, retryable: status === 429 || status >= 500
+    const retryable = status === 408 || status === 429 || status >= 500;
+    const code = status === 401 || status === 403 ? "PROVIDER_AUTH_FAILED" : status === 429 ? "PROVIDER_RATE_LIMITED" : "PROVIDER_REQUEST_FAILED";
+    const safeMessage = status === 401 || status === 403
+      ? provider + " credentials were rejected."
+      : status === 429 ? provider + " rate limit reached."
+      : status >= 500 ? provider + " service is temporarily unavailable."
+      : provider + " rejected the request (HTTP " + status + ").";
+    throw new ProviderError(code, safeMessage, {
+      provider, status: status === 429 ? 429 : status >= 500 || status === 408 ? 502 : status === 401 || status === 403 ? 503 : 400, retryable
     });
   }
   return body;
 }
 
 export function createRequestSignal(signal, timeoutMs = 60_000) {
-  return signal ?? AbortSignal.timeout(timeoutMs);
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  return signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
 }
 
 export async function* readSseEvents(response, provider) {
