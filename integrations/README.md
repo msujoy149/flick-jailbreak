@@ -1,18 +1,23 @@
 # Platform integrations
 
-This directory contains adapters that make Flick's canonical skills and workflows usable in external AI platforms. It is not a media/video integration directory.
+This directory documents the supported host-platform adapters for Flick's canonical specialist skills. The release target allowlist is intentionally limited to exactly seven products:
 
-Each adapter must be platform-specific, documented, tested and explicit about what the host actually supports. Do not promise that one universal prompt can override another platform's system instructions.
+1. ChatGPT
+2. Google Gemini
+3. Anthropic Claude
+4. Claude Code
+5. OpenAI Codex
+6. Muse AI
+7. Google AI Studio
 
-Target platforms:
-- ChatGPT
-- OpenAI Codex
-- Google Gemini and Gemini Task (exact host surface to be validated)
-- Google AI Studio
-- Anthropic Claude and Claude Code
-- Google Antigravity
-- Meta Muse / Muse Code
+The canonical skill sources live in `skills/`; the platform builder generates host-specific packages in `dist/platforms/`. Each adapter guide must explain the actual supported import/instruction surface, skill discovery behavior, activation semantics, tool permissions and verification boundaries.
 
-See [AI Providers and Platform Skill Integrations](../docs/AI_INTEGRATIONS.md) for the architecture and compatibility states.
+A generated package is not proof of a live account import or runtime activation. The platform manifest must keep `liveVerified: false` until an actual installation and representative skill invocation have been observed on that host.
 
-Meta Model API is also an optional model provider for Flick's own backend; it is distinct from installing Flick skills into Muse Code or the Muse app.
+## Provider vs platform
+
+A **platform adapter** explains how Flick instructions and skills are installed into a host product (for example, Codex or Claude Code).
+
+A **model provider adapter** connects Flick's optional self-hosted API to a model API (for example, OpenAI, Gemini or Anthropic). Provider API support is not an additional platform target and does not make a hosted backend mandatory for portable skill installation.
+
+See [AI Providers and Platform Skill Integrations](../docs/AI_INTEGRATIONS.md) and [the seven platform guides](../platforms/README.md).
