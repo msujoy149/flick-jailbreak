@@ -126,7 +126,7 @@ assert.equal(await page.locator("#copy-security-brief").isEnabled(), true);
 
 // Skill catalogue: all 19 canonical skills must be visible and searchable.
 await navigate("dashboard", 1440);
-await page.locator("#view-dashboard a[data-view=\\"skills\\"]").click();
+await page.locator('#view-dashboard a[data-view="skills"]').click();
 await page.locator("#skill-filter").selectOption("baseline");
 assert.equal(await page.locator("#skill-grid .skill-card").count(), 19);
 await page.locator("#skill-search").fill("Software Engineering");
