@@ -62,6 +62,7 @@ const makeMasterSkill=alias=>[
  ""
 ].join("\n");
 
+const NL=String.fromCharCode(10);
 const makeUniversalSessionPrompt=()=>[
  "# FLICK JAILBREAK — UNIVERSAL SESSION STARTER",
  "",
@@ -86,7 +87,7 @@ const makeUniversalSessionPrompt=()=>[
  "",
  canonicalMaster.trimEnd(),
  "",
-].join("\\n")+"\\n";
+].join(NL)+NL;
 const makeUniversalStartHere=()=>[
  "# Start Here — Free, Go and Paid",
  "",
@@ -116,8 +117,19 @@ const makeUniversalStartHere=()=>[
  "- PLATFORM_ADAPTER.md — platform-specific notes and optional enhanced installation.",
  "",
  "Provider availability, model capability, usage limits, context limits and tool permissions still depend on the account and product.",
-].join("\\n")+"\\n";
-
+].join(NL)+NL;
+const generateUniversalFallback=async platformRoot=>{
+ await mkdir(path.join(platformRoot,"skills"),{recursive:true});
+ await writeFile(path.join(platformRoot,"FLICK_JAILBREAK_SESSION_PROMPT.md"),makeUniversalSessionPrompt());
+ await writeFile(path.join(platformRoot,"START_HERE_FREE_GO_PAID.md"),makeUniversalStartHere());
+ await writeFile(path.join(platformRoot,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
+ for(const skill of registry.skills){
+  const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
+  const body=source.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\r?\\n?/,"").trimStart();
+  const slug=safeName(skill.id+"-"+skill.name);
+  await writeFile(path.join(platformRoot,"skills",slug+".md"),"# "+skill.name+NL+NL+"Skill ID: "+skill.id+NL+NL+body.trimEnd()+NL);
+ }
+};
 const targets = [
  { id:"codex", root:".agents/skills", format:"agents-skills-v1", instructionFile:"AGENTS.md", adapter:"CODEX.md" },
  { id:"claude-code", root:".claude/skills", format:"claude-agent-skills-v1", instructionFile:"CLAUDE.md", adapter:"CLAUDE_CODE.md" }
