@@ -246,3 +246,17 @@ Verification boundary:
 - **LIVE VERIFIED** requires an operator to configure the provider's API key and a currently supported model ID in the backend environment, then perform a deliberate live smoke test. No credentials are stored in the repository and no billable live requests are made by CI.
 - Set model IDs explicitly per deployment; the adapter layer does not assume that a model name is available to every account or region.
 - Do not mark provider connectivity as live verified based on the provider status endpoint, because that endpoint only reports local configuration presence.
+
+
+## Multi-agent orchestration (Phase 12 — deterministic runtime foundation)
+
+`ai/agent-orchestrator.mjs` provides an in-process, deterministic task orchestrator and registry for Planner, Researcher, Coder, Reviewer and Tester roles. Applications register explicit handler functions; this phase does not execute model-generated code or grant unrestricted tools.
+
+- Plans enforce bounded task counts, unique IDs, valid dependencies and cycle detection.
+- Tasks execute sequentially; declared resource keys are coordination metadata. Sequential execution prevents simultaneous edits within one plan, but cross-process locking and distributed queues are not implemented.
+- Agents receive shared context, outputs from declared dependencies and bounded agent-to-agent messages recorded in the run audit trail.
+- Required permissions must be granted both to the registered agent and to the run. Missing permission fails closed; dependent tasks are blocked.
+- Retries, per-task timeout, output size and cancellation are bounded. Audit sink failures do not interrupt task execution.
+- This is not yet connected to authenticated API routes, PostgreSQL job persistence, a worker queue, provider-backed planning, sandboxed code execution or a frontend agent console.
+
+Run `node --test tests/agent-orchestrator.test.mjs` for deterministic contract tests. Do not describe this foundation as fully autonomous or distributed production orchestration.
