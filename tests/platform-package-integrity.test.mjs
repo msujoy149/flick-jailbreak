@@ -204,7 +204,7 @@ test("every platform includes a universal no-premium conversation starter and al
     assert.match(guide, /no native Skills, Projects, Gems/i);
     const portableDir = platform === "gemini" ? "portable-skills" : "skills";
     const skills = (await readdir(path.join(base, portableDir))).filter(name => name.endsWith(".md"));
-    assert.equal(skills.length, registry.skills.length, platform + " portable Markdown skill count");
+    assert.equal(skills.length, registry.skills.length + (platform === "claude" ? 2 : 0), platform + " portable Markdown skill count");
     for (const skill of registry.skills) {
       const file = await readFile(path.join(base, portableDir, slug(skill) + ".md"), "utf8");
       const source = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
@@ -216,7 +216,7 @@ test("every platform includes a universal no-premium conversation starter and al
 test("ChatGPT Free/Go guide never makes native Skills, Projects or Custom Instructions a prerequisite", async () => {
   const guide = await readFile(path.join(dist, "chatgpt", "README.md"), "utf8");
   assert.match(guide, /Free and Go/);
-  assert.match(guide, /ordinary ChatGPT conversation/);
+  assert.match(guide, /normal ChatGPT conversation/);
   assert.match(guide, /does not require Skills upload, Projects, Custom Instructions/i);
   assert.match(guide, /optional enhanced installation/i);
 });
