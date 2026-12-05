@@ -227,7 +227,7 @@ assert.notEqual(themeAfter, themeBefore, "theme toggle should change the theme")
 for (const [id] of coreViews) {
   await navigate(id, 1440);
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  axeResults.push({ view: id + "-light", violations: result.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.length })) });
+  axeResults.push({ view: id + "-light", violations: result.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.map(n => ({ target: n.target, failureSummary: n.failureSummary })) })) });
   await page.screenshot({ path: path.join(artifactDir, `desktop-light-${id}.png`), fullPage: true });
 }
 
