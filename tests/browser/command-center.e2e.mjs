@@ -43,8 +43,8 @@ await page.keyboard.press("Tab");
 assert.equal(await page.evaluate(() => document.activeElement.classList.contains("skip-link")), true, "first keyboard stop must be the skip link");
 await page.keyboard.press("Enter");
 assert.equal(await page.evaluate(() => document.activeElement.id), "main-content", "skip link must focus the main content");
-await page.keyboard.press("Control+Alt+k");
-assert.equal(await page.evaluate(() => document.activeElement.id), "global-search", "Ctrl+K must focus global search");
+await page.keyboard.press("/");
+assert.equal(await page.evaluate(() => document.activeElement.id), "global-search", "Slash key must focus global search when outside text inputs");
 
 async function navigate(viewId, viewportWidth) {
   if (viewportWidth <= 850) {
