@@ -38,10 +38,10 @@ Requirements: Node.js 20.10+ and npm.
 git clone https://github.com/msujoy149/flick-jailbreak.git
 cd flick-jailbreak
 npm ci
-npm run build:portable
+npm run build:all
 ```
 
-The generated packages appear in `dist/platforms/`; the canonical skill export appears in `dist/skills/`.
+The generated packages appear in `dist/platforms/`, the canonical skill export in `dist/skills/`, and the local Command Center in `dist/index.html`. `npm run build:portable` builds only the platform packages and skill export; `npm run build` builds only the UI without deleting the other outputs.
 
 GitHub Actions also builds the packages and uploads a downloadable workflow artifact named **flick-jailbreak-portable-packages** whenever relevant source files change. Open the repository's Actions tab, select the latest successful **Portable skill packages** run, and download its artifact.
 
