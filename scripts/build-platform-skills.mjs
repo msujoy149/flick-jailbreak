@@ -182,9 +182,9 @@ await writeFile(path.join(claudeRoot,"FLICK_JAILBREAK_MASTER.md"),canonicalMaste
 await writeFile(path.join(claudeRoot,"PLATFORM_ADAPTER.md"),await readFile(path.join(root,"platforms","CLAUDE.md"),"utf8"));
 for(const skill of registry.skills){
  const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
- const body=source.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\r?\\n?/,"").trimStart();
+ const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
  const slug=safeName(skill.id+"-"+skill.name);
- await writeFile(path.join(claudeRoot,"skills",slug+".md"),"# "+skill.name+"\\n\\nSkill ID: "+skill.id+"\\n\\n"+body.trimEnd()+"\\n");
+ await writeFile(path.join(claudeRoot,"skills",slug+".md"),"# "+skill.name+"\n\nSkill ID: "+skill.id+"\n\n"+body.trimEnd()+"\n");
 }
 const aiStudioExisting=path.join(root,"dist","platforms","google-ai-studio");
 await writeFile(path.join(aiStudioExisting,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
