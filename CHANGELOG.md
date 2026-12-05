@@ -97,4 +97,4 @@ All notable changes to this project are documented here.
 
 ### Verification boundaries
 - The chat does not call an AI model; no backend, database, durable storage, execution sandbox, agent runtime, skill execution or provider/platform adapters are included.
-- Browser E2E, visual regression, responsive screenshot review and manual accessibility validation remain outstanding.
+- Browser E2E, visual regression, responsive screenshot review and manual accessibility validation remain outstanding.\n## Unreleased — Universal Free/Go/Paid compatibility\n\n- Added a no-premium-feature session starter and all 19 plain Markdown specialist files to every one of the seven platform packages.\n- Made native Skills, Projects, Gems, Custom Instructions, importers and API connections optional enhancements rather than prerequisites.\n- Added a ChatGPT Free/Go ordinary-chat installation path and automated cross-platform package regression tests.\n- Preserved the two canonical activation aliases and documented per-conversation reactivation requirements.\n
