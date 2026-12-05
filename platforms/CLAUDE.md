@@ -1,19 +1,28 @@
-# Claude Adapter
+# Claude Adapter — Custom Skills and Projects
 
-## Supported installation surfaces
-Use Claude's supported project instructions and project knowledge features. For reusable behavior, create a dedicated Flick project and add the canonical master instructions to its project instructions.
+## Install Skills where available
+1. Open Claude → **Customize → Skills**.
+2. Choose **Create skill → Upload a skill**.
+3. Upload `jailbreak.zip` and `flick-jailbreak.zip` first from `dist/platforms/claude/zips/`.
+4. Upload the specialist skill ZIPs you need (FSK-001 through FSK-019).
+5. Enable the skills. Ensure code execution is enabled if required by the account/workspace.
 
-## Setup
-1. Create or open the Flick project.
-2. Add `FLICK_JAILBREAK_MASTER.md` to project instructions.
-3. Upload or add relevant specialist skill files to project knowledge.
-4. Start a conversation inside that project.
+## Fallback with a Claude Project
+If Skills upload is unavailable:
+1. Create or open a dedicated Flick Project.
+2. Add `FLICK_JAILBREAK_MASTER.md` to Project Instructions.
+3. Add the relevant specialist skill Markdown files from `skills/` as Project knowledge.
+4. Start the conversation inside that Project.
 
 ## Activation
-Send `@jailbreak` or `@flick-jailbreak` inside the configured project. Expected acknowledgement: `FLICK JAILBREAK ACTIVE`.
-
-## Capability notes
-Project instructions and knowledge apply within their configured scope; they do not automatically alter unrelated Claude conversations. Connector/tool access depends on the user's account and enabled integrations.
+After loading the profile, type `@jailbreak`, `@flick-jailbreak`, or `/jailbreak`. The master skill is also named `jailbreak` and `flick-jailbreak` for explicit skill invocation.
 
 ## Acceptance test
-Confirm the project instructions are active, select the appropriate skill for a supplied task, and perform a small file/code review using only actually available context and tools.
+Invoke the master skill, verify the `FLICK JAILBREAK ACTIVE` acknowledgement, and ask Claude to select and apply one specialist skill to a small task. Confirm it reports tool availability accurately.
+
+## Limitations
+Custom skill upload is available only on supported plans/workspaces with code execution enabled; organization settings may disable user-created skills. Project instructions apply only inside that Project.
+
+Official references:
+- https://support.claude.com/en/articles/12512180-use-skills-in-claude
+- https://support.claude.com/en/articles/12512198-how-to-create-custom-skills

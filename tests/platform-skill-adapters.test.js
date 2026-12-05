@@ -38,9 +38,9 @@ test("Claude app exports one valid ZIP per canonical skill with skill.md at arch
  const slug=(sample.id+"-"+sample.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
  const zip=await readFile(path.join(dir,slug+".zip"));
  assert.equal(zip.readUInt32LE(0),0x04034b50);
- assert.ok(zip.includes(Buffer.from(slug+"/SKILL.md")));
+ assert.ok(zip.includes(Buffer.from(slug+"/skill.md")));
  const files=await (await import("node:fs/promises")).readdir(dir);
- assert.equal(files.filter(name=>name.endsWith(".zip")).length,registry.skills.length);
+ assert.equal(files.filter(name=>name.endsWith(".zip")).length,registry.skills.length+2);
 });
 
 test("ChatGPT exports valid Agent Skills ZIPs with uppercase SKILL.md and one ZIP per skill",async()=>{
@@ -59,7 +59,7 @@ test("ChatGPT exports valid Agent Skills ZIPs with uppercase SKILL.md and one ZI
  assert.match(skillText,/^---\nname: [a-z0-9-]+\ndescription: ".+"\n---\n/);
  assert.match(skillText,/## Required workflow/);
  const files=await (await import("node:fs/promises")).readdir(dir);
- assert.equal(files.filter(name=>name.endsWith(".zip")).length,registry.skills.length);
+ assert.equal(files.filter(name=>name.endsWith(".zip")).length,registry.skills.length+2);
 });
 
 test("Gemini Apps exports one importable SKILL.md per canonical skill",async()=>{
@@ -70,7 +70,7 @@ test("Gemini Apps exports one importable SKILL.md per canonical skill",async()=>
  assert.match(file,/^---\nname: [a-z0-9-]+\ndescription: ".+"\n---\n/);
  assert.match(file,/## Required workflow/);
  const entries=await (await import("node:fs/promises")).readdir(dir);
- assert.equal(entries.length,registry.skills.length);
+ assert.equal(entries.length,registry.skills.length+2);
 });
 test("Google AI Studio prompt pack contains all 19 specialist references and safe project instructions",async()=>{
  const dir=path.join(root,"dist/platforms/google-ai-studio");
@@ -89,7 +89,7 @@ test("Gemini, Claude and Muse AI portable knowledge packages include master, ada
   await access(path.join(dir,"PLATFORM_ADAPTER.md"));
   await access(path.join(dir,"README.md"));
   const skills=await (await import("node:fs/promises")).readdir(path.join(dir,"skills"),{withFileTypes:true});
-  assert.equal(skills.length,registry.skills.length);
+  assert.equal(skills.length,registry.skills.length+(id==="muse-ai"?0:2));
   if(id==="gemini") assert.ok(skills.every(entry=>entry.isDirectory()));
   else assert.ok(skills.every(entry=>entry.isFile()&&entry.name.endsWith(".md")));
  }
