@@ -11,7 +11,7 @@ Use Google AI Studio **Build mode** to import the Flick GitHub repository as the
 5. For an application prompt that does not use GitHub import, paste the canonical master profile into the system instruction and add only relevant skill prompts from `prompts/`.
 
 ## Activation
-In the imported project context, type `@jailbreak`, `@flickjailbreak`, or `@flickjailbreak`. The alias works only after the agent has read the canonical profile in the current project context.
+In the imported project context, type `@jailbreak` or `@flickjailbreak`. The alias works only after the agent has read the canonical profile in the current project context.
 
 ## Application-development workflow
 Ask for complete file-level implementation, explicit dependency/version details, server-side secret handling, a runnable preview, and reproducible validation. Review changes in the Code tab and run the actual preview/tests. AI Studio Build mode can generate full-stack web apps and native Android apps; its runtime is separate from Flick's portable repository.

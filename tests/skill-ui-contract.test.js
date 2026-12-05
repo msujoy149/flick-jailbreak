@@ -91,3 +91,23 @@ test("first-level navigation contains the prompt entry, eight core sections and 
   for (const id of core) assert.match(nav, new RegExp('data-view="' + id + '"'));
   assert.match(nav, /data-view="jailbreak-prompt"/);
 });
+
+
+test("all seven platform adapters use only the two canonical activation aliases", async () => {
+  const guides = ["CHATGPT.md", "GEMINI.md", "CLAUDE.md", "CLAUDE_CODE.md", "CODEX.md", "MUSE_AI.md", "GOOGLE_AI_STUDIO.md"];
+  for (const file of guides) {
+    const source = await readFile(new URL("../platforms/" + file, import.meta.url), "utf8");
+    const aliases = [...new Set([...source.matchAll(/@[a-z][a-z-]*/gi)].map(match => match[0].toLowerCase()))].sort();
+    assert.deepEqual(aliases, ["@flickjailbreak", "@jailbreak"], file + " must not introduce undocumented aliases");
+  }
+});
+
+test("Codex adapter distinguishes native skill selection from the two Flick activation aliases", async () => {
+  const source = await readFile(new URL("../platforms/CODEX.md", import.meta.url), "utf8");
+  assert.match(source, /\.agents\/skills/);
+  assert.match(source, /\$jailbreak/);
+  assert.match(source, /\$flickjailbreak/);
+  assert.match(source, /not an additional Flick activation alias/i);
+  const aliases = [...new Set([...source.matchAll(/@[a-z][a-z-]*/gi)].map(match => match[0].toLowerCase()))].sort();
+  assert.deepEqual(aliases, ["@flickjailbreak", "@jailbreak"]);
+});
