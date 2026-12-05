@@ -260,3 +260,16 @@ Verification boundary:
 - This is not yet connected to authenticated API routes, PostgreSQL job persistence, a worker queue, provider-backed planning, sandboxed code execution or a frontend agent console.
 
 Run `node --test tests/agent-orchestrator.test.mjs` for deterministic contract tests. Do not describe this foundation as fully autonomous or distributed production orchestration.
+
+
+## Code execution sandbox broker (Phase 13 — isolation contract)
+
+`execution/code-sandbox.mjs` provides a fail-closed broker for controlled JavaScript and Python execution. It does not execute source inside the API process. A deployment must inject a separately isolated executor implementing `execute({ executionId, language, source, policy, signal })` and `cancel(executionId)`.
+
+- Execution requires the explicit `sandbox:execute` permission.
+- The broker passes a restrictive policy contract: network disabled, ephemeral-workspace-only filesystem, no process spawning, empty environment and closed stdin.
+- Wall-time, memory, CPU, output and source limits are bounded and validated. The external executor MUST enforce memory/CPU/filesystem/network limits at the operating-system or container boundary and MUST cap output while streaming; broker-side checks are defense in depth.
+- Each request receives a unique execution ID and cancellation signal. Timeout and cancellation request executor teardown. Audit events contain metadata, not source code or output.
+- No shell command or arbitrary executable path is accepted from callers.
+
+**Important deployment boundary:** no Docker, gVisor, Firecracker or OS sandbox runtime is bundled or configured by this phase. Without a separately reviewed isolated executor, execution returns `SANDBOX_UNAVAILABLE` and fails closed. This is a sandbox broker/contract, not proof of OS-level isolation or production readiness.
