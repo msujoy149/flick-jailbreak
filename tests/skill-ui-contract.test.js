@@ -6,6 +6,7 @@ const registry = JSON.parse(await readFile(new URL("../skills/registry.json", im
 const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const build = await readFile(new URL("../scripts/build.mjs", import.meta.url), "utf8");
+const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
 test("the canonical registry contains exactly nineteen implemented baseline skills", () => {
   const baseline = registry.skills.filter(skill => skill.tier === "baseline");
@@ -32,4 +33,13 @@ for (const skill of registry.skills.filter(item => item.tier === "baseline")) {
 
 test("the production static build ships canonical skill files beside the application", () => {
   assert.match(build, /cp\("skills","dist\/skills",\{recursive:true\}\)/);
+});
+
+test("portable build remains independent of optional backend, database and AI provider services", () => {
+  assert.doesNotMatch(build, /backend|database|ai\\//i);
+  assert.match(packageJson.scripts["build:portable"], /build-platform-skills/);
+  assert.match(packageJson.scripts["build:portable"], /build-skills/);
+  assert.equal(packageJson.dependencies, undefined);
+  assert.equal(packageJson.peerDependencies.pg, "^8.16.3");
+  assert.equal(packageJson.peerDependenciesMeta.pg.optional, true);
 });
