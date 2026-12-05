@@ -159,7 +159,7 @@ await writeFile(path.join(aiStudioRoot,"FLICK_JAILBREAK_ACTIVATION.md"),makeMast
 await writeFile(path.join(aiStudioRoot,"PROJECT_INSTRUCTIONS.md"),[
  "# Flick project instructions for Google AI Studio",
  "",
- "Use the canonical Flick specialist instructions in the prompts/ directory as task-specific reference material. Select only the relevant specialist instruction for the current task; combine multiple only when necessary.",
+ "Use FLICK_JAILBREAK_MASTER.md as the canonical project profile. When the user types @jailbreak, @flick-jailbreak or /jailbreak, apply that profile to the current project conversation. Select only relevant specialist instructions in prompts/ and combine multiple only when necessary.",
  "",
  "Follow this execution loop: understand the request, inspect the provided project, plan, make minimal scoped changes, run relevant tests, verify outputs, and report exact evidence.",
  "",
@@ -175,7 +175,7 @@ await writeFile(path.join(aiStudioRoot,"PROJECT_INSTRUCTIONS.md"),[
 await writeFile(path.join(aiStudioRoot,"README.md"),[
  "# Google AI Studio prompt pack",
  "",
- "This pack provides the 19 canonical Flick specialist instructions as individual Markdown prompt references plus PROJECT_INSTRUCTIONS.md.",
+ "This pack provides the canonical master profile, a master activation prompt, the Google AI Studio adapter, and all 19 specialist instructions as individual Markdown prompt references.",
  "",
  "In Google AI Studio Build mode, start with a project prompt and attach/import the relevant repository files as context where supported. Otherwise, copy the applicable specialist prompt into your working prompt. This is not a native Skills installer and does not automatically activate skills in AI Studio.",
  "",
