@@ -18,7 +18,7 @@ test("both activation aliases are recognized in any position in a message", () =
   assert.ok(main.includes("@flick-?jailbreak"));
   assert.ok(main.includes("\\/jailbreak"));
   assert.ok(main.includes("text.replace(activation"));
-  assert.ok(html.includes("@jailbreak / @flick-jailbreak"));
+  assert.ok(html.includes("@jailbreak, @flick-jailbreak, or /jailbreak"));
   assert.ok(html.includes("/jailbreak"));
 });
 
