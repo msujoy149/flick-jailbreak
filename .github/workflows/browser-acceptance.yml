@@ -30,7 +30,7 @@ jobs:
       - name: Run source and regression checks
         run: npm run check
       - name: Build the production static workspace
-        run: npm run build
+        run: npm run build:all
       - name: Install pinned browser test dependencies
         run: npm install --no-save --package-lock=false playwright@1.56.1 @axe-core/playwright@4.10.2
       - name: Install Chromium
