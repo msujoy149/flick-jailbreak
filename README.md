@@ -168,6 +168,8 @@ Skills provide instructions, not additional tool permissions. Keep secrets out o
 - [19-skill evaluation](docs/release/SKILL_EVALUATION_REPORT.md)
 - [Seven-platform acceptance](docs/release/PLATFORM_ACCEPTANCE_REPORT.md)
 - [Repository cleanup audit](docs/release/REPOSITORY_CLEANUP_REPORT.md)
+- [Browser and accessibility QA](docs/release/ACCESSIBILITY_AND_VISUAL_QA_REPORT.md)
+- [Release acceptance matrix](docs/release/RELEASE_ACCEPTANCE_MATRIX.md)
 
 ## License
 
