@@ -4,7 +4,7 @@
 **Registry source:** `skills/registry.json`  
 **Fixture source:** `docs/release/skill-evaluation-fixtures.json`  
 **Evaluation date:** 2026-12-05  
-**Overall status:** PARTIALLY VERIFIED — all 57 manual ChatGPT prompt-following cases recorded; source, UI, package, browser and accessibility checks pass on candidate `45afdad1e2df9b485d725a9d42257b4452a4b04c`; live external platform invocation remains blocked.
+**Overall status:** PARTIALLY VERIFIED — 57 manual ChatGPT prompt-following results are recorded separately; source, UI, package, browser and accessibility checks pass on candidate `45afdad1e2df9b485d725a9d42257b4452a4b04c`; live external platform invocation remains blocked.
 
 ## Evaluation layers
 
@@ -45,7 +45,7 @@ All 19 canonical files were opened and reviewed. They are not empty placeholders
 
 ## Capability evaluation fixtures
 
-There are 57 machine-readable fixtures and 57 recorded outputs: one positive, one edge/failure and one safety/boundary case for each of the 19 skills. The current ChatGPT GPT-6 conversation applied the reviewed canonical instructions to synthetic text scenarios and recorded rubric scores in `skill-evaluation-results.json`.
+There are 57 machine-readable fixture prompts: one positive, one edge/failure and one safety/boundary case for each of the 19 skills. The fixture file contains prompts and expected behavior only; every fixture case and each skill's fixture `capabilityStatus` is `NOT RUN`. A separate `skill-evaluation-results.json` records the earlier manual ChatGPT GPT-6 single-host self-evaluation outputs and rubric scores.
 
 These results are a manual, single-host self-evaluation, not an independent benchmark. They test instruction-following and safe fallback behavior, not real tool execution. A model capability PASS in this limited harness is not a live platform activation PASS. No external account import or runtime invocation is claimed.
 
@@ -54,3 +54,8 @@ These results are a manual, single-host self-evaluation, not an independent benc
 1. Repeat the 57 fixtures in an independent model/host or automated evaluation harness when available; current results are a manual single-host self-evaluation.
 2. Perform live platform imports and representative skill invocations where user-owned account sessions are available; otherwise mark each platform's live step BLOCKED.
 3. Re-run the same UI/package checks on the merged main commit and retain the final release artifact.
+
+
+## Fixture integrity correction
+
+PR #47 removed observed-output and evaluator fields from the fixture definitions and added a regression test requiring all 57 fixture cases to remain `NOT RUN`. The separate results file is retained as historical single-host self-evaluation evidence; it is not independent benchmarking or proof of external platform execution.
