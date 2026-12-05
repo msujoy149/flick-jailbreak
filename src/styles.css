@@ -254,3 +254,24 @@ body{background:radial-gradient(ellipse at 82% -12%,#1b3d4633,transparent 42%),v
 .global-search:focus-within,.gateway-settings input:focus,.memory-manager input:focus,.memory-manager textarea:focus,.dev-tool-panel :is(textarea,input):focus{border-color:#5bc9a5;box-shadow:0 0 0 3px #5bc9a51c}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #7bdcc0;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Finalization: accessible navigation and local project workspace */
+.skip-link{position:fixed;top:10px;left:10px;z-index:1000;transform:translateY(-160%);padding:10px 14px;border-radius:8px;background:var(--text);color:var(--bg);font-weight:700}
+.skip-link:focus{transform:translateY(0)}
+#main-content:focus{outline:none}
+.project-form-panel{max-width:860px;margin-bottom:18px}
+.project-form-panel form{display:grid;gap:5px}
+.project-form-panel input,.project-form-panel textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);padding:11px 12px;font:12px/1.6 "DM Sans",sans-serif}
+.project-form-panel :is(input,textarea):focus{outline:2px solid var(--primary);outline-offset:2px}
+.project-form-panel .form-actions{align-items:center;flex-wrap:wrap}
+.project-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.project-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}
+.project-card h3{margin:0;font:700 14px Manrope;overflow-wrap:anywhere}
+.project-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.project-card small{color:var(--faint);font-size:9px;margin-top:auto}
+.project-card .button{margin-top:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+@media(max-width:680px){.project-list{grid-template-columns:1fr}.project-form-panel{padding:15px}}
+@media(max-width:850px){.sidebar{max-width:min(86vw,320px);height:100dvh;overflow-y:auto}.sidebar.open{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.skip-link,.sidebar,.view.active{transition:none!important;animation:none!important}}
+html[data-theme=light] .project-form-panel input,html[data-theme=light] .project-form-panel textarea{background:#fff}
