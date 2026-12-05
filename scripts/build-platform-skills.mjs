@@ -135,7 +135,7 @@ for(const alias of ["jailbreak","flickjailbreak"]){const zip=makeZip([[alias+"/S
 await writeFile(path.join(root,"dist","platforms","chatgpt","README.md"),[
  "# ChatGPT Skills upload package",
  "",
- "This folder contains 19 specialist skill ZIPs plus two master activation skill ZIPs (jailbreak and flick-jailbreak). Upload them only if Skills is available to your ChatGPT account. Otherwise install the master profile through Custom Instructions or a Project and paste/attach relevant SKILL.md content manually.",
+ "This folder contains 19 specialist skill ZIPs plus two master activation skill ZIPs (jailbreak and flickjailbreak). Upload them only if Skills is available to your ChatGPT account. Otherwise install the master profile through Custom Instructions or a Project and paste/attach relevant SKILL.md content manually.",
  "",
  "ChatGPT Skills are available only on eligible plans/workspaces and may be disabled by an administrator. The generated archives are format-packaged; this build does not upload them to an account or verify runtime activation.",
  "",
