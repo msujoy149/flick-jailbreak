@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci
+      - name: Audit declared dependencies
+        run: npm audit --audit-level=moderate
       - name: Run source and regression checks
         run: npm run check
       - name: Build the production static workspace
