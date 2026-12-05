@@ -101,8 +101,9 @@ test("Gemini, Claude and Muse AI portable knowledge packages include master, ada
   const skills=await (await import("node:fs/promises")).readdir(path.join(dir,"skills"));
   assert.equal(skills.filter(name=>name.endsWith(".md")).length,registry.skills.length);
  }
- const muse=await readFile(path.join(root,"dist/platforms/muse-ai/MUSE_PRODUCT_CONFIRMATION_REQUIRED.md"),"utf8");
- assert.match(muse,/does not assume Meta Muse/);
+ const muse=await readFile(path.join(root,"dist/platforms/muse-ai/MUSE_AI_WORKFLOW.md"),"utf8");
+ assert.match(muse,/character\/asset bible first/);
+ assert.match(muse,/Native persistent skill import and API integration: NOT VERIFIED/);
 });
 test("Google AI Studio export includes canonical master and platform adapter",async()=>{
  const dir=path.join(root,"dist/platforms/google-ai-studio");
