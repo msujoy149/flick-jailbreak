@@ -12,6 +12,22 @@ All notable changes to this project are documented here.
 
 ### Changed
 - Updated the Dashboard to show the seven supported platform targets and distinguish verified package integrity from pending live account imports.
+- Enforced the exact two Flick activation aliases across all seven platform adapter guides; removed a duplicated Google AI Studio alias example.
+- Documented Codex's native `# Changelog
+
+All notable changes to this project are documented here.
+
+## [Unreleased] — post-merge acceptance corrections
+
+### Fixed
+- Corrected activation alias matching so both `@jailbreak` and `@flickjailbreak` are recognized as conversation-scoped triggers.
+- Added browser regression coverage for both aliases in separate conversations.
+- Separated skill evaluation prompts/expected behavior from execution evidence; all 57 fixture cases now remain `NOT RUN` until an actual host execution is recorded.
+- Added a regression guard for the exact ten-entry first-level navigation structure.
+
+### Changed
+ skill selection and `.agents/skills/` discovery separately from Flick's canonical `@` aliases.
+- Clarified Claude Code's `.claude/skills/` auto-discovery and explicitly avoided defining a Flick slash-based activation shortcut.
 
 ## [2.1.0] - 2026-12-05 (finalization candidate)
 
