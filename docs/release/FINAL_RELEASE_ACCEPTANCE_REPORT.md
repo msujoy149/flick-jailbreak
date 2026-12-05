@@ -3,8 +3,9 @@
 **Product:** Flick Jailbreak Command Center  
 **Release candidate version:** 2.1.0  
 **Product merge commit:** `45afdad1e2df9b485d725a9d42257b4452a4b04c`  
-**Finalization PR:** [#46 — merged](https://github.com/msujoy149/flick-jailbreak/pull/46)  
-**Final documentation sync:** `17edb97c834484932d0d14fa4f701fde2d3e96cd`  
+**Post-merge correction commit:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`  
+**Finalization PRs:** [#46 — merged](https://github.com/msujoy149/flick-jailbreak/pull/46), [#47 — merged](https://github.com/msujoy149/flick-jailbreak/pull/47)  
+**Latest documentation sync before this report refresh:** `69673e34d37135208a7b8740ee9887eacaee00ec`  
 **Acceptance date:** 2026-12-05  
 **Overall status:** PARTIALLY VERIFIED
 
@@ -18,17 +19,17 @@ The product is **not marked fully live-verified**. Import, activation and specia
 
 | Workflow | Run | Result | Evidence |
 |---|---:|---|---|
-| Application checks | 47538932501 | PASS | 128/128 tests; repository hygiene; npm audit |
-| Backend API CI | 47538932532 | PASS | 128/128 tests |
+| Application checks | 47539999452 (PR #47) | PASS | 128/128 tests; repository hygiene; npm audit |
+| Backend API CI | 47540184438 (post-merge) | PASS | Backend API checks and regression suite |
 | Authentication Foundation CI | 47538244293 | PASS | 128/128 tests |
-| Documentation checks | 47538932525 | PASS | Required docs and documentation checks |
-| Portable skill packages | 47538932495 | PASS | Seven-target package build and integrity suite on main |
-| Browser and accessibility acceptance | 47538932520 | PASS | Eight core sections, six viewports, 16 axe scans on main |
+| Documentation checks | 47540184449 (post-merge) | PASS | Required docs and documentation checks |
+| Portable skill packages | 47540184480 (post-merge) | PASS | Seven-target package build and integrity suite on main |
+| Browser and accessibility acceptance | 47540184473 (post-merge) | PASS | Eight core sections, six viewports, both activation aliases and 16 axe scans on main |
 
 Application dependency audit:
 - `npm audit --omit=dev --audit-level=high`: PASS
 - Runtime vulnerabilities reported: 0
-- Repository hygiene: PASS — 109 text files inspected; 19 canonical skills, 60 separate proposals, two approved aliases and seven platform targets verified; no detected secret patterns or forbidden production alias.
+- Repository hygiene: PASS — 111 text files inspected; 19 canonical skills, 60 separate proposals, two approved aliases and seven platform targets verified; no detected secret patterns or forbidden production alias.
 - Local Markdown link scan: PASS — no broken relative links reported.
 
 Each of the Application, Backend API and Authentication workflows ran 128 tests with 128 passing and 0 failing. These are separate workflow executions of the repository test suite, not 384 distinct test cases.
@@ -54,7 +55,7 @@ The optional Projects/Integrations features are not represented as working hoste
 - Canonical source review: PASS — each skill has domain-specific scope, workflow, deliverables, failure/boundary handling and evidence rules.
 - UI source loading/copy: PASS — browser acceptance loaded and copied the exact canonical source for all 19 baseline skills.
 - Platform package source parity: PASS — package integrity tests preserve the 19 canonical instruction bodies.
-- Manual model/host capability evaluation: PASS within the stated limited harness — 57 synthetic text cases (positive, edge/failure and safety/boundary for each skill) were manually evaluated in the current ChatGPT GPT-6 conversation and recorded in `skill-evaluation-results.json`.
+- Manual model/host capability evaluation: PASS within the stated limited harness — 57 synthetic text cases (positive, edge/failure and safety/boundary for each skill) are recorded in `skill-evaluation-results.json` as a manual single-host self-evaluation. The separate fixture file now contains prompts/expected behavior only; all 57 fixture cases are explicitly `NOT RUN` until executed in a real host.
 
 **Evaluation limitation:** the 57 cases are a manual single-host self-evaluation, not an independent benchmark or real external tool execution. An independent model/host evaluation remains future validation; no external platform invocation is inferred from these results.
 
@@ -74,11 +75,12 @@ The only supported activation aliases are `@jailbreak` and `@flickjailbreak`. Th
 
 ## Browser, responsive and accessibility acceptance
 
-- Browser workflow: run `47538244351` — PASS.
+- Browser workflow: post-merge run `47540184473` — PASS.
 - Viewports: 1440×900, 1280×800, 1024×768, 768×1024, 390×844 and 360×800 — PASS.
 - Core view/theme accessibility: 16 axe scans (8 views × dark/light) — 0 violations.
 - Keyboard flows: Tab/skip link, Ctrl/Cmd+K, Enter search submission, Escape/mobile navigation and reduced-motion preference — PASS.
 - Initial browser diagnostics: 0 page errors and 0 failed requests.
+- Activation regression: both `@jailbreak` and `@flickjailbreak` recognized in separate local preview conversations — PASS.
 - Screenshot artifact: 22 files; desktop, tablet, mobile, dark and light views.
 - Desktop and mobile screenshots were visually reviewed.
 
@@ -101,10 +103,10 @@ Legacy PRs #26–#36 were not merged or closed automatically; they contain indep
 ### Portable skill packages
 
 - Artifact: `flick-jailbreak-portable-packages`
-- Workflow run: [47538932495](https://github.com/msujoy149/flick-jailbreak/actions/runs/47538932495)
-- Artifact ID: `15940397319`
+- Workflow run: [47540184480](https://github.com/msujoy149/flick-jailbreak/actions/runs/47540184480)
+- Artifact ID: `15941365797`
 - Size: 431,085 bytes
-- SHA-256: `db4a688f914b8d546d0489e342eee232897ded1aac2870c99935acfe4c5fa0d1`
+- SHA-256: `aa4aecc92f195db37a673713d9fd5d0fa22378def8da48c3f605c73a3c0bfe4a`
 - Archive integrity: PASS
 - Manifest targets: 7
 - Archive entries: 232
@@ -115,10 +117,10 @@ Legacy PRs #26–#36 were not merged or closed automatically; they contain indep
 ### Browser QA evidence
 
 - Artifact: `flick-command-center-browser-qa`
-- Workflow run: [47538932520](https://github.com/msujoy149/flick-jailbreak/actions/runs/47538932520)
-- Artifact ID: `15940826729`
-- Size: 6,265,980 bytes
-- SHA-256: `48af2d950fda048f0265d89d434f812f0de16166f6b26d40b5d4539b6391427f`
+- Workflow run: [47540184473](https://github.com/msujoy149/flick-jailbreak/actions/runs/47540184473)
+- Artifact ID: `15940848919`
+- Size: 6,282,357 bytes
+- SHA-256: `8a6a85417a14f523fb8d53f1be6228d2b3ce6390bd57f5cb8b90299c4646f8d7`
 - Contents: 22 screenshots/reports, including `axe-accessibility-report.json`
 
 ## Owner actions required to reach LIVE VERIFIED
@@ -135,6 +137,10 @@ Muse AI and Google AI Studio must be evaluated through their documented prompt/p
 ## Rollback
 
 No production deployment or production database migration was performed. To revert the candidate after merge, revert the PR #46 merge commit on `main`; the prior main commit remains the code rollback point. Rebuild the portable artifact from the reverted commit. No user data migration is required.
+
+## Post-merge correction record
+
+PR #47 fixed the activation alias matcher, added browser regression tests for both approved aliases, separated fixture definitions from execution evidence, enforced the ten-entry navigation contract, and clarified Dashboard package/live-import status. Post-merge Browser, Backend API, Documentation and Portable Package workflows passed. The replacement package and browser QA artifacts were downloaded and independently inspected; ZIP integrity and SHA-256 values are recorded above.
 
 ## Final status
 
