@@ -51,6 +51,11 @@ test("More Modules dynamically renders the nineteen baseline specialist skills",
   assert.match(html, /id="skill-module-links"/);
 });
 
+test("static frontend build includes canonical skill instruction files", async () => {
+  const build = await readFile(new URL("../scripts/build.mjs", import.meta.url), "utf8");
+  assert.match(build, /cp\("skills","dist\/skills",\{recursive:true\}\)/);
+});
+
 test("professional workspace design tokens and responsive chat layout are present", async () => {
   const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
   assert.match(css, /Professional workspace visual system/);
