@@ -130,6 +130,12 @@ const generateUniversalFallback=async platformRoot=>{
  await writeFile(path.join(platformRoot,"FLICK_JAILBREAK_SESSION_PROMPT.md"),makeUniversalSessionPrompt());
  await writeFile(path.join(platformRoot,"START_HERE_FREE_GO_PAID.md"),makeUniversalStartHere());
  await writeFile(path.join(platformRoot,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
+ for(const skill of registry.skills){
+  const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
+  const body=source.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\r?\\n?/,"").trimStart();
+  const slug=safeName(skill.id+"-"+skill.name);
+  await writeFile(path.join(platformRoot,"skills",slug+".md"),"# "+skill.name+"\\n\\nSkill ID: "+skill.id+"\\n\\n"+body.trimEnd()+"\\n");
+ }
 };
 
 for (const target of targets) {
@@ -212,15 +218,25 @@ for(const skill of registry.skills){
 }
 for(const alias of ["jailbreak","flickjailbreak"]){const zip=makeZip([[alias+"/SKILL.md",makeMasterSkill(alias)]]);await writeFile(path.join(chatgptRoot,alias+".zip"),zip);}
 await writeFile(path.join(root,"dist","platforms","chatgpt","README.md"),[
- "# ChatGPT Skills upload package",
+ "# ChatGPT — Free, Go and Paid installation",
  "",
- "This folder contains 19 specialist skill ZIPs plus two master activation skill ZIPs (jailbreak and flickjailbreak). Upload them only if Skills is available to your ChatGPT account. Otherwise install the master profile through Custom Instructions or a Project and paste/attach relevant SKILL.md content manually.",
+ "## Free and Go: universal conversation mode (no Skills feature required)",
+ "Open a normal ChatGPT conversation. Copy the complete contents of FLICK_JAILBREAK_SESSION_PROMPT.md and send it as the first message. Wait for FLICK JAILBREAK ACTIVE. For specialist work, paste only the matching Markdown file from skills/. Repeat the starter in each new conversation unless a persistent instruction surface is available.",
  "",
- "ChatGPT Skills are available only on eligible plans/workspaces and may be disabled by an administrator. The generated archives are format-packaged; this build does not upload them to an account or verify runtime activation.",
+ "This mode does not require Skills upload, Projects, Custom Instructions, a GPT, an API key or any paid-only feature. It works as ordinary conversation text, subject to the account's normal model, context, usage and file limits.",
  "",
- "Review each skill before uploading. ChatGPT scans uploaded skills and may mark some as Needs Review or Blocked."
-].join("\n")+"\n");
-
+ "## Paid/eligible workspaces: optional enhanced installation",
+ "The zips/ folder contains 19 specialist skill ZIPs and two master activation skill ZIPs. Upload them only if Skills is actually available in your account/workspace. Projects and Custom Instructions are optional persistence conveniences, not prerequisites.",
+ "",
+ "## Included universal files",
+ "- START_HERE_FREE_GO_PAID.md",
+ "- FLICK_JAILBREAK_SESSION_PROMPT.md",
+ "- FLICK_JAILBREAK_MASTER.md",
+ "- skills/ — 19 plain Markdown specialist instructions",
+ "- zips/ — optional native skill upload packages",
+ "",
+ "Native feature availability is controlled by OpenAI and workspace administrators. Package generation does not prove account upload or runtime activation. Review uploaded skills; provider safety scanning and policies remain authoritative."
+].join("\\n")+"\\n");
 
 const aiStudioRoot=path.join(root,"dist","platforms","google-ai-studio");
 const aiStudioPrompts=path.join(aiStudioRoot,"prompts");
