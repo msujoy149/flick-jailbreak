@@ -125,7 +125,7 @@ const generateUniversalFallback=async platformRoot=>{
  await writeFile(path.join(platformRoot,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
  for(const skill of registry.skills){
   const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
-  const body=source.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\r?\\n?/,"").trimStart();
+  const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
   const slug=safeName(skill.id+"-"+skill.name);
   await writeFile(path.join(platformRoot,"skills",slug+".md"),"# "+skill.name+NL+NL+"Skill ID: "+skill.id+NL+NL+body.trimEnd()+NL);
  }
