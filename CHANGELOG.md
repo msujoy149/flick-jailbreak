@@ -2,6 +2,32 @@
 
 All notable changes to this project are documented here.
 
+## [2.1.0] - 2026-12-05 (finalization candidate)
+
+### Added
+- Canonical skill reader in the Command Center with full-source display, exact source copy and complete-source task prompt preparation for all 19 baseline skills.
+- Command Directory search, working global search routing, skip-to-content navigation, mobile menu state and keyboard Escape handling.
+- Playwright + axe browser acceptance workflow covering all eight core sections, six viewport sizes, dark/light themes and critical journeys.
+- Machine-readable positive, edge/failure and safety fixtures plus 57 manual single-host ChatGPT GPT-6 evaluation outputs for the 19 specialist skills.
+- Repository hygiene checks for canonical IDs, proposals, approved aliases, seven package targets, secret-like patterns and portable-build boundaries.
+- Portable-first / optional-server architecture decision record and per-skill/per-platform acceptance reports.
+
+### Changed
+- Baseline skill metadata now comes only from `skills/registry.json`; the 60 unimplemented proposals are separated into `skills/proposals.json`.
+- Production static build includes canonical skill files and no longer deletes generated platform packages when run after package generation.
+- Claude skill ZIP entries use the standard uppercase `SKILL.md` filename.
+- Gemini installation instructions align with the current official Skills upload and picker flow.
+- Dashboard quick actions lead to working Code Lab and Security Center sections; unavailable project/profile/notification controls are explicitly disabled.
+- Portable artifact upload includes hidden `.agents/` and `.claude/` directories required by Codex and Claude Code.
+- Corrected Google AI Studio repository import URL and Terms of Service platform list.
+
+### Verification boundaries
+- Package builder integrity checks cover all 19 canonical skills across all seven platform targets.
+- The previous artifact upload omitted hidden native skill directories; the upload workflow was corrected and the replacement artifact was independently inspected.
+- Live imports and activation in user-owned platform accounts remain blocked pending account access.
+- Manual skill evaluations are single-host self-evaluations, not independent benchmarks or proof of external tool execution.
+- Browser screenshot, axe and responsive results are recorded only after the final workflow run; see the Final Release Acceptance Report.
+
 ## [2.0.0] - 2026-12-04
 
 ### Added
