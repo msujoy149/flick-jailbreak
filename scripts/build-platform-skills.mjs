@@ -96,7 +96,7 @@ const makeUniversalStartHere=()=>[
  "## Universal mode (works without premium features)",
  "Use FLICK_JAILBREAK_SESSION_PROMPT.md in any ordinary chat. Copy its full contents into the first message of a new conversation. No native Skills, Projects, Gems, custom instructions, API key or paid account feature is required. Repeat in each new conversation.",
  "",
- "For a specialist task, paste only the matching file from skills/ into that same conversation. This is the reliable lowest-common-denominator installation path.",
+ "For a specialist task, paste only the matching plain Markdown file from the portable specialist folder into that same conversation. This is the reliable lowest-common-denominator installation path.",
  "",
  "## Enhanced mode (optional)",
  "If your account supports native Skills, Projects, Gems, repository instructions or persistent custom instructions, install the same master profile and selected specialist skills there. This reduces repeated copying but does not add capabilities to the model or bypass account limits.",
@@ -118,8 +118,8 @@ const makeUniversalStartHere=()=>[
  "",
  "Provider availability, model capability, usage limits, context limits and tool permissions still depend on the account and product.",
 ].join(NL)+NL;
-const generateUniversalFallback=async platformRoot=>{
- await mkdir(path.join(platformRoot,"skills"),{recursive:true});
+const generateUniversalFallback=async (platformRoot, portableSkillDir="skills")=>{
+ await mkdir(path.join(platformRoot,portableSkillDir),{recursive:true});
  await writeFile(path.join(platformRoot,"FLICK_JAILBREAK_SESSION_PROMPT.md"),makeUniversalSessionPrompt());
  await writeFile(path.join(platformRoot,"START_HERE_FREE_GO_PAID.md"),makeUniversalStartHere());
  await writeFile(path.join(platformRoot,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
@@ -127,7 +127,7 @@ const generateUniversalFallback=async platformRoot=>{
   const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
   const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
   const slug=safeName(skill.id+"-"+skill.name);
-  await writeFile(path.join(platformRoot,"skills",slug+".md"),"# "+skill.name+NL+NL+"Skill ID: "+skill.id+NL+NL+body.trimEnd()+NL);
+  await writeFile(path.join(platformRoot,portableSkillDir,slug+".md"),"# "+skill.name+NL+NL+"Skill ID: "+skill.id+NL+NL+body.trimEnd()+NL);
  }
 };
 const targets = [
@@ -298,7 +298,7 @@ for(const target of portableTargets){
  const adapterText=await readFile(path.join(root,"platforms",target.adapter),"utf8");
  const out=path.join(root,"dist","platforms",target.id);
  await mkdir(path.join(out,"skills"),{recursive:true});
- await generateUniversalFallback(out);
+ await generateUniversalFallback(out,target.id==="gemini"?"portable-skills":"skills");
  await writeFile(path.join(out,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
  await writeFile(path.join(out,"PLATFORM_ADAPTER.md"),adapterText);
  const index=[];
