@@ -101,7 +101,7 @@ const claudeReadme=[
  "",
  "Each ZIP in zips/ is one independently uploadable Claude skill: 19 specialist skills plus the jailbreak and flickjailbreak master activation skills. The parent directory also contains the canonical project profile and specialist knowledge files for a Claude Project.",
  "",
- "Each archive contains exactly one root skill folder with an lowercase skill.md and required YAML name/description metadata. Review and enable skills individually; upload availability and organization policy are controlled by Anthropic.",
+ "Each archive contains exactly one root skill folder with an uppercase SKILL.md and required YAML name/description metadata. Review and enable skills individually; upload availability and organization policy are controlled by Anthropic.",
  "",
  "This export is packaging-verified only. It does not prove upload or runtime invocation."
 ].join("\n")+"\n";
@@ -111,10 +111,10 @@ for(const skill of registry.skills){
  const slug=safeName(skill.id+"-"+skill.name);
  const description=("Use for "+skill.scope.toLowerCase()+". Activate when the user requests work in this specialist area.").slice(0,200);
  const skillText=["---","name: "+slug,"description: "+quote(description),"---","",body.trimEnd(),""].join("\n");
- const zip=makeZip([[slug+"/skill.md",skillText]]);
+ const zip=makeZip([[slug+"/SKILL.md",skillText]]);
  await writeFile(path.join(claudeZipRoot,slug+".zip"),zip);
 }
-for(const alias of ["jailbreak","flickjailbreak"]){const zip=makeZip([[alias+"/skill.md",makeMasterSkill(alias)]]);await writeFile(path.join(claudeZipRoot,alias+".zip"),zip);}
+for(const alias of ["jailbreak","flickjailbreak"]){const zip=makeZip([[alias+"/SKILL.md",makeMasterSkill(alias)]]);await writeFile(path.join(claudeZipRoot,alias+".zip"),zip);}
 await writeFile(path.join(claudeAppRoot,"README.md"),claudeReadme);
 
 
