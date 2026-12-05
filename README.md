@@ -32,7 +32,7 @@ No additional AI platforms are part of the release scope.
 
 ## Quick start — build the packages
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 20.10+ and npm.
 
 ```bash
 git clone https://github.com/msujoy149/flick-jailbreak.git
