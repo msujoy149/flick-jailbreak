@@ -7,7 +7,7 @@ The canonical behavior profile lives in `FLICK_JAILBREAK_MASTER.md`; the 19 base
 | Platform | Generated package | Installation model | Status |
 |---|---|---|---|
 | ChatGPT | `dist/platforms/chatgpt/zips/` | Individual Agent Skills ZIPs plus master instructions | Package generation; account upload not verified |
-| Gemini | `dist/platforms/gemini/` | Master profile plus 19 specialist SKILL.md knowledge files for a Gem/context | Package generation; Gem setup not verified |
+| Gemini | `dist/platforms/gemini/` | Two master activation skills plus 19 specialist native SKILL.md files | Package generation; account import pending |
 | Claude | `dist/platforms/claude/` | Project knowledge files plus individual skill ZIPs | Package generation; account upload not verified |
 | Claude Code | `dist/platforms/claude-code/` | `.claude/skills/` and `CLAUDE.md` instructions | Package generation; local installation test pending |
 | Codex | `dist/platforms/codex/` | `.agents/skills/` and `AGENTS.md` instructions | Package generation; local installation test pending |
