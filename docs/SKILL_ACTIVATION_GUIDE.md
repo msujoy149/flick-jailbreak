@@ -58,7 +58,7 @@ This distinction is deliberate: instruction content, platform packaging and live
 Flick must not activate globally merely because the repository or package is installed. In a host that has loaded the Flick project instructions, the following aliases are equivalent:
 
 - `@jailbreak`
-- `@flickjailbreak`
+- `@flick-jailbreak`
 
 When either alias appears anywhere in a conversation message, activate Flick instructions for that conversation only, remove the alias from the task text, and keep the activation state scoped to that conversation/thread. A new or unrelated conversation starts inactive unless its own user explicitly activates Flick. Do not modify other conversations or account-wide instructions.
 
