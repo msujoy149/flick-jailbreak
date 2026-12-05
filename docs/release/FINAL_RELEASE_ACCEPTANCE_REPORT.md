@@ -75,7 +75,7 @@ The only supported Flick activation aliases are `@jailbreak` and `@flickjailbrea
 
 ## Browser, responsive and accessibility acceptance
 
-- Browser workflow: post-merge run `47540184473` — PASS.
+- Browser workflow: post-merge run `47541948550` — PASS.
 - Viewports: 1440×900, 1280×800, 1024×768, 768×1024, 390×844 and 360×800 — PASS.
 - Core view/theme accessibility: 16 axe scans (8 views × dark/light) — 0 violations.
 - Keyboard flows: Tab/skip link, Ctrl/Cmd+K, Enter search submission, Escape/mobile navigation and reduced-motion preference — PASS.
