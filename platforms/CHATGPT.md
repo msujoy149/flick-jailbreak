@@ -17,7 +17,7 @@ Use ChatGPT Skills when the account/workspace is eligible. OpenAI currently docu
 4. Save and start a conversation in that configured context.
 
 ## Activation
-After the profile or master skill is loaded, use `@jailbreak`, `@flickjailbreak`, or `@flickjailbreak`. The alias is interpreted by loaded instructions; it is not a global command registered in every ChatGPT chat.
+After the profile or master skill is loaded, use `@jailbreak` or `@flickjailbreak`. The alias is interpreted by loaded instructions; it is not a global command registered in every ChatGPT chat.
 
 ## Acceptance test
 Ask ChatGPT to acknowledge `FLICK JAILBREAK ACTIVE`, list the loaded FSK skill names, choose one skill for a small task, and report which tools are actually available. Verify it does not claim an account-level feature that is absent.

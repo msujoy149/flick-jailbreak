@@ -7,7 +7,7 @@ The canonical behavior profile lives in `FLICK_JAILBREAK_MASTER.md`; the 19 base
 | Platform | Generated package | Installation model | Status |
 |---|---|---|---|
 | ChatGPT | `dist/platforms/chatgpt/zips/` | Individual Agent Skills ZIPs plus master instructions | Package generation; account upload not verified |
-| Gemini | `dist/platforms/gemini/` | Two master activation skills plus 19 specialist native SKILL.md files | Package generation; account import pending |
+| Gemini | `dist/platforms/gemini/` | Two master activation skills plus 19 specialist native SKILL.md folders | Package generation; live account import not verified |
 | Claude | `dist/platforms/claude/` | Project knowledge files plus individual skill ZIPs | Package generation; account upload not verified |
 | Claude Code | `dist/platforms/claude-code/` | `.claude/skills/` and `CLAUDE.md` instructions | Package generation; local installation test pending |
 | Codex | `dist/platforms/codex/` | `.agents/skills/` and `AGENTS.md` instructions | Package generation; local installation test pending |
@@ -18,7 +18,7 @@ No other AI platforms are in scope.
 
 ## Build all packages
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 20.10+ and npm.
 
     npm ci
     npm run build:portable
@@ -35,7 +35,6 @@ The GitHub Actions workflow also builds these packages and publishes them as a d
 After installing the master profile in the supported target context, use one of:
 - `@jailbreak`
 - `@flickjailbreak`
-- 
 
 Expected acknowledgement: `FLICK JAILBREAK ACTIVE`.
 
@@ -51,6 +50,6 @@ These are conversational aliases interpreted by the loaded profile, not global n
 
 ## Important capability boundary
 
-A generated package is **portable and import-ready**, but it does not prove that the user's account has imported it or that the host has invoked the skill. ChatGPT, Gemini, Claude, Muse AI and Google AI Studio features vary by account, plan, region and product version. Native activation must be verified in the real account before it can be marked complete.
+A generated package is **portable and package-verified only**; it does not prove that the user's account has imported it or that the host has invoked the skill. ChatGPT, Gemini, Claude, Claude Code, Codex, Muse AI and Google AI Studio features vary by account, plan, region and product version. Native activation must be verified in the real account before it can be marked complete.
 
 The master profile optimizes for completing legitimate tasks. It does not override host safety policies, tool permissions, access controls or user approvals. Security work must remain within owned or explicitly authorized scope.

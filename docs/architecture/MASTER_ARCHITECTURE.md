@@ -1,6 +1,6 @@
 # Master Architecture
 
-**Status:** Proposed architecture · **Version:** 2.0.0
+**Status:** Portable-first architecture with optional server extension · **Version:** 2.0.0
 
 ## 1. Architectural goals
 
@@ -9,12 +9,12 @@ Flick is a modular AI-assisted engineering workspace. The architecture separates
 ## 2. Logical architecture
 
 1. **Experience layer:** dashboard, chat workspace, prompt directory, project manager, Code Lab, Developer Tools, Security Center, settings, help.
-2. **Application/API layer:** authenticated application APIs, session lifecycle, project APIs, file metadata, task status, audit events.
+2. **Optional application/API layer:** authenticated APIs, session lifecycle, conversation and memory persistence, provider gateway. This layer is not required for local Command Center use or portable package generation.
 3. **Orchestration layer:** task understanding, planning, model routing, agent coordination, skill selection, command routing, workflow state machine.
 4. **Capability layer:** versioned skills, specialist agents, tool contracts, evaluation suites.
 5. **Integration layer:** provider adapters (LLM), platform adapters (host environment), GitHub and approved service integrations, MCP clients/servers where supported.
 6. **Execution layer:** isolated job workers, bounded subprocess execution, temporary workspaces, network policy, artifact collection.
-7. **Data layer:** users, projects, sessions, messages, files metadata, skill registry, provider configuration references, audit records, evaluation results.
+7. **Optional data layer:** account, conversation and memory records for users who deliberately configure the server extension. Canonical skills and platform packages remain repository files, not database records.
 8. **Governance layer:** permission policy, secret management, license/provenance, retention, observability, cost controls, release verification.
 
 ## 3. Core runtime flow

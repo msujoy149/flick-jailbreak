@@ -33,6 +33,14 @@ jobs:
             docs/design/UI_UX_DESIGN_SYSTEM.md
             docs/design/DESIGN_ACCEPTANCE_CRITERIA.md
             docs/roadmap/IMPLEMENTATION_ROADMAP.md
+            docs/architecture/ADR-001-portable-first-optional-backend.md
+            docs/release/IMPLEMENTATION_AUDIT.md
+            docs/release/REPOSITORY_CLEANUP_REPORT.md
+            docs/release/PLATFORM_ACCEPTANCE_REPORT.md
+            docs/release/SKILL_EVALUATION_REPORT.md
+            docs/release/ACCESSIBILITY_AND_VISUAL_QA_REPORT.md
+            docs/release/FINAL_RELEASE_ACCEPTANCE_REPORT.md
+            docs/release/RELEASE_ACCEPTANCE_MATRIX.md
           )
           for file in "${files[@]}"; do
             test -s "$file" || { echo "Missing or empty: $file"; exit 1; }

@@ -56,6 +56,7 @@ test("canonical registry retains all 19 baseline skills with unique IDs and entr
 
 test("generated platform manifest lists supported targets without claiming live verification", async () => {
   const manifest = JSON.parse(await readFile(path.join(dist, "manifest.json"), "utf8"));
+  assert.equal(manifest.packageVersion, "2.1.0");
   const ids = manifest.targets.map(target => target.id);
   for (const required of ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"]) {
     assert.ok(ids.includes(required), "missing generated target: " + required);
@@ -83,7 +84,7 @@ test("directory exports contain every canonical skill and preserve each instruct
 });
 
 test("Claude App and ChatGPT ZIP exports contain 19 valid, intact skill archives each", async () => {
-  for (const [platform, expectedFile] of [["claude", "skill.md"], ["chatgpt", "SKILL.md"]]) {
+  for (const [platform, expectedFile] of [["claude", "SKILL.md"], ["chatgpt", "SKILL.md"]]) {
     const zipDir = path.join(dist, platform, "zips");
     const archives = (await readdir(zipDir)).filter(name => name.endsWith(".zip"));
     assert.equal(archives.length, registry.skills.length + 2, platform + " archive count including master aliases");
@@ -114,4 +115,54 @@ test("Google AI Studio prompt pack and Gemini/Muse AI workspace guidance are pre
   }
   const muse = await readFile(path.join(dist, "muse-ai", "MUSE_AI_WORKFLOW.md"), "utf8");
   assert.match(muse, /character\/asset bible first/);
+});
+
+
+test("all seven platform exports preserve every canonical skill body", async () => {
+  const platforms = [
+    { id: "codex", path: skill => path.join("codex", ".agents/skills", slug(skill), "SKILL.md") },
+    { id: "claude-code", path: skill => path.join("claude-code", ".claude/skills", slug(skill), "SKILL.md") },
+    { id: "claude", path: skill => path.join("claude", "skills", slug(skill) + ".md") },
+    { id: "chatgpt", path: skill => path.join("chatgpt", "zips", slug(skill) + ".zip"), zip: true, filename: "SKILL.md" },
+    { id: "gemini", path: skill => path.join("gemini", "skills", slug(skill), "SKILL.md") },
+    { id: "muse-ai", path: skill => path.join("muse-ai", "skills", slug(skill) + ".md") },
+    { id: "google-ai-studio", path: skill => path.join("google-ai-studio", "prompts", slug(skill) + ".md") }
+  ];
+  for (const platform of platforms) {
+    for (const skill of registry.skills) {
+      const original = stripFrontmatter(await readFile(path.join(root, "skills", skill.entrypoint), "utf8"));
+      const generatedPath = path.join(dist, platform.path(skill));
+      let generated = await readFile(generatedPath, platform.zip ? undefined : "utf8");
+      if (platform.zip) {
+        const entries = readZipEntries(generated);
+        assert.equal(entries.size, 1, platform.id + " archive must contain one skill file");
+        const [[entryName, content]] = entries;
+        assert.ok(entryName.endsWith("/" + platform.filename), platform.id + " filename mismatch for " + skill.id);
+        generated = content;
+      }
+      assert.ok(generated.includes(original), platform.id + " changed or omitted canonical instructions for " + skill.id);
+    }
+  }
+});
+
+test("the two master activation aliases are present in each platform package without extra aliases", async () => {
+  const manifest = JSON.parse(await readFile(path.join(dist, "manifest.json"), "utf8"));
+  assert.deepEqual(manifest.targets.map(target => target.id), ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"]);
+  const profileFiles = {
+    codex: "FLICK_JAILBREAK_MASTER.md",
+    "claude-code": "FLICK_JAILBREAK_MASTER.md",
+    claude: "FLICK_JAILBREAK_MASTER.md",
+    chatgpt: "FLICK_JAILBREAK_MASTER.md",
+    "google-ai-studio": "FLICK_JAILBREAK_MASTER.md",
+    gemini: "FLICK_JAILBREAK_MASTER.md",
+    "muse-ai": "FLICK_JAILBREAK_MASTER.md"
+  };
+  for (const target of manifest.targets) {
+    assert.equal(target.liveVerified, false, target.id + " must not imply live account installation");
+    const profile = await readFile(path.join(dist, target.id, profileFiles[target.id]), "utf8");
+    assert.ok(profile.includes("@jailbreak"), target.id + " is missing @jailbreak in its installed master profile");
+    assert.ok(profile.includes("@flickjailbreak"), target.id + " is missing @flickjailbreak in its installed master profile");
+    assert.ok(!profile.includes("@flick-jailbreak"), target.id + " contains the forbidden hyphenated alias");
+    assert.ok(!profile.includes("/jailbreak"), target.id + " contains an undocumented slash activation alias");
+  }
 });

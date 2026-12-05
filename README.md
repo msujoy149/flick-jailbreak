@@ -16,7 +16,7 @@ Flick Jailbreak is a **repository-first, portable instruction and skills system*
 
 It is not a hosted SaaS product. **You do not need a Flick hosting plan, Cloudflare, Vercel, a production server, or a production database to install and use the prompt/skill packages.** GitHub is the source repository and distribution point.
 
-The Command Center UI is an optional local project interface. The portable skill packages are the main deliverable.
+The Command Center has a local preview mode that reads the canonical 19 skill files, prepares full-source task prompts and runs built-in browser utilities without a model. If you separately configure the optional authenticated API server and an AI provider, live chat is available; when a conversation is activated, the backend adds the canonical master profile to that request's system message. This optional server path is not required to build or install the portable skill packages.
 
 ## Platforms & integrations
 
@@ -32,16 +32,16 @@ No additional AI platforms are part of the release scope.
 
 ## Quick start — build the packages
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 20.10+ and npm.
 
 ```bash
 git clone https://github.com/msujoy149/flick-jailbreak.git
 cd flick-jailbreak
 npm ci
-npm run build:portable
+npm run build:all
 ```
 
-The generated packages appear in `dist/platforms/`; the canonical skill export appears in `dist/skills/`.
+The generated packages appear in `dist/platforms/`, the canonical skill export in `dist/skills/`, and the local Command Center in `dist/index.html`. `npm run build:portable` builds only the platform packages and skill export; `npm run build` builds only the UI without deleting the other outputs.
 
 GitHub Actions also builds the packages and uploads a downloadable workflow artifact named **flick-jailbreak-portable-packages** whenever relevant source files change. Open the repository's Actions tab, select the latest successful **Portable skill packages** run, and download its artifact.
 
@@ -126,13 +126,13 @@ The repository retains the eight required core sections:
 
 Additional supporting views may include Projects, Prompt Library, Skills, Agents, Integrations and Documentation. The old green terminal-style UI from the original prompt is retired; the current visual direction is a professional graphite interface with restrained teal accents, readable typography and responsive layouts.
 
-Run the static preview locally:
+Build the static Command Center locally:
 
 ```bash
 npm run build
 ```
 
-Serve the repository root with any local static file server and open `index.html`. The preview UI is not required for importing the portable skill packages.
+Serve the generated `dist/` directory with any local static file server and open `index.html`. The build includes `dist/skills/`, which supplies the canonical instruction text used by the skill detail reader. You can also serve the repository root for development. The preview UI is not required for importing the portable skill packages.
 
 
 ## Design & user experience
@@ -164,6 +164,12 @@ Skills provide instructions, not additional tool permissions. Keep secrets out o
 - [UI/UX design system](docs/design/UI_UX_DESIGN_SYSTEM.md)
 - [Skill activation guide](docs/SKILL_ACTIVATION_GUIDE.md)
 - [Security policy](SECURITY.md)
+- [Final release acceptance](docs/release/FINAL_RELEASE_ACCEPTANCE_REPORT.md)
+- [19-skill evaluation](docs/release/SKILL_EVALUATION_REPORT.md)
+- [Seven-platform acceptance](docs/release/PLATFORM_ACCEPTANCE_REPORT.md)
+- [Repository cleanup audit](docs/release/REPOSITORY_CLEANUP_REPORT.md)
+- [Browser and accessibility QA](docs/release/ACCESSIBILITY_AND_VISUAL_QA_REPORT.md)
+- [Release acceptance matrix](docs/release/RELEASE_ACCEPTANCE_MATRIX.md)
 
 ## License
 

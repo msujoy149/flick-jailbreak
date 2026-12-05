@@ -1,20 +1,22 @@
 {
   "name": "flick-jailbreak-command-center",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Flick Jailbreak Command Center frontend, backend and AI integration foundations",
   "scripts": {
-    "check": "node --check src/main.js && node --check src/api-client.js && node --check src/catalog.js && node --check backend/server.mjs && node --check backend/auth.mjs && node --check backend/postgres-store.mjs && node --check database/runtime.mjs && node --check ai/shared.mjs && node --check ai/openai-adapter.mjs && node --check ai/gemini-adapter.mjs && node --check ai/anthropic-adapter.mjs && node --check ai/gateway.mjs && node --check scripts/build-skills.mjs && node --check scripts/build-platform-skills.mjs && node scripts/build-platform-skills.mjs && node --test",
+    "check": "node --check src/main.js && node --check src/api-client.js && node --check src/catalog.js && node --check backend/server.mjs && node --check backend/auth.mjs && node --check backend/postgres-store.mjs && node --check database/runtime.mjs && node --check ai/shared.mjs && node --check ai/openai-adapter.mjs && node --check ai/gemini-adapter.mjs && node --check ai/anthropic-adapter.mjs && node --check ai/gateway.mjs && node --check scripts/build-skills.mjs && node --check scripts/build-platform-skills.mjs && node --check scripts/check-repository-hygiene.mjs && node scripts/build-platform-skills.mjs && node scripts/check-repository-hygiene.mjs && node --test",
     "build": "node scripts/build.mjs",
     "dev:api": "node backend/server.mjs",
     "start:api": "NODE_ENV=production node backend/server.mjs",
     "build:skills": "node scripts/build-skills.mjs",
     "build:platforms": "node scripts/build-platform-skills.mjs",
-    "build:portable": "node scripts/build-platform-skills.mjs && node scripts/build-skills.mjs"
+    "build:portable": "node scripts/build-platform-skills.mjs && node scripts/build-skills.mjs",
+    "test:e2e": "node tests/browser/command-center.e2e.mjs",
+    "build:all": "npm run build:portable && npm run build"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.10.0"
   },
   "peerDependencies": {
     "pg": "^8.16.3"

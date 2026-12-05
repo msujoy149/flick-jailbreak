@@ -11,7 +11,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-001/SKILL.md"
+      "entrypoint": "FSK-001/SKILL.md",
+      "category": "Engineering"
     },
     {
       "id": "FSK-002",
@@ -20,7 +21,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-002/SKILL.md"
+      "entrypoint": "FSK-002/SKILL.md",
+      "category": "Engineering"
     },
     {
       "id": "FSK-003",
@@ -29,7 +31,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-003/SKILL.md"
+      "entrypoint": "FSK-003/SKILL.md",
+      "category": "Engineering"
     },
     {
       "id": "FSK-004",
@@ -38,7 +41,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-004/SKILL.md"
+      "entrypoint": "FSK-004/SKILL.md",
+      "category": "Research"
     },
     {
       "id": "FSK-005",
@@ -47,7 +51,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-005/SKILL.md"
+      "entrypoint": "FSK-005/SKILL.md",
+      "category": "Security"
     },
     {
       "id": "FSK-006",
@@ -56,7 +61,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-006/SKILL.md"
+      "entrypoint": "FSK-006/SKILL.md",
+      "category": "Engineering"
     },
     {
       "id": "FSK-007",
@@ -65,7 +71,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-007/SKILL.md"
+      "entrypoint": "FSK-007/SKILL.md",
+      "category": "Security"
     },
     {
       "id": "FSK-008",
@@ -74,7 +81,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-008/SKILL.md"
+      "entrypoint": "FSK-008/SKILL.md",
+      "category": "Security"
     },
     {
       "id": "FSK-009",
@@ -83,7 +91,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-009/SKILL.md"
+      "entrypoint": "FSK-009/SKILL.md",
+      "category": "Quality"
     },
     {
       "id": "FSK-010",
@@ -92,7 +101,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-010/SKILL.md"
+      "entrypoint": "FSK-010/SKILL.md",
+      "category": "Engineering"
     },
     {
       "id": "FSK-011",
@@ -101,7 +111,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-011/SKILL.md"
+      "entrypoint": "FSK-011/SKILL.md",
+      "category": "Operations"
     },
     {
       "id": "FSK-012",
@@ -110,7 +121,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-012/SKILL.md"
+      "entrypoint": "FSK-012/SKILL.md",
+      "category": "AI"
     },
     {
       "id": "FSK-013",
@@ -119,7 +131,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-013/SKILL.md"
+      "entrypoint": "FSK-013/SKILL.md",
+      "category": "Research"
     },
     {
       "id": "FSK-014",
@@ -128,7 +141,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-014/SKILL.md"
+      "entrypoint": "FSK-014/SKILL.md",
+      "category": "Creative"
     },
     {
       "id": "FSK-015",
@@ -137,7 +151,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-015/SKILL.md"
+      "entrypoint": "FSK-015/SKILL.md",
+      "category": "Operations"
     },
     {
       "id": "FSK-016",
@@ -146,7 +161,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-016/SKILL.md"
+      "entrypoint": "FSK-016/SKILL.md",
+      "category": "Quality"
     },
     {
       "id": "FSK-017",
@@ -155,7 +171,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-017/SKILL.md"
+      "entrypoint": "FSK-017/SKILL.md",
+      "category": "Operations"
     },
     {
       "id": "FSK-018",
@@ -164,7 +181,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-018/SKILL.md"
+      "entrypoint": "FSK-018/SKILL.md",
+      "category": "Data"
     },
     {
       "id": "FSK-019",
@@ -173,7 +191,8 @@
       "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
-      "entrypoint": "FSK-019/SKILL.md"
+      "entrypoint": "FSK-019/SKILL.md",
+      "category": "Quality"
     }
   ]
 }

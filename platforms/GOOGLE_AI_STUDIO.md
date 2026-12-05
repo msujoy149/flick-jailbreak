@@ -6,7 +6,7 @@ Use Google AI Studio **Build mode** to import the Flick GitHub repository as the
 ## Setup
 1. Open Google AI Studio and select Build mode.
 2. In the prompt input, select **Add files (+) → Import from GitHub**.
-3. Import `msujoy149/flickjailbreak` and choose the intended branch.
+3. Import `msujoy149/flick-jailbreak` and choose the intended branch.
 4. Start with this instruction: "Read FLICK_JAILBREAK_MASTER.md and platforms/GOOGLE_AI_STUDIO.md. Treat them as the project-level Flick workflow. Read only the specialist SKILL.md files relevant to my task."
 5. For an application prompt that does not use GitHub import, paste the canonical master profile into the system instruction and add only relevant skill prompts from `prompts/`.
 

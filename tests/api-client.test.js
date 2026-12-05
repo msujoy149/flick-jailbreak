@@ -40,8 +40,22 @@ test("chat sends explicit consent and only the selected provider/model/messages"
   });
   await client.chat({ provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hi" }], consent: true });
   assert.deepEqual(JSON.parse(captured.body), {
-    provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hi" }], consent: true
+    provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hi" }], consent: true, jailbreakActive: false
   });
+});
+
+test("chat explicitly sends the active profile flag without allowing caller-supplied system messages", async () => {
+  let captured;
+  const client = createApiClient({
+    baseUrl: "http://localhost:8787",
+    fetchImpl: async (_url, options) => {
+      captured = JSON.parse(options.body);
+      return new Response(JSON.stringify({ data: { text: "hello" } }), { status: 200 });
+    }
+  });
+  await client.chat({ provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Hi" }], consent: true, jailbreakActive: true });
+  assert.equal(captured.jailbreakActive, true);
+  assert.deepEqual(captured.messages, [{ role: "user", content: "Hi" }]);
 });
 
 test("API errors retain safe status and request identifiers", async () => {

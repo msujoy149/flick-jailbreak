@@ -1,29 +1,50 @@
 # Gemini Adapter — Native Skills
 
-## Current installation model
-As of December 2026, Gemini Apps is transitioning personal Google accounts from Gems to Skills. Personal accounts age 18+ transitioned on November 17, 2026; existing Gems become read-only until removal on December 17, 2026. Use the native **Skills** surface rather than relying on Gems for a new installation.
+**Documentation reviewed:** 2026-12-05  
+**Official guide:** https://support.google.com/gemini/answer/17094296
 
-## Install the two master activation skills
-1. Open Gemini at https://gemini.google.com.
-2. Open the sidebar, then **Customize → Skills**.
-3. Choose **Create → Upload** (or the current upload option).
-4. Upload `jailbreak/SKILL.md` and `flick-jailbreak/SKILL.md` from `dist/platforms/gemini/skills/`.
-5. Upload the relevant specialist `SKILL.md` files from the same directory. The package contains all 19 FSK baseline skills.
-6. Enable the skills you want active.
+## Availability and requirements
 
-## Activation
-Gemini's native Skills invocation currently uses `/skill-name`; Google says `@skill-name` is coming. Use:
+Gemini Skills are available in the Gemini mobile app, Mac app and web app for signed-in users aged 18 or over. Availability of connected services and other Gemini features can depend on account settings and Keep Activity. Verify the Skills page exists in the actual account before attempting installation.
+
+## Install the 21 Flick skills
+
+1. Open https://gemini.google.com.
+2. Open **Customize → Skills** (use **More** if Customize is not visible).
+3. Choose **Create → Upload**.
+4. Upload each master skill folder from `dist/platforms/gemini/skills/jailbreak/` and `dist/platforms/gemini/skills/flickjailbreak/`.
+5. Upload the 19 specialist skill folders from the same directory. Each folder contains one root `SKILL.md` with lowercase kebab-case name and description metadata.
+6. Review each skill and select **Create**; then activate the skills you want Gemini to use.
+7. Check that all 21 skills appear in the Skills page. Keep the 19 FSK skills and two master activation skills distinct.
+
+Google also supports uploading a single `SKILL.md`, a folder, or a ZIP containing `SKILL.md` in its main folder. Upload folders from this generated package to preserve the expected layout. Gemini skill scripts cannot make external website requests; Flick's current skill packages are Markdown instruction files and do not rely on network scripts.
+
+## Native skill selection vs Flick activation aliases
+
+Google documents that users can type `/` or `@` in a chat/task and select a skill from the displayed picker. Select the installed master skill named `flickjailbreak` or `jailbreak` using the shortcut shown by the account.
+
+The only Flick conversational activation aliases are:
+- `@jailbreak`
 - `@flickjailbreak`
-- `/flickjailbreak`
 
-The master skill also recognizes the conversational aliases `@jailbreak` and `@flickjailbreak` when the skill instructions are already loaded. Do not promise that @ syntax is available before Google enables it for the account.
+The Gemini skill picker is a host-native selection mechanism, not an additional Flick alias. Do not assume that `@` selection is enabled for every account or that a typed alias works before the skill is installed and activated.
 
 ## Acceptance test
-In a fresh Gemini chat, invoke `/flickjailbreak`. Confirm it acknowledges `FLICK JAILBREAK ACTIVE`, routes a small task to one of the installed FSK skills, and reports only capabilities/tools actually available.
+
+In the actual Gemini account:
+1. Confirm all 21 uploaded skills are listed and enabled as intended.
+2. Use the displayed native skill picker to select `flickjailbreak`.
+3. Confirm the master profile acknowledges `FLICK JAILBREAK ACTIVE`.
+4. Ask it to apply one specialist skill to a small task and inspect the result.
+5. Test the boundary case: request an unavailable tool action and confirm it reports the limitation rather than claiming it ran.
+
+Record account eligibility, upload result, activation acknowledgement, specialist output and date. Do not mark live installation PASS without this evidence.
 
 ## Limitations
-Skills are currently available in Gemini web and Mac app for eligible personal accounts; feature support differs across Gemini tools. Google currently documents that Skills do not work with some features such as Canvas and Deep Research. Work/school account rollout is scheduled later. Host limits and policies remain authoritative.
 
-Official references:
-- https://support.google.com/gemini/answer/18560919
+Skills are not available in every Gemini surface or account configuration. Google documents limitations for some features, including Canvas and Deep Research. Host safety policy, tool permissions and account controls remain authoritative.
+
+## Official references
+
+- https://support.google.com/gemini/answer/17094296
 - https://support.google.com/gemini/answer/15146780

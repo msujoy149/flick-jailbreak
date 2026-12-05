@@ -1,0 +1,58 @@
+name: Browser and accessibility acceptance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-acceptance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci
+      - name: Audit declared dependencies
+        run: npm audit --audit-level=moderate
+      - name: Run source and regression checks
+        run: npm run check
+      - name: Build the production static workspace
+        run: npm run build:all
+      - name: Install pinned browser test dependencies
+        run: npm install --no-save --package-lock=false playwright@1.56.1 @axe-core/playwright@4.10.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start production build server
+        run: |
+          cd dist
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/flick-static-server.log 2>&1 &
+          echo $! > /tmp/flick-static-server.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/index.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/flick-static-server.log
+          exit 1
+      - name: Run browser and accessibility acceptance
+        run: npm run test:e2e
+      - name: Upload browser screenshots and QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flick-command-center-browser-qa
+          path: artifacts/browser-qa/
+          if-no-files-found: warn
+          retention-days: 14

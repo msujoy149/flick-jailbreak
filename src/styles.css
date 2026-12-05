@@ -254,3 +254,87 @@ body{background:radial-gradient(ellipse at 82% -12%,#1b3d4633,transparent 42%),v
 .global-search:focus-within,.gateway-settings input:focus,.memory-manager input:focus,.memory-manager textarea:focus,.dev-tool-panel :is(textarea,input):focus{border-color:#5bc9a5;box-shadow:0 0 0 3px #5bc9a51c}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #7bdcc0;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Finalization: accessible navigation, searchable commands and canonical skill reader */
+.skip-link{position:fixed;left:14px;top:12px;z-index:100;transform:translateY(-160%);padding:11px 14px;border-radius:8px;background:var(--text);color:var(--bg);font-weight:700}
+.skip-link:focus{transform:translateY(0)}
+.command-filters{margin-top:-8px}
+.command-filters input{width:100%;min-width:0}
+.command-card[hidden]{display:none!important}
+.skill-source-panel{margin-top:14px;min-width:0}
+.skill-source-panel pre{max-height:62vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;color:var(--text);font-size:11px;line-height:1.75}
+.skill-source-panel pre:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.skill-module-panel{max-width:none}
+.skill-module-actions .button:disabled{opacity:.45;cursor:not-allowed}
+button:disabled{cursor:not-allowed}
+#main-content:focus{outline:none}
+.global-search input{min-width:0}
+@media(max-width:850px){
+ .sidebar{z-index:40}
+ .topbar{z-index:30}
+ .sidebar.open{box-shadow:18px 0 55px #0008}
+}
+@media(max-width:580px){
+ .topbar{gap:8px;padding-inline:10px}
+ .crumb{gap:7px;min-width:0}
+ .crumb>span,.crumb>b{display:none}
+ .crumb strong{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .global-search{width:clamp(112px,36vw,156px);height:34px;border:1px solid var(--line);background:var(--surface);padding:0 8px;gap:5px}
+ .global-search input{display:block;width:100%;font-size:10px}
+ .global-search kbd{display:none}
+ .top-actions{gap:5px}
+ .top-avatar{display:none}
+ .theme-button{flex:0 0 32px}
+ .command-filters{flex-direction:row}
+ .skill-module-actions{align-items:stretch;flex-direction:column}
+ .skill-module-actions .button,.skill-module-actions a{justify-content:center}
+ .skill-source-panel pre{max-height:55vh;font-size:10px;padding:11px}
+}
+html[data-theme=light] .sidebar{background:#fff;border-right-color:#e2e6ed;box-shadow:8px 0 28px #18243a0a}
+html[data-theme=light] .brand-mark{background:linear-gradient(145deg,#d9f7ec,#8ed8bd);color:#12392d;box-shadow:none}
+html[data-theme=light] .nav-link{color:#526174}
+html[data-theme=light] .nav-link.active{background:#e6f5ef;color:#17654d;box-shadow:inset 2px 0 #299b74}
+html[data-theme=light] .nav-link.active>span{color:#17654d}
+html[data-theme=light] .help-card{background:#f1f7f5;border-color:#dcece6}
+html[data-theme=light] .help-card a{color:#17654d}
+html[data-theme=light] .panel{background:#fff;border-color:#e2e8ed;box-shadow:0 8px 28px #18243a08}
+html[data-theme=light] .workspace,html[data-theme=light] .stats article,html[data-theme=light] .quick-card,html[data-theme=light] .skill-card,html[data-theme=light] .integration-card{background:#fff;border-color:#e2e8ed;box-shadow:0 5px 18px #18243a08}
+html[data-theme=light] .nav-link kbd,html[data-theme=light] .nav-link em{background:#e8f2ef;color:#17654d}
+html[data-theme=light] .pill.purple{background:#e7f3ef;color:#17654d}
+html[data-theme=light] .notice{background:#f0f7f4;border-color:#d7eae2}
+html[data-theme=light] .notice p{color:#536a61}
+html[data-theme=light] .quick-card i{background:#e5f4ee;color:#17654d}
+html[data-theme=light] .button.primary{background:#237e68;border-color:#237e68;color:#fff}
+html[data-theme=light] .skill-top>span,html[data-theme=light] .command-card>b{color:#17654d}
+html[data-theme=light] .skill-module-meta span{background:#e8f2ef;color:#17654d}
+html[data-theme=light] pre{background:#f4f7f8;border-color:#e1e7eb;color:#253a34}
+html[data-theme=light] .composer{background:#fff;border-color:#cbded6}
+html[data-theme=light] .global-search{background:#fff;border-color:#dfe6eb}
+html[data-theme=light] .topbar{background:#ffffffeb;border-bottom-color:#e2e8ed}
+html[data-theme=light] .message.user .message-body{background:#eaf4f0;border-color:#d3e6dd}
+
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.global-search{margin:0}
+.global-search button:focus-visible{position:static!important;width:auto!important;height:auto!important;clip:auto!important;margin:0!important}
+
+/* WCAG 2.2 AA light-theme text tokens: avoid pale accent text on white surfaces. */
+html[data-theme=light]{
+ --muted:#5b6677;
+ --faint:#5f6b7b;
+ --primary:#5949c5;
+ --green:#17654d;
+ --amber:#805400;
+ --danger:#a12f3d;
+ --info:#235f8f;
+}
+html[data-theme=light] .eyebrow{color:#17654d}
+html[data-theme=light] .section-head a{color:#5949c5}
+html[data-theme=light] .tool-card>i{color:#17654d}
+html[data-theme=light] .command-card>em{color:#5949c5}
+html[data-theme=light] .health b{color:#5f6b7b}
+html[data-theme=light] .chat-note{color:#5f6b7b}
+
+html[data-theme=light] .green-pill{color:#17654d}
+html[data-theme=light] .tool-result[data-kind=success]{color:#17654d}
+html[data-theme=light] #regex-result{color:#17654d}
