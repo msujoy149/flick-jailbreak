@@ -30,11 +30,11 @@ test("MCP validates names, schema, argument types and result bounds",async()=>{
  assert.throws(()=>registry.register({name:"Bad Name",description:"bad",inputSchema:{type:"object"},handler:()=>{}}));
  registry.register({name:"echo",description:"Echo",inputSchema:{type:"object",properties:{value:{type:"string"}},required:["value"]},handler:async({value})=>({value})});
  await assert.rejects(registry.callTool({name:"echo",arguments:{value:1}}),{code:"INVALID_ARGUMENTS"});
- await assert.rejects(registry.callTool({name:"echo",arguments:{value:"x".repeat(400)},grantedPermissions:[]}),{code:"RESULT_TOO_LARGE"}).catch(async()=>{});
+ await assert.rejects(registry.callTool({name:"echo",arguments:{value:"x".repeat(400)}}),{code:"RESULT_TOO_LARGE"});
 });
 test("MCP rejects unknown tools and cancelled calls",async()=>{
  const registry=createMcpToolRegistry();
  await assert.rejects(registry.callTool({name:"missing"}),{code:"TOOL_NOT_FOUND"});
  const controller=new AbortController();controller.abort();
- await assert.rejects(registry.callTool({name:"missing",signal:controller.signal}),{code:"TOOL_NOT_FOUND"});
+ await assert.rejects(registry.callTool({name:"missing",signal:controller.signal}),{code:"TOOL_CANCELLED"});
 });
