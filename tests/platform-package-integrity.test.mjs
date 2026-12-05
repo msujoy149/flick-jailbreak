@@ -56,6 +56,7 @@ test("canonical registry retains all 19 baseline skills with unique IDs and entr
 
 test("generated platform manifest lists supported targets without claiming live verification", async () => {
   const manifest = JSON.parse(await readFile(path.join(dist, "manifest.json"), "utf8"));
+  assert.equal(manifest.packageVersion, "2.1.0");
   const ids = manifest.targets.map(target => target.id);
   for (const required of ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"]) {
     assert.ok(ids.includes(required), "missing generated target: " + required);
