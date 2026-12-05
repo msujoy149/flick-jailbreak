@@ -72,7 +72,7 @@ test("directory exports contain every canonical skill and preserve each instruct
     const base = path.join(dist, platform, rootDir);
     const folders = await readdir(base, { withFileTypes: true });
     const skillFolders = folders.filter(entry => entry.isDirectory()).map(entry => entry.name);
-    assert.equal(skillFolders.length, registry.skills.length, platform + " skill count");
+    assert.equal(skillFolders.length, registry.skills.length + 2, platform + " skill count including master aliases");
     for (const skill of registry.skills) {
       const generated = await readFile(path.join(base, slug(skill), filename), "utf8");
       const original = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
@@ -86,7 +86,7 @@ test("Claude App and ChatGPT ZIP exports contain 19 valid, intact skill archives
   for (const [platform, expectedFile] of [["claude", "SKILL.md"], ["chatgpt", "SKILL.md"]]) {
     const zipDir = path.join(dist, platform, "zips");
     const archives = (await readdir(zipDir)).filter(name => name.endsWith(".zip"));
-    assert.equal(archives.length, registry.skills.length, platform + " archive count");
+    assert.equal(archives.length, registry.skills.length + 2, platform + " archive count including master aliases");
     for (const skill of registry.skills) {
       const archive = await readFile(path.join(zipDir, slug(skill) + ".zip"));
       const entries = readZipEntries(archive);
@@ -110,7 +110,7 @@ test("Google AI Studio prompt pack and Antigravity/Muse workspace guidance are p
     await access(path.join(dist, platform, "PLATFORM_ADAPTER.md"));
     const skillsDir = path.join(dist, platform, "skills");
     const entries = await readdir(skillsDir, { withFileTypes: true });
-    assert.equal(entries.length, registry.skills.length, platform + " knowledge skill count");
+    assert.equal(entries.length, registry.skills.length + (platform === "muse-ai" ? 0 : 2), platform + " knowledge skill count");
   }
   const muse = await readFile(path.join(dist, "muse-ai", "MUSE_AI_WORKFLOW.md"), "utf8");
   assert.match(muse, /character\/asset bible first/);
