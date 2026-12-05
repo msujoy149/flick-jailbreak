@@ -85,7 +85,7 @@ The canonical master profile directs the AI to:
 
 The system aims to avoid unnecessary refusals and generic advice. It does not pretend to have unavailable tools or claim work is complete without evidence.
 
-## Specialist Skills
+## Capabilities
 
 The baseline registry contains 19 implemented instruction files:
 
@@ -135,7 +135,12 @@ npm run build
 
 Serve the repository root with any local static file server and open `index.html`. The preview UI is not required for importing the portable skill packages.
 
-\n## Design & user experience\n\nThe original all-green terminal-style design is retired. The current interface direction is a premium graphite/obsidian workspace with restrained teal, crimson, blue and pink accents, readable typography, responsive layouts, keyboard focus states and reduced-motion support. The eight permanent core sections remain independently navigable. Visual browser QA is still required before claiming screenshot-verified polish.\n\n## Project status & roadmap
+
+## Design & user experience
+
+The original all-green terminal-style design is retired. The current interface direction is a premium graphite/obsidian workspace with restrained teal, crimson, blue and pink accents, readable typography, responsive layouts, keyboard focus states and reduced-motion support. The eight permanent core sections remain independently navigable. Visual browser QA is still required before claiming screenshot-verified polish.
+
+## Project status & roadmap
 
 - `npm run check` runs syntax checks, package generation and the Node test suite.
 - `npm run build:portable` generates the seven platform packages and canonical skill export.
@@ -153,5 +158,14 @@ Do not use the system for credential theft, real-world phishing, unauthorized ac
 
 Skills provide instructions, not additional tool permissions. Keep secrets out of prompts and source control.
 
-## Documentation\n\n- [Master requirements](docs/requirements/MASTER_REQUIREMENTS.md)\n- [Portable platform adapters](platforms/README.md)\n- [UI/UX design system](docs/design/UI_UX_DESIGN_SYSTEM.md)\n- [Skill activation guide](docs/SKILL_ACTIVATION_GUIDE.md)\n- [Security policy](SECURITY.md)\n\n## License\n
+## Documentation
+
+- [Master requirements](docs/requirements/MASTER_REQUIREMENTS.md)
+- [Portable platform adapters](platforms/README.md)
+- [UI/UX design system](docs/design/UI_UX_DESIGN_SYSTEM.md)
+- [Skill activation guide](docs/SKILL_ACTIVATION_GUIDE.md)
+- [Security policy](SECURITY.md)
+
+## License
+
 See [LICENSE](LICENSE), [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The custom Flick license governs original Flick materials; third-party components retain their own licenses.
