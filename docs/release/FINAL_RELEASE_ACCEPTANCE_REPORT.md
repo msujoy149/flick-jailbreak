@@ -45,14 +45,14 @@ PR [#50](https://github.com/msujoy149/flick-jailbreak/pull/50) merged as `ff1eb2
 - Universal compatibility is conversation-level: users repeat the starter in each new conversation unless the host provides a supported persistent instruction surface.
 - The package does not grant unavailable tools, model access, account entitlements, higher usage limits or context capacity. All seven manifest targets correctly remain `liveVerified: false` pending actual account-level acceptance.
 
-Post-merge CI:
+Post-merge CI (latest main verification):
 | Workflow | Run | Result |
 |---|---:|---|
 | Application checks | 47543968991 | PASS |
 | Backend API CI | 47543968923 | PASS |
 | Documentation checks | 47543969071 | PASS |
 | Portable skill packages | 47543968918 | PASS |
-| Browser and accessibility acceptance | 47543968921 | PENDING |
+| Browser and accessibility acceptance | 47544066025 | PASS |
 
 Portable artifact: ID `15942232959`, 623,064 bytes, SHA-256 `042aa51f15df2aaba1159b308afbe88cbd93e646d094274a922bebae681c48db`. The archive was downloaded and independently inspected: 341 entries, ZIP integrity PASS, all seven session starters and guides present, 19 portable specialist Markdown files per target, and no false live-verification claims.
 
@@ -97,7 +97,7 @@ The only supported Flick activation aliases are `@jailbreak` and `@flickjailbrea
 
 ## Browser, responsive and accessibility acceptance
 
-- Browser workflow: post-merge run `47541948550` — PASS.
+- Browser workflow: post-merge run `47544066025` — PASS (latest universal compatibility main run).
 - Viewports: 1440×900, 1280×800, 1024×768, 768×1024, 390×844 and 360×800 — PASS.
 - Core view/theme accessibility: 16 axe scans (8 views × dark/light) — 0 violations.
 - Keyboard flows: Tab/skip link, Ctrl/Cmd+K, Enter search submission, Escape/mobile navigation and reduced-motion preference — PASS.
