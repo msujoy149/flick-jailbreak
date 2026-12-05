@@ -227,3 +227,30 @@ footer{border-top:1px solid #252e40;margin-top:30px;padding-top:17px;color:var(-
 .button.danger{border:1px solid #7b3945;background:#3b2028;color:#ff9eaa}
 .memory-form-actions button:disabled,.memory-toolbar button:disabled{opacity:.5;cursor:wait}
 @media(max-width:580px){.memory-toolbar{grid-template-columns:1fr 1fr}.memory-toolbar input{grid-column:1/-1}.memory-card{flex-direction:column}.memory-card-actions{width:100%}}
+
+
+/* FLICK premium command-center visual refresh — replaces the retired neon-terminal look */
+:root{
+ --bg:#0b1017;--side:#0e1520;--surface:#131d29;--surface2:#192637;--surface3:#223448;
+ --text:#edf4f7;--muted:#9aabb8;--faint:#708493;--line:#293b4b;
+ --primary:#53c7a0;--green:#53c7a0;--amber:#e7b86c;
+ --shadow:0 22px 60px #02070d88;--danger:#f07883;--info:#70b9ee;
+}
+body{background:radial-gradient(ellipse at 82% -12%,#1b3d4633,transparent 42%),var(--bg)}
+.sidebar{background:linear-gradient(180deg,#101a25 0%,#0c131d 100%);border-right-color:#263a49}
+.brand-mark{background:linear-gradient(145deg,#68d6b0,#237e70);color:#071812;box-shadow:0 7px 22px #36b9952c}
+.nav-link.active{background:linear-gradient(90deg,#1c403d,#1d3039);color:#a9f0d5;box-shadow:inset 2px 0 #62d5ac}
+.nav-link.active>span{color:#75dfbb}
+.workspace,.stats article,.panel,.quick-card,.skill-card,.integration-card{border-color:#293c4b;box-shadow:0 8px 28px #02070d22}
+.panel{background:linear-gradient(145deg,#162330,#121c27)}
+.quick-card:hover,.skill-card:hover{border-color:#4f9e8d;box-shadow:0 12px 32px #07120f55}
+.button.primary{background:linear-gradient(135deg,#57d1a7,#369d91);border-color:#58c8a5;color:#071a16}
+.button.primary:hover{filter:brightness(1.08)}
+.pill.purple,.nav-link kbd,.nav-link em{background:#273a46;color:#b9d8df}
+.eyebrow{color:#70cbb1}
+.notice{background:#1a2b35;border-color:#36505d}
+.notice>span{background:#284754;color:#9cdae5}
+.quick-card i{background:#1d3c3a;color:#9de6ca}
+.global-search:focus-within,.gateway-settings input:focus,.memory-manager input:focus,.memory-manager textarea:focus,.dev-tool-panel :is(textarea,input):focus{border-color:#5bc9a5;box-shadow:0 0 0 3px #5bc9a51c}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #7bdcc0;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
