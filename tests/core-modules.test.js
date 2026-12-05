@@ -97,8 +97,9 @@ test("conversation history switches between independent chats and preserves acti
   assert.match(main, /#conversation-list"\)\.addEventListener\("click"/);
   assert.match(main, /jailbreakActive=current\.jailbreakActive/);
   assert.match(main, /activeConversationId=null/);
-  assert.ok(main.includes("@(jailbreak|flickjailbreak)"));
-  assert.doesNotMatch(main, /@flick-jailbreak/);
+  assert.ok(main.includes("@flick-?jailbreak"));
+  assert.ok(main.includes("\\/jailbreak"));
+  assert.match(main, /@flick-\?jailbreak/);
 });
 
 test("the More Modules baseline contains exactly nineteen unique specialist skill IDs", () => {
