@@ -18,10 +18,28 @@ test("every registry entry resolves to matching, substantive skill instructions"
   for (const skill of registry.skills) {
     const file = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
     assert.ok(file.startsWith("---\nid: " + skill.id + "\n"), skill.id + " frontmatter");
-    assert.ok(file.length > 500, skill.id + " instruction content too short");
-    assert.match(file, /Required workflow/);
-    assert.match(file, /Evidence and honesty/);
+    assert.ok(file.length > 900, skill.id + " instruction content too short");
+    assert.match(file, new RegExp("name: " + skill.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\n"));
+    assert.match(file, new RegExp("version: " + skill.version.replace(/\./g, "\\.") + "\\n"));
+    assert.match(file, /## Operating instructions/);
+    assert.match(file, /## Required workflow/);
+    assert.match(file, /## Deliverables and quality gates/);
+    assert.match(file, /## Failure and boundary handling/);
+    assert.match(file, /## Evidence and honesty/);
   }
+});
+
+test("specialist operating instructions are domain-specific rather than duplicated boilerplate", async () => {
+  const fingerprints = new Set();
+  for (const skill of registry.skills) {
+    const file = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
+    const section = file.split("## Operating instructions")[1]?.split("\n## ")[0] || "";
+    assert.ok(section.trim().length >= 250, skill.id + " needs a substantive operating procedure");
+    const normalized = section.replace(/\s+/g, " ").trim();
+    assert.ok(!fingerprints.has(normalized), skill.id + " repeats another skill's operating instructions");
+    fingerprints.add(normalized);
+  }
+  assert.equal(fingerprints.size, 19);
 });
 
 test("skill IDs and entrypoints are unique", () => {

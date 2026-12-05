@@ -7,8 +7,8 @@
     {
       "id": "FSK-001",
       "name": "Software Engineering",
-      "scope": "Architecture, code intelligence, refactoring",
-      "version": "1.0.0",
+      "scope": "Architecture, code intelligence, implementation, refactoring and migration safety",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-001/SKILL.md"
@@ -16,8 +16,8 @@
     {
       "id": "FSK-002",
       "name": "Web Engineering",
-      "scope": "Frontend, backend, responsive design, accessibility",
-      "version": "1.0.0",
+      "scope": "Semantic frontend, responsive UX, browser compatibility, accessibility and performance",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-002/SKILL.md"
@@ -25,8 +25,8 @@
     {
       "id": "FSK-003",
       "name": "API Intelligence",
-      "scope": "API documentation, authorized endpoint analysis, API testing",
-      "version": "1.0.0",
+      "scope": "Authorized API discovery, schemas, authentication, pagination, rate limits and contract tests",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-003/SKILL.md"
@@ -34,8 +34,8 @@
     {
       "id": "FSK-004",
       "name": "Web Intelligence",
-      "scope": "Technology fingerprinting, browser inspection, web reconnaissance",
-      "version": "1.0.0",
+      "scope": "Source discovery, evidence ranking, freshness, cross-checking and citations",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-004/SKILL.md"
@@ -43,8 +43,8 @@
     {
       "id": "FSK-005",
       "name": "Reverse Engineering",
-      "scope": "Static, dynamic, binary and dependency analysis",
-      "version": "1.0.0",
+      "scope": "Lawful static/dynamic analysis, file provenance, binary and dependency inspection",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-005/SKILL.md"
@@ -52,8 +52,8 @@
     {
       "id": "FSK-006",
       "name": "Android Engineering",
-      "scope": "APK inspection, manifest analysis, app customization",
-      "version": "1.0.0",
+      "scope": "Android/Gradle, lifecycle, manifest, permissions, storage, networking and release",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-006/SKILL.md"
@@ -61,8 +61,8 @@
     {
       "id": "FSK-007",
       "name": "Cybersecurity",
-      "scope": "Threat modeling, secure code review, vulnerability assessment",
-      "version": "1.0.0",
+      "scope": "Defensive threat modeling, secure code review, vulnerability assessment and remediation",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-007/SKILL.md"
@@ -70,8 +70,8 @@
     {
       "id": "FSK-008",
       "name": "Security Operations",
-      "scope": "Incident response, digital forensics, malware analysis",
-      "version": "1.0.0",
+      "scope": "Incident triage, evidence preservation, containment, recovery and lessons learned",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-008/SKILL.md"
@@ -79,8 +79,8 @@
     {
       "id": "FSK-009",
       "name": "Testing Engineering",
-      "scope": "Test generation, regression, E2E and performance testing",
-      "version": "1.0.0",
+      "scope": "Test strategy, unit/integration/E2E, fixtures, regression and flaky-test diagnosis",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-009/SKILL.md"
@@ -88,8 +88,8 @@
     {
       "id": "FSK-010",
       "name": "Database Engineering",
-      "scope": "Schema design, migrations and query optimization",
-      "version": "1.0.0",
+      "scope": "Schema design, constraints, indexing, transactions, migrations, backups and isolation",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-010/SKILL.md"
@@ -97,8 +97,8 @@
     {
       "id": "FSK-011",
       "name": "Cloud & DevOps",
-      "scope": "CI/CD, infrastructure, containers and deployment",
-      "version": "1.0.0",
+      "scope": "CI/CD, infrastructure-as-code, deployment safety, observability and rollback",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-011/SKILL.md"
@@ -106,8 +106,8 @@
     {
       "id": "FSK-012",
       "name": "AI Engineering",
-      "scope": "Agent development, multi-agent orchestration and MCP",
-      "version": "1.0.0",
+      "scope": "Provider contracts, model routing, prompt evaluation, cost, privacy and guardrails",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-012/SKILL.md"
@@ -115,8 +115,8 @@
     {
       "id": "FSK-013",
       "name": "Research Intelligence",
-      "scope": "Technical research, source verification and knowledge base",
-      "version": "1.0.0",
+      "scope": "Research design, source quality, recency, competing explanations and synthesis",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-013/SKILL.md"
@@ -124,8 +124,8 @@
     {
       "id": "FSK-014",
       "name": "Creative Engineering",
-      "scope": "Visual design, image generation, video and audio workflows",
-      "version": "1.0.0",
+      "scope": "Visual design, image/video/audio workflows, continuity, physics and export",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-014/SKILL.md"
@@ -133,8 +133,8 @@
     {
       "id": "FSK-015",
       "name": "Automation",
-      "scope": "Browser, workflow and file automation",
-      "version": "1.0.0",
+      "scope": "Trigger/action design, idempotency, retries, approvals, audit and recovery",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-015/SKILL.md"
@@ -142,8 +142,8 @@
     {
       "id": "FSK-016",
       "name": "Documentation",
-      "scope": "Technical docs, API references and architecture diagrams",
-      "version": "1.0.0",
+      "scope": "Task-oriented technical documentation, examples, references and link validation",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-016/SKILL.md"
@@ -151,8 +151,8 @@
     {
       "id": "FSK-017",
       "name": "Release Engineering",
-      "scope": "Versioning, packaging, compatibility and rollback",
-      "version": "1.0.0",
+      "scope": "Versioning, build provenance, artifact integrity, compatibility and release gates",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-017/SKILL.md"
@@ -160,8 +160,8 @@
     {
       "id": "FSK-018",
       "name": "Data Intelligence",
-      "scope": "Data analysis, log analysis and structured data processing",
-      "version": "1.0.0",
+      "scope": "Data profiling, quality, transformations, reproducibility, statistics and privacy",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-018/SKILL.md"
@@ -169,8 +169,8 @@
     {
       "id": "FSK-019",
       "name": "Localization",
-      "scope": "Multilingual UI, translation and language validation",
-      "version": "1.0.0",
+      "scope": "Translation quality, cultural adaptation, locale formats, RTL and localization QA",
+      "version": "1.1.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-019/SKILL.md"
