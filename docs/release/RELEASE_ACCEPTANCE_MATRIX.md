@@ -1,7 +1,7 @@
 # Flick Jailbreak — Release Acceptance Matrix
 
 **Baseline main:** `3aececc91e6fa4fe4c62964f788b09337cee2666`  
-**Candidate commit:** `dda580a4af2a091928c3e79a51f5faaa303f2d13`  
+**Candidate commit:** `3d207b8fed3b0245086c2cf8602d65ae2b51ae88`  
 **Status:** Internal acceptance gates PASS; live external platform acceptance remains BLOCKED pending owner sessions.
 
 ## Status vocabulary
@@ -111,8 +111,9 @@ Target WCAG 2.2 AA where applicable. Automated checks are necessary but not suff
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Both activation aliases recognized in browser preview | PASS | Post-merge Browser and accessibility workflow `47541169984` |
+| Both activation aliases recognized in browser preview | PASS | Post-merge Browser and accessibility workflow `47541948550` |
 | Fixture definitions remain NOT RUN until executed | PASS | PR #47 regression test; post-merge Application checks `47541169873` |
 | Ten-entry primary navigation contract | PASS | PR #47 regression test and passing Application checks |
-| Seven-target portable package archive | PASS | Workflow `47541169911`, artifact `15940769108`, SHA-256 `8e83f5582b21d0eafb7f4ef320e01374a71912b572c336fc16d0d2536ad4ecaf` |
+| Seven-target portable package archive | PASS | Workflow `47541948577`, artifact `15941547899`, SHA-256 `d7730512ee64f7f2ada443f41a242db73a41870800015a9b1871f422f1f2acb3` |
 | Platform-native skill selection documented separately from Flick aliases | PASS | PR #48 platform guides and regression test; post-merge Application checks `47541169873` |
+| Codex/Claude Code install guides include project profile and native selection steps | PASS | PR #49 package regression tests; artifact `15941547899` inspected with `AGENTS.md` / `CLAUDE.md` copy-merge steps and native selector guidance |
