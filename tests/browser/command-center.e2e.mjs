@@ -75,6 +75,17 @@ async function navigate(viewId, viewportWidth) {
   assert.ok(overflow <= 2, `horizontal overflow of ${overflow}px in ${viewId} at ${viewportWidth}px`);
 }
 
+await navigate("dashboard", 1440);
+await page.locator('[data-go="code-lab"]').click();
+assert.equal(await page.locator("#view-code-lab").getAttribute("class").then(value => value.includes("active")), true, "Dashboard Code Lab quick action must work");
+await navigate("dashboard", 1440);
+await page.locator('[data-go="security"]').click();
+assert.equal(await page.locator("#view-security").getAttribute("class").then(value => value.includes("active")), true, "Dashboard Security quick action must work");
+await navigate("commands", 1440);
+await page.locator('.command-card[data-command="/debug"]').click();
+assert.equal(await page.locator("#view-jailbreak-prompt").getAttribute("class").then(value => value.includes("active")), true, "Command action must open the prompt workspace");
+assert.match(await page.locator("#message-input").inputValue(), /debug/i);
+
 const axeResults = [];
 for (const viewport of viewports) {
   await page.setViewportSize({ width: viewport.width, height: viewport.height });
