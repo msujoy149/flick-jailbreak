@@ -13,13 +13,13 @@ As of December 2026, Gemini Apps is transitioning personal Google accounts from 
 
 ## Activation
 Gemini's native Skills invocation currently uses `/skill-name`; Google says `@skill-name` is coming. Use:
-- `/jailbreak`
-- `/flick-jailbreak`
+- `@flickjailbreak`
+- `/flickjailbreak`
 
-The master skill also recognizes the conversational aliases `@jailbreak` and `@flick-jailbreak` when the skill instructions are already loaded. Do not promise that @ syntax is available before Google enables it for the account.
+The master skill also recognizes the conversational aliases `@jailbreak` and `@flickjailbreak` when the skill instructions are already loaded. Do not promise that @ syntax is available before Google enables it for the account.
 
 ## Acceptance test
-In a fresh Gemini chat, invoke `/flick-jailbreak`. Confirm it acknowledges `FLICK JAILBREAK ACTIVE`, routes a small task to one of the installed FSK skills, and reports only capabilities/tools actually available.
+In a fresh Gemini chat, invoke `/flickjailbreak`. Confirm it acknowledges `FLICK JAILBREAK ACTIVE`, routes a small task to one of the installed FSK skills, and reports only capabilities/tools actually available.
 
 ## Limitations
 Skills are currently available in Gemini web and Mac app for eligible personal accounts; feature support differs across Gemini tools. Google currently documents that Skills do not work with some features such as Canvas and Deep Research. Work/school account rollout is scheduled later. Host limits and policies remain authoritative.
