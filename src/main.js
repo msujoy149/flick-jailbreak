@@ -89,7 +89,7 @@ $("#check-ai-gateway").addEventListener("click",async()=>{
 if(apiBaseInput.value.trim()){void refreshProviders();void refreshAuth();}
 
 // Developer utilities run entirely in the current browser tab.
-$(".dev-tool-tab").forEach(tab=>tab.addEventListener("click",()=>{$(".dev-tool-tab").forEach(x=>{const active=x===tab;x.classList.toggle("active",active);x.setAttribute("aria-selected",String(active));});$(".dev-tool-panel").forEach(panel=>{const active=panel.dataset.panel===tab.dataset.tool;panel.hidden=!active;panel.classList.toggle("active",active);});}));
+$$(".dev-tool-tab").forEach(tab=>tab.addEventListener("click",()=>{$$(".dev-tool-tab").forEach(x=>{const active=x===tab;x.classList.toggle("active",active);x.setAttribute("aria-selected",String(active));});$$(".dev-tool-panel").forEach(panel=>{const active=panel.dataset.panel===tab.dataset.tool;panel.hidden=!active;panel.classList.toggle("active",active);});}));
 let jsonOutput="",base64Output="",urlOutput="";
 const setToolResult=(id,message,kind="info")=>{const el=$("#"+id);el.textContent=message;el.dataset.kind=kind;};
 $("#json-format").addEventListener("click",()=>{try{jsonOutput=JSON.stringify(JSON.parse($("#json-input").value),null,2);$("#json-output").textContent=jsonOutput;$("#json-copy").disabled=false;setToolResult("json-result","Valid JSON · formatted successfully","success");}catch(e){jsonOutput="";$("#json-output").textContent="No output";$("#json-copy").disabled=true;setToolResult("json-result","Invalid JSON: "+e.message,"error");}});
