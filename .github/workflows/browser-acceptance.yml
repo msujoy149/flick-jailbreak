@@ -2,8 +2,34 @@ name: Browser and accessibility acceptance
 
 on:
   pull_request:
+    paths:
+      - "index.html"
+      - "src/**"
+      - "skills/**"
+      - "scripts/build.mjs"
+      - "scripts/build-skills.mjs"
+      - "scripts/build-platform-skills.mjs"
+      - "scripts/check-repository-hygiene.mjs"
+      - "tests/browser/**"
+      - "tests/skill-ui-contract.test.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/browser-acceptance.yml"
   push:
     branches: [main]
+    paths:
+      - "index.html"
+      - "src/**"
+      - "skills/**"
+      - "scripts/build.mjs"
+      - "scripts/build-skills.mjs"
+      - "scripts/build-platform-skills.mjs"
+      - "scripts/check-repository-hygiene.mjs"
+      - "tests/browser/**"
+      - "tests/skill-ui-contract.test.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/browser-acceptance.yml"
   workflow_dispatch:
 
 permissions:
