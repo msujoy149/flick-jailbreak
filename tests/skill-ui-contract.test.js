@@ -36,7 +36,7 @@ test("the production static build ships canonical skill files beside the applica
 });
 
 test("portable build remains independent of optional backend, database and AI provider services", () => {
-  assert.doesNotMatch(build, /backend|database|ai\\//i);
+  assert.doesNotMatch(build, /backend|database|ai\//i);
   assert.match(packageJson.scripts["build:portable"], /build-platform-skills/);
   assert.match(packageJson.scripts["build:portable"], /build-skills/);
   assert.equal(packageJson.dependencies, undefined);
