@@ -41,8 +41,15 @@ await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, route => route
 await page.goto(baseURL, { waitUntil: "domcontentloaded" });
 
 async function navigate(viewId, viewportWidth) {
-  if (viewportWidth <= 768) await page.locator("#mobile-menu").click();
+  if (viewportWidth <= 850) {
+    await page.locator("#mobile-menu").click();
+    await page.waitForFunction(() => {
+      const sidebar = document.querySelector("#sidebar");
+      return sidebar?.classList.contains("open") && sidebar.getBoundingClientRect().left >= 0;
+    });
+  }
   const link = page.locator(`.primary-navigation a[data-view="${viewId}"]`);
+  await link.scrollIntoViewIfNeeded();
   await link.click();
   const active = page.locator(`#view-${viewId}`);
   assert.equal(await active.isVisible(), true, `view ${viewId} should be visible`);
