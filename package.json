@@ -12,7 +12,8 @@
     "build:skills": "node scripts/build-skills.mjs",
     "build:platforms": "node scripts/build-platform-skills.mjs",
     "build:portable": "node scripts/build-platform-skills.mjs && node scripts/build-skills.mjs",
-    "test:e2e": "node tests/browser/command-center.e2e.mjs"
+    "test:e2e": "node tests/browser/command-center.e2e.mjs",
+    "build:all": "npm run build:portable && npm run build"
   },
   "engines": {
     "node": ">=20.10.0"
