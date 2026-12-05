@@ -31,7 +31,9 @@ const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] });
 const page = await context.newPage();
 const pageErrors = [];
+const requestErrors = [];
 page.on("pageerror", error => pageErrors.push(error.message));
+page.on("requestfailed", request => requestErrors.push(request.url() + " :: " + (request.failure()?.errorText || "request failed")));
 page.on("console", message => {
   if (message.type() === "error" && !/fonts\.(googleapis|gstatic)\.com/.test(message.text())) {
     pageErrors.push("console: " + message.text());
@@ -39,6 +41,8 @@ page.on("console", message => {
 });
 await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, route => route.abort());
 await page.goto(baseURL, { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(150);
+console.log("Initial browser diagnostics:", JSON.stringify({ pageErrors, requestErrors }));
 await page.keyboard.press("Tab");
 assert.equal(await page.evaluate(() => document.activeElement.classList.contains("skip-link")), true, "first keyboard stop must be the skip link");
 await page.keyboard.press("Enter");
@@ -52,6 +56,15 @@ const globalSearchState = await page.evaluate(() => ({
 }));
 assert.equal(globalSearchState.commandMatch, true, "global search query must match the Reset task context command");
 await page.locator("#global-search").press("Enter");
+await page.waitForTimeout(250);
+const globalSearchAfterSubmit = await page.evaluate(() => ({
+  hash: location.hash,
+  activeView: [...document.querySelectorAll(".view")].find(view => view.classList.contains("active"))?.id || null,
+  formPresent: Boolean(document.querySelector("#global-search-form")),
+  commandSearchValue: document.querySelector("#command-search")?.value || "",
+  searchValue: document.querySelector("#global-search")?.value || ""
+}));
+console.log("Global search submission diagnostics:", JSON.stringify({ globalSearchAfterSubmit, pageErrors, requestErrors }));
 await page.waitForFunction(() => document.querySelector("#view-commands").classList.contains("active"));
 assert.equal(await page.locator("#view-commands").getAttribute("class").then(value => value.includes("active")), true, "global search must route to matching commands");
 assert.equal(await page.locator("#command-search").inputValue(), "reset task context");
