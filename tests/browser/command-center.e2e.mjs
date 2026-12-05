@@ -159,6 +159,7 @@ assert.equal(await page.locator("#skill-grid .skill-card").count(), 1);
 await page.locator("#skill-search").fill("");
 const skillIds = await page.locator("#skill-grid [data-use-skill]").evaluateAll(nodes => nodes.map(node => node.dataset.useSkill));
 assert.equal(skillIds.length, 19, "all 19 baseline skills must expose a selectable detail action");
+await page.locator("#more-modules summary").click();
 for (const id of skillIds) {
   await page.locator(`#skill-module-links [data-skill-module="${id}"]`).click();
   await page.waitForFunction(() => document.querySelector("#skill-module-status")?.textContent === "CANONICAL SOURCE LOADED");
