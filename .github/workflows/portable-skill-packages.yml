@@ -1,0 +1,57 @@
+name: Portable skill packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - "platforms/**"
+      - "FLICK_JAILBREAK_MASTER.md"
+      - "scripts/build-platform-skills.mjs"
+      - "scripts/build-skills.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "tests/platform-skill-adapters.test.js"
+      - ".github/workflows/portable-skill-packages.yml"
+  pull_request:
+    paths:
+      - "skills/**"
+      - "platforms/**"
+      - "FLICK_JAILBREAK_MASTER.md"
+      - "scripts/build-platform-skills.mjs"
+      - "scripts/build-skills.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "tests/platform-skill-adapters.test.js"
+      - ".github/workflows/portable-skill-packages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-portable-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run checks and tests
+        run: npm run check
+      - name: Build portable platform packages
+        run: npm run build:portable
+      - name: Upload generated packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: flick-jailbreak-portable-packages
+          path: |
+            dist/platforms/
+            dist/skills/
+          if-no-files-found: error
+          retention-days: 30
