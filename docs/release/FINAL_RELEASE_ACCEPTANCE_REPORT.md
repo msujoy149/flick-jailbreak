@@ -3,9 +3,9 @@
 **Product:** Flick Jailbreak Command Center  
 **Release candidate version:** 2.1.0  
 **Product merge commit:** `45afdad1e2df9b485d725a9d42257b4452a4b04c`  
-**Post-merge correction commit:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`  
-**Finalization PRs:** [#46 — merged](https://github.com/msujoy149/flick-jailbreak/pull/46), [#47 — merged](https://github.com/msujoy149/flick-jailbreak/pull/47)  
-**Changelog correction commit:** `69673e34d37135208a7b8740ee9887eacaee00ec`  
+**Post-merge correction commits:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`, `dda580a4af2a091928c3e79a51f5faaa303f2d13`  
+**Finalization PRs:** [#46 — merged](https://github.com/msujoy149/flick-jailbreak/pull/46), [#47 — merged](https://github.com/msujoy149/flick-jailbreak/pull/47), [#48 — merged](https://github.com/msujoy149/flick-jailbreak/pull/48)  
+**Latest changelog correction commit:** `b57687720b8a139f8b551b9c47faef3717d3197f`  
 **Acceptance date:** 2026-12-05  
 **Overall status:** PARTIALLY VERIFIED
 
@@ -19,12 +19,12 @@ The product is **not marked fully live-verified**. Import, activation and specia
 
 | Workflow | Run | Result | Evidence |
 |---|---:|---|---|
-| Application checks | 47539999452 (PR #47) | PASS | 128/128 tests; repository hygiene; npm audit |
-| Backend API CI | 47540184438 (post-merge) | PASS | Backend API checks and regression suite |
+| Application checks | 47541169873 (post-merge PR #48) | PASS | 128/128 tests; repository hygiene; npm audit; platform selector regression tests |
+| Backend API CI | 47541169880 (post-merge PR #48) | PASS | Backend API checks and regression suite |
 | Authentication Foundation CI | 47538244293 | PASS | 128/128 tests |
-| Documentation checks | 47540184449 (post-merge) | PASS | Required docs and documentation checks |
-| Portable skill packages | 47540184480 (post-merge) | PASS | Seven-target package build and integrity suite on main |
-| Browser and accessibility acceptance | 47540184473 (post-merge) | PASS | Eight core sections, six viewports, both activation aliases and 16 axe scans on main |
+| Documentation checks | 47541169903 (post-merge PR #48) | PASS | Required docs and documentation checks |
+| Portable skill packages | 47541169911 (post-merge PR #48) | PASS | Seven-target package build and integrity suite on main |
+| Browser and accessibility acceptance | 47541169984 (post-merge PR #48) | PASS | Eight core sections, six viewports, both activation aliases and 16 axe scans on main |
 
 Application dependency audit:
 - `npm audit --omit=dev --audit-level=high`: PASS
@@ -71,7 +71,7 @@ The optional Projects/Integrations features are not represented as working hoste
 | Muse AI | PASS — prompt pack | NOT APPLICABLE — no native importer claimed; manual workflow BLOCKED | BLOCKED | BLOCKED |
 | Google AI Studio | PASS — project prompt pack | BLOCKED — owner project session | BLOCKED — project context | BLOCKED |
 
-The only supported activation aliases are `@jailbreak` and `@flickjailbreak`. The generated manifest sets `liveVerified: false` for all seven targets. Package generation does not prove account import.
+The only supported Flick activation aliases are `@jailbreak` and `@flickjailbreak`. Host-native selectors such as Codex `$skill` selection and Gemini's skill picker are not additional Flick aliases. The generated manifest sets `liveVerified: false` for all seven targets. Package generation does not prove account import.
 
 ## Browser, responsive and accessibility acceptance
 
@@ -103,10 +103,10 @@ Legacy PRs #26–#36 were not merged or closed automatically; they contain indep
 ### Portable skill packages
 
 - Artifact: `flick-jailbreak-portable-packages`
-- Workflow run: [47540184480](https://github.com/msujoy149/flick-jailbreak/actions/runs/47540184480)
-- Artifact ID: `15941365797`
-- Size: 431,085 bytes
-- SHA-256: `aa4aecc92f195db37a673713d9fd5d0fa22378def8da48c3f605c73a3c0bfe4a`
+- Workflow run: [47541169911](https://github.com/msujoy149/flick-jailbreak/actions/runs/47541169911)
+- Artifact ID: `15940769108`
+- Size: 431,429 bytes
+- SHA-256: `8e83f5582b21d0eafb7f4ef320e01374a71912b572c336fc16d0d2536ad4ecaf`
 - Archive integrity: PASS
 - Manifest targets: 7
 - Archive entries: 232
@@ -117,10 +117,10 @@ Legacy PRs #26–#36 were not merged or closed automatically; they contain indep
 ### Browser QA evidence
 
 - Artifact: `flick-command-center-browser-qa`
-- Workflow run: [47540184473](https://github.com/msujoy149/flick-jailbreak/actions/runs/47540184473)
-- Artifact ID: `15940848919`
-- Size: 6,282,357 bytes
-- SHA-256: `8a6a85417a14f523fb8d53f1be6228d2b3ce6390bd57f5cb8b90299c4646f8d7`
+- Workflow run: [47541169984](https://github.com/msujoy149/flick-jailbreak/actions/runs/47541169984)
+- Artifact ID: `15941915206`
+- Size: 6,284,899 bytes
+- SHA-256: `738b49fcbfa5274bb185bf8951abfaabfd9c9a99fceddcea52090bc968ee3457`
 - Contents: 22 screenshots/reports, including `axe-accessibility-report.json`
 
 ## Owner actions required to reach LIVE VERIFIED
@@ -136,11 +136,11 @@ Muse AI and Google AI Studio must be evaluated through their documented prompt/p
 
 ## Rollback
 
-No production deployment or production database migration was performed. To roll back the finalization implementation, revert PR #47 first and then PR #46 in separate commits on `main`; do not rewrite history. Documentation-only report/changelog commits may remain for audit provenance or be reverted separately if the owner wants a full documentation rollback. Rebuild the portable artifact from the resulting rollback commit. No user data migration is required.
+No production deployment or production database migration was performed. To roll back the finalization implementation, revert PR #48 first, then PR #47, then PR #46 in separate commits on `main`; do not rewrite history. Documentation-only report/changelog commits may remain for audit provenance or be reverted separately if the owner wants a full documentation rollback. Rebuild the portable artifact from the resulting rollback commit. No user data migration is required.
 
 ## Post-merge correction record
 
-PR #47 fixed the activation alias matcher, added browser regression tests for both approved aliases, separated fixture definitions from execution evidence, enforced the ten-entry navigation contract, and clarified Dashboard package/live-import status. Post-merge Browser, Backend API, Documentation and Portable Package workflows passed. The replacement package and browser QA artifacts were downloaded and independently inspected; ZIP integrity and SHA-256 values are recorded above.
+PR #47 fixed the activation alias matcher, added browser regression tests for both approved aliases, separated fixture definitions from execution evidence, enforced the ten-entry navigation contract, and clarified Dashboard package/live-import status. PR #48 enforced the exact two-alias allowlist across all seven adapter guides, documented Codex's native `$skill` selection and `.agents/skills/` location, and clarified Claude Code's `.claude/skills/` auto-discovery without introducing a Flick slash shortcut. All five post-merge workflows passed. The latest package and browser QA artifacts were downloaded and independently inspected; ZIP integrity and SHA-256 values are recorded above.
 
 ## Final status
 
