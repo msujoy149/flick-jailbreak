@@ -100,7 +100,7 @@ test("Claude App and ChatGPT ZIP exports contain 19 valid, intact skill archives
   }
 });
 
-test("Google AI Studio prompt pack and Antigravity/Muse workspace guidance are present", async () => {
+test("Google AI Studio prompt pack and Gemini/Muse AI workspace guidance are present", async () => {
   const aiStudio = path.join(dist, "google-ai-studio");
   await access(path.join(aiStudio, "PROJECT_INSTRUCTIONS.md"));
   const prompts = (await readdir(path.join(aiStudio, "prompts"))).filter(name => name.endsWith(".md"));
