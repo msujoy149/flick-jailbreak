@@ -85,12 +85,12 @@ No automated pixel-diff baseline was available before this redesign. The current
 
 ## Post-merge activation regression
 
-Browser E2E now verifies both approved activation aliases (`@jailbreak` and `@flickjailbreak`) in separate local preview conversations. Post-merge workflow run `47540184473` passed and produced the updated 22-file evidence artifact.
+Browser E2E now verifies both approved activation aliases (`@jailbreak` and `@flickjailbreak`) in separate local preview conversations. Post-merge workflow run `47541948550` passed and produced the updated 22-file evidence artifact.
 
 
 ## Platform alias regression coverage
 
-The Application checks additionally enforce that all seven platform adapter guides contain only `@jailbreak` and `@flickjailbreak`. Codex's `$skill` selection and Claude Code's native skill discovery are documented separately; neither is added to the Flick alias allowlist. PR #48 and all five post-merge workflows passed.
+The Application checks additionally enforce that all seven platform adapter guides contain only `@jailbreak` and `@flickjailbreak`. Codex's `$skill` selection and Claude Code's native skill discovery are documented separately; neither is added to the Flick alias allowlist. PRs #48 and #49 and all five post-merge workflows passed.
 
 
 ## Post-merge package-install regression
