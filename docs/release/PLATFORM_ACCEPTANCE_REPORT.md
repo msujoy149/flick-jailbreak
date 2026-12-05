@@ -1,9 +1,9 @@
 # Seven-Platform Acceptance Report
 
-**Candidate commit with successful package integrity checks:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`  
-**Portable package workflow run:** `47540184480` — PASS
-**Main artifact:** `flick-jailbreak-portable-packages`, ID `15941365797`, 431,085 bytes  
-**SHA-256:** `aa4aecc92f195db37a673713d9fd5d0fa22378def8da48c3f605c73a3c0bfe4a`  
+**Candidate commit with successful package integrity checks:** `dda580a4af2a091928c3e79a51f5faaa303f2d13`  
+**Portable package workflow run:** `47541169911` — PASS
+**Main artifact:** `flick-jailbreak-portable-packages`, ID `15940769108`, 431,429 bytes  
+**SHA-256:** `8e83f5582b21d0eafb7f4ef320e01374a71912b572c336fc16d0d2536ad4ecaf`  
 **Documentation review date:** 2026-12-05  
 **Overall platform status:** PARTIALLY VERIFIED — all seven package layouts are generated and integrity-tested; live account import and invocation remain owner actions.
 
@@ -18,6 +18,20 @@
 | Codex | PASS — replacement artifact includes all 21 `.agents/skills/` files and canonical master profile | PASS — repository instructions and skill-folder format documented | BLOCKED — user's local Codex runtime is not connected | BLOCKED — local instruction discovery not testable here | BLOCKED — requires local host invocation |
 | Muse AI | PASS — creative/video workflow adapter and 19 specialist Markdown prompt references; two master profile aliases documented | NOT APPLICABLE — no verified native skill importer/API is claimed; manual project/task prompt pack is the supported package | BLOCKED — requires the user's Muse AI session for manual prompt testing | BLOCKED — requires the profile to be supplied to the actual task/project context | BLOCKED — requires a real script/brief in the product |
 | Google AI Studio | PASS — 19 specialist prompt references, master profile and Build-mode instructions | PASS — official Build mode GitHub import is documented; this is not a native Skills installer | BLOCKED — requires a signed-in AI Studio project and GitHub import | BLOCKED — requires the imported project context | BLOCKED — requires a live Build-mode task |
+
+## Host-native skill selection is separate from Flick aliases
+
+The platform adapters now distinguish each host's native skill-discovery mechanism from Flick's canonical conversational aliases:
+
+- ChatGPT: eligible Skills workspaces use the Skills page and native `@` skill selection; accounts without Skills use the documented Custom Instructions/Project fallback.
+- Gemini: use the host Skills picker after upload; the picker is not an additional Flick alias.
+- Claude: upload and enable custom Skills where supported; Claude can select enabled skills automatically.
+- Claude Code: discovers project skills from `.claude/skills/`; the guide does not define a Flick slash-command alias.
+- Codex: discovers project skills from `.agents/skills/` and uses native `$skill` selection. `$jailbreak` and `$flickjailbreak` are host selectors, not additional Flick aliases.
+- Muse AI: manual prompt/project context only; no native importer or API is claimed.
+- Google AI Studio: Build-mode GitHub project context; this is not a native Skills installer.
+
+No `@flick-jailbreak`, extra Flick alias or Flick slash-based activation shortcut is permitted.
 
 ## Package-level verification
 
@@ -35,8 +49,8 @@ The final candidate artifact on run `47538932495` was downloaded and independent
 - ChatGPT Skills: https://help.openai.com/en/articles/20001066-skills-in-chatgpt
 - Gemini Skills: https://support.google.com/gemini/answer/17094296
 - Claude Skills: https://support.claude.com/en/articles/12512180-use-skills-in-claude
-- Claude Code / Agent Skills: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
-- Codex / Agent Skills: https://developers.openai.com/api/docs/guides/tools-skills
+- Claude Code / Agent Skills: https://code.claude.com/docs/en/skills
+- Codex / Agent Skills: https://developers.openai.com/codex/skills
 - Google AI Studio Build mode: https://ai.google.dev/gemini-api/docs/aistudio-build-mode
 
 ## Owner actions required for final live acceptance
