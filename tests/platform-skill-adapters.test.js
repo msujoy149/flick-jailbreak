@@ -38,7 +38,7 @@ test("Claude app exports one valid ZIP per canonical skill with skill.md at arch
  const slug=(sample.id+"-"+sample.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
  const zip=await readFile(path.join(dir,slug+".zip"));
  assert.equal(zip.readUInt32LE(0),0x04034b50);
- assert.ok(zip.includes(Buffer.from(slug+"/SKILL.md")));
+ assert.ok(zip.includes(Buffer.from(slug+"/skill.md")));
  const files=await (await import("node:fs/promises")).readdir(dir);
  assert.equal(files.filter(name=>name.endsWith(".zip")).length,registry.skills.length+2);
 });
