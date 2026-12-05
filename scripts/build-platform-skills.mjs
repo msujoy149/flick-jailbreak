@@ -155,6 +155,7 @@ for(const skill of registry.skills){
  await writeFile(path.join(aiStudioPrompts,slug+".md"),prompt);
  promptIndex.push("- ["+skill.id+" — "+skill.name+"](prompts/"+slug+".md)");
 }
+await writeFile(path.join(aiStudioRoot,"FLICK_JAILBREAK_ACTIVATION.md"),makeMasterSkill("flick-jailbreak"));
 await writeFile(path.join(aiStudioRoot,"PROJECT_INSTRUCTIONS.md"),[
  "# Flick project instructions for Google AI Studio",
  "",
@@ -198,8 +199,8 @@ for(const target of portableTargets){
   const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
   const slug=safeName(skill.id+"-"+skill.name);
   if(target.id==="gemini"){await mkdir(path.join(out,"skills",slug),{recursive:true});await writeFile(path.join(out,"skills",slug,"SKILL.md"),"---\nname: "+slug+"\ndescription: "+JSON.stringify("Use for "+skill.scope.toLowerCase()+".")+"\n---\n\n"+body.trimEnd()+"\n");index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+"/SKILL.md)");}else{await writeFile(path.join(out,"skills",slug+".md"),"# "+skill.name+"\n\nSkill ID: "+skill.id+"\n\n"+body.trimEnd()+"\n");index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+".md)");}
- if(target.id==="gemini"){for(const alias of ["jailbreak","flick-jailbreak"]){const folder=path.join(out,"skills",alias);await mkdir(folder,{recursive:true});await writeFile(path.join(folder,"SKILL.md"),makeMasterSkill(alias));index.push("- [Flick master activation — "+alias+"](skills/"+alias+"/SKILL.md)");}}else{await writeFile(path.join(out,"FLICK_JAILBREAK_ACTIVATION.md"),makeMasterSkill("flick-jailbreak"));}
  }
+ if(target.id==="gemini"){for(const alias of ["jailbreak","flick-jailbreak"]){const folder=path.join(out,"skills",alias);await mkdir(folder,{recursive:true});await writeFile(path.join(folder,"SKILL.md"),makeMasterSkill(alias));index.push("- [Flick master activation — "+alias+"](skills/"+alias+"/SKILL.md)");}}else{await writeFile(path.join(out,"FLICK_JAILBREAK_ACTIVATION.md"),makeMasterSkill("flick-jailbreak"));}
  await writeFile(path.join(out,"README.md"),["# Flick Jailbreak — "+target.title+" package","","Canonical master profile, platform adapter, and all 19 baseline specialist skills.","","Install the master profile only in the host supported instruction/project surface. Add skills as project knowledge/context where supported. This is a portable prompt/knowledge package, not a native plugin installation.","","Activation aliases: @jailbreak, @flick-jailbreak, /jailbreak. They work only after the profile is loaded in the current configured context.","","## Included skills","",...index,"","Live account installation and runtime invocation are not verified by this build. Host availability, permissions and policy remain authoritative."].join("\n")+"\n");
 }
 const musePersonalRoot=path.join(root,"dist","platforms","muse-ai");
@@ -214,6 +215,7 @@ for(const skill of registry.skills){
  const slug=safeName(skill.id+"-"+skill.name);
  await writeFile(path.join(claudeRoot,"skills",slug+".md"),"# "+skill.name+"\n\nSkill ID: "+skill.id+"\n\n"+body.trimEnd()+"\n");
 }
+for(const alias of ["jailbreak","flick-jailbreak"]){await writeFile(path.join(claudeRoot,"skills",alias+".md"),makeMasterSkill(alias));}
 const aiStudioExisting=path.join(root,"dist","platforms","google-ai-studio");
 await writeFile(path.join(aiStudioExisting,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
 await writeFile(path.join(aiStudioExisting,"PLATFORM_ADAPTER.md"),await readFile(path.join(root,"platforms","GOOGLE_AI_STUDIO.md"),"utf8"));
