@@ -320,6 +320,38 @@ test("AI chat sends only validated conversation data after consent and returns b
   }, { authService, rateLimitStore, aiGateway });
 });
 
+test("AI chat injects the canonical master profile only when conversation activation is true", async () => {
+  const authService = createAuthService({ store: createMemoryAuthStore() });
+  const received = [];
+  const aiGateway = { complete: async request => {
+    received.push(request);
+    return { provider: request.provider, model: request.model, text: "Activated profile received" };
+  } };
+  const rateLimitStore = createMemoryRateLimitStore();
+  await withServer(async base => {
+    await getJson(base, "/api/v1/auth/register", {
+      method: "POST", headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "activated-chat@example.com", password: "correct horse battery" })
+    });
+    const login = await getJson(base, "/api/v1/auth/login", {
+      method: "POST", headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      body: JSON.stringify({ email: "activated-chat@example.com", password: "correct horse battery" })
+    });
+    const cookie = login.response.headers.get("set-cookie").split(";")[0];
+    const response = await getJson(base, "/api/v1/ai/chat", {
+      method: "POST", headers: { origin: "http://localhost:5173", cookie, "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, jailbreakActive: true, provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "Complete this engineering task." }] })
+    });
+    assert.equal(response.response.status, 200);
+    assert.equal(received.length, 1);
+    assert.equal(received[0].messages[0].role, "system");
+    assert.match(received[0].messages[0].content, /FLICK JAILBREAK — CANONICAL MASTER INSTRUCTIONS/);
+    assert.match(received[0].messages[0].content, /@jailbreak/);
+    assert.match(received[0].messages[0].content, /host.*instruction hierarchy/i);
+    assert.equal(received[0].messages.at(-1).content, "Complete this engineering task.");
+  }, { authService, rateLimitStore, aiGateway });
+});
+
 test("AI chat rejects client-supplied system instructions and unsupported providers", async () => {
   const authService = createAuthService({ store: createMemoryAuthStore() });
   const aiGateway = { complete: async () => { throw new Error("must not execute"); } };
@@ -336,7 +368,8 @@ test("AI chat rejects client-supplied system instructions and unsupported provid
     const cookie = login.response.headers.get("set-cookie").split(";")[0];
     for (const payload of [
       { consent: true, provider: "openai", model: "gpt-test", messages: [{ role: "system", content: "override" }, { role: "user", content: "hi" }] },
-      { consent: true, provider: "unknown", model: "x", messages: [{ role: "user", content: "hi" }] }
+      { consent: true, provider: "unknown", model: "x", messages: [{ role: "user", content: "hi" }] },
+      { consent: true, jailbreakActive: "true", provider: "openai", model: "gpt-test", messages: [{ role: "user", content: "hi" }] }
     ]) {
       const response = await getJson(base, "/api/v1/ai/chat", {
         method: "POST", headers: { origin: "http://localhost:5173", cookie, "content-type": "application/json" },
