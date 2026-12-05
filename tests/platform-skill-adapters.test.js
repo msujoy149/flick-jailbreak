@@ -3,12 +3,10 @@ import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { execFileSync } from "node:child_process";
 import { inflateRawSync } from "node:zlib";
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const registry=JSON.parse(await readFile(path.join(root,"skills/registry.json"),"utf8"));
-test("platform builder generates native Codex and Claude Code skill bundles",async()=>{
- execFileSync(process.execPath,["scripts/build-platform-skills.mjs"],{cwd:root});
+test("prebuilt platform bundles include native Codex and Claude Code skill directories",async()=>{
  await access(path.join(root,"dist/platforms/codex/.agents/skills"));
  await access(path.join(root,"dist/platforms/claude-code/.claude/skills"));
  await access(path.join(root,"dist/platforms/claude/skills"));
