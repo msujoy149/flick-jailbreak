@@ -46,7 +46,13 @@ assert.equal(await page.evaluate(() => document.activeElement.id), "main-content
 await page.locator("#global-search").click();
 assert.equal(await page.evaluate(() => document.activeElement.id), "global-search", "global search must be keyboard focusable");
 await page.locator("#global-search").fill("reset task context");
-await page.keyboard.press("Enter");
+const globalSearchState = await page.evaluate(() => ({
+  value: document.querySelector("#global-search").value,
+  commandMatch: [...document.querySelectorAll(".command-card")].some(card => card.textContent.toLowerCase().includes(document.querySelector("#global-search").value.trim().toLowerCase()))
+}));
+assert.equal(globalSearchState.commandMatch, true, "global search query must match the Reset task context command");
+await page.locator("#global-search").press("Enter");
+await page.waitForFunction(() => document.querySelector("#view-commands").classList.contains("active"));
 assert.equal(await page.locator("#view-commands").getAttribute("class").then(value => value.includes("active")), true, "global search must route to matching commands");
 assert.equal(await page.locator("#command-search").inputValue(), "reset task context");
 
