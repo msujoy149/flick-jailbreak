@@ -48,13 +48,13 @@ PR [#50](https://github.com/msujoy149/flick-jailbreak/pull/50) merged as `ff1eb2
 Post-merge CI (latest main verification):
 | Workflow | Run | Result |
 |---|---:|---|
-| Application checks | 47543968991 | PASS |
-| Backend API CI | 47543968923 | PASS |
-| Documentation checks | 47543969071 | PASS |
-| Portable skill packages | 47543968918 | PASS |
-| Browser and accessibility acceptance | 47544066025 | PASS |
+| Application checks | 47548299832 | PASS |
+| Backend API CI | 47548299678 | PASS |
+| Documentation checks | 47548299779 | PASS |
+| Portable skill packages | 47548299672 | PASS |
+| Browser and accessibility acceptance | 47548299681 | PASS |
 
-Portable artifact: ID `15942232959`, 623,064 bytes, SHA-256 `042aa51f15df2aaba1159b308afbe88cbd93e646d094274a922bebae681c48db`. The archive was downloaded and independently inspected: 341 entries, ZIP integrity PASS, all seven session starters and guides present, 19 portable specialist Markdown files per target, and no false live-verification claims.
+Portable artifact: ID `15944213047`, 622,690 bytes, SHA-256 `320a223823f43e0ca4a8c009515ef9c54964af4e7d8787be98fa55d09cc10efe`. The archive was downloaded and independently inspected: 341 entries, ZIP integrity PASS, all seven session starters and guides present, 19 portable specialist Markdown files per target (Claude additionally includes two master activation files), all seven starters contain readable Markdown line breaks, and no false live-verification claims.
 
 ## Eight core Command Center sections
 
@@ -97,7 +97,7 @@ The only supported Flick activation aliases are `@jailbreak` and `@flickjailbrea
 
 ## Browser, responsive and accessibility acceptance
 
-- Browser workflow: post-merge run `47544066025` — PASS (latest universal compatibility main run).
+- Browser workflow: post-merge run `47548299681` — PASS (latest prompt-format regression main run).
 - Viewports: 1440×900, 1280×800, 1024×768, 768×1024, 390×844 and 360×800 — PASS.
 - Core view/theme accessibility: 16 axe scans (8 views × dark/light) — 0 violations.
 - Keyboard flows: Tab/skip link, Ctrl/Cmd+K, Enter search submission, Escape/mobile navigation and reduced-motion preference — PASS.
@@ -162,7 +162,7 @@ No production deployment or production database migration was performed. To roll
 
 ## Post-merge correction record
 
-PR #47 fixed the activation alias matcher, added browser regression tests for both approved aliases, separated fixture definitions from execution evidence, enforced the ten-entry navigation contract, and clarified Dashboard package/live-import status. PR #48 enforced the exact two-alias allowlist across all seven adapter guides, documented Codex's native `$skill` selection and `.agents/skills/` location, and clarified Claude Code's `.claude/skills/` auto-discovery without introducing a Flick slash shortcut. PR #49 completed generated Codex/Claude Code installation guides with profile-file copy/merge steps and native host selection. All five post-merge workflows passed. The latest package and browser QA artifacts were downloaded and independently inspected; ZIP integrity and SHA-256 values are recorded above.
+PR #47 fixed the activation alias matcher, added browser regression tests for both approved aliases, separated fixture definitions from execution evidence, enforced the ten-entry navigation contract, and clarified Dashboard package/live-import status. PR #48 enforced the exact two-alias allowlist across all seven adapter guides, documented Codex's native `$skill` selection and `.agents/skills/` location, and clarified Claude Code's `.claude/skills/` auto-discovery without introducing a Flick slash shortcut. PR #49 completed generated Codex/Claude Code installation guides with profile-file copy/merge steps and native host selection. PR #50 added the universal Free/Go/Paid fallback across all seven platforms. A final source inspection found literal escaped newline characters in the universal compatibility section; this was corrected in `FLICK_JAILBREAK_MASTER.md`, and a regression test was added to reject escaped newlines in all seven generated session starters. The final main commit `050006b18636f21e9142cfcffc2a28d552e7777e` passed all five workflows: Application `47548299832`, Backend API `47548299678`, Documentation `47548299779`, Portable packages `47548299672`, and Browser/accessibility `47548299681`. The final package artifact was downloaded and independently inspected; ZIP integrity, seven platform starter checks, 19-skill parity and newline formatting all passed.
 
 ## Final status
 
