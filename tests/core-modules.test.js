@@ -21,6 +21,8 @@ test("command directory includes all ten original shortcut commands", () => {
 
 test("skills UI exposes portable prompt preparation and states runtime boundary", () => {
   assert.match(main, /data-use-skill/);
+  assert.match(main, /fetchCanonicalSkill/);
+  assert.match(main, /canonical specialist instructions/);
   assert.match(main, /does not yet invoke a live model or runtime skill engine/);
   assert.match(html, /60 proposals not yet implemented/);
 });
