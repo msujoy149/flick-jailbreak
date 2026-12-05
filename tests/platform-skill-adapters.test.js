@@ -30,13 +30,13 @@ test("platform manifest does not claim live verification",async()=>{
  assert.ok(manifest.targets.every(t=>t.liveVerified===false));
 });
 
-test("Claude app exports one valid ZIP per canonical skill with skill.md at archive root",async()=>{
+test("Claude app exports one valid ZIP per canonical skill with SKILL.md at archive root",async()=>{
  const dir=path.join(root,"dist/platforms/claude/zips");
  const sample=registry.skills[0];
  const slug=(sample.id+"-"+sample.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
  const zip=await readFile(path.join(dir,slug+".zip"));
  assert.equal(zip.readUInt32LE(0),0x04034b50);
- assert.ok(zip.includes(Buffer.from(slug+"/skill.md")));
+ assert.ok(zip.includes(Buffer.from(slug+"/SKILL.md")));
  const files=await (await import("node:fs/promises")).readdir(dir);
  assert.equal(files.filter(name=>name.endsWith(".zip")).length,registry.skills.length+2);
 });
