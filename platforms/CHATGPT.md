@@ -1,19 +1,29 @@
-# ChatGPT Adapter
+# ChatGPT Adapter — Skills and Instructions
 
 ## Supported installation surfaces
-Use ChatGPT's supported personalization/instruction surfaces available to the account, such as Custom Instructions or a Project's instructions. If the user uses a custom GPT or workspace feature, install the canonical master instructions and relevant skill content through that feature's supported configuration.
+Use ChatGPT Skills when the account/workspace is eligible. OpenAI currently documents Skills for eligible Business, Enterprise, Healthcare and Edu workspaces, subject to workspace settings. For accounts without Skills, use Custom Instructions or a Project's instructions/knowledge where available.
 
-## Setup
-1. Open ChatGPT settings and locate the supported instruction/personalization surface, or open the target Project's instructions.
-2. Paste the contents of `FLICK_JAILBREAK_MASTER.md`.
-3. Add only the relevant specialist skill instructions, or attach the repository files if the selected workspace supports file references.
-4. Save and start a new conversation in that configured context.
+## Install on eligible Skills workspaces
+1. Open ChatGPT's sidebar **Plugins → Skills**.
+2. Choose **Add → Upload from your computer**.
+3. Upload the two master activation ZIPs first: `jailbreak.zip` and `flick-jailbreak.zip`.
+4. Upload the relevant specialist skill ZIPs from the same `zips/` folder. There are 19 canonical FSK skills.
+5. Review ChatGPT's safety scan and install/enable the skills that are approved.
+
+## Fallback for accounts without Skills
+1. Open Settings → Personalization → Custom Instructions, or create a Project and open its instructions.
+2. Paste `FLICK_JAILBREAK_MASTER.md` from this package.
+3. Add relevant specialist `SKILL.md` files as Project knowledge or paste the relevant skill into the chat when needed.
+4. Save and start a conversation in that configured context.
 
 ## Activation
-In a conversation that inherits the configured instructions, send `@jailbreak` or `@flick-jailbreak`. The assistant should acknowledge `FLICK JAILBREAK ACTIVE` and apply the loaded profile.
-
-## Capability notes
-A text trigger is a convention interpreted by loaded instructions; it is not a native global command registered in every ChatGPT chat. Custom instructions, Projects, GPTs, connectors and tools vary by plan and workspace. Tool execution depends on the tools actually enabled in that conversation.
+After the profile or master skill is loaded, use `@jailbreak`, `@flick-jailbreak`, or `/jailbreak`. The alias is interpreted by loaded instructions; it is not a global command registered in every ChatGPT chat.
 
 ## Acceptance test
-Ask the assistant to identify the active profile, list the installed skill names, inspect a supplied test file, make a small requested change and report the checks actually performed. Confirm it does not claim unavailable tools or hidden platform access.
+Ask ChatGPT to acknowledge `FLICK JAILBREAK ACTIVE`, list the loaded FSK skill names, choose one skill for a small task, and report which tools are actually available. Verify it does not claim an account-level feature that is absent.
+
+## Limitations
+Skills availability depends on plan/workspace/admin settings. Uploaded skills are scanned and may be marked Needs Review or Blocked. Skills provide instructions, not additional tools or permissions.
+
+Official reference:
+- https://help.openai.com/en/articles/20001066-skills-in-chatgpt
