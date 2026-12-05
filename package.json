@@ -11,7 +11,8 @@
     "start:api": "NODE_ENV=production node backend/server.mjs",
     "build:skills": "node scripts/build-skills.mjs",
     "build:platforms": "node scripts/build-platform-skills.mjs",
-    "build:portable": "node scripts/build-platform-skills.mjs && node scripts/build-skills.mjs"
+    "build:portable": "node scripts/build-platform-skills.mjs && node scripts/build-skills.mjs",
+    "test:e2e": "node tests/browser/command-center.e2e.mjs"
   },
   "engines": {
     "node": ">=20"
