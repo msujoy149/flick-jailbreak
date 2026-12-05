@@ -39,23 +39,28 @@ page.on("console", message => {
 });
 await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, route => route.abort());
 await page.goto(baseURL, { waitUntil: "domcontentloaded" });
+await page.keyboard.press("Tab");
+assert.equal(await page.evaluate(() => document.activeElement.classList.contains("skip-link")), true, "first keyboard stop must be the skip link");
+await page.keyboard.press("Enter");
+assert.equal(await page.evaluate(() => document.activeElement.id), "main-content", "skip link must focus the main content");
+await page.keyboard.press("Control+k");
+assert.equal(await page.evaluate(() => document.activeElement.id), "global-search", "Ctrl+K must focus global search");
 
 async function navigate(viewId, viewportWidth) {
   if (viewportWidth <= 850) {
-    const mobileStateBefore = await page.evaluate(() => ({
-      width: window.innerWidth,
-      buttonDisplay: getComputedStyle(document.querySelector("#mobile-menu")).display,
-      buttonRect: (() => { const r = document.querySelector("#mobile-menu").getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height}; })(),
-      sidebarClass: document.querySelector("#sidebar").className
-    }));
     await page.locator("#mobile-menu").click();
     const mobileStateAfter = await page.evaluate(() => ({
       sidebarClass: document.querySelector("#sidebar").className,
       buttonExpanded: document.querySelector("#mobile-menu").getAttribute("aria-expanded")
     }));
-    console.log("Mobile navigation state:", JSON.stringify({ before: mobileStateBefore, after: mobileStateAfter }));
-    assert.match(mobileStateAfter.sidebarClass || "", /open/, `mobile menu should open the navigation drawer at ${viewportWidth}px; state=${JSON.stringify({before:mobileStateBefore,after:mobileStateAfter})}`);
-    await page.waitForTimeout(250);
+    assert.match(mobileStateAfter.sidebarClass || "", /open/, `mobile menu should open at ${viewportWidth}px`);
+    assert.equal(mobileStateAfter.buttonExpanded, "true");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#mobile-menu").getAttribute("aria-expanded"), "false");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "mobile-menu");
+    await page.locator("#mobile-menu").click();
+    assert.equal(await page.locator("#mobile-menu").getAttribute("aria-expanded"), "true");
+    await page.waitForTimeout(120);
   }
   const link = page.locator(`.primary-navigation a[data-view="${viewId}"]`);
   await link.scrollIntoViewIfNeeded();
@@ -182,6 +187,12 @@ const themeBefore = await page.locator("html").getAttribute("data-theme");
 await page.locator("#settings-theme").click();
 const themeAfter = await page.locator("html").getAttribute("data-theme");
 assert.notEqual(themeAfter, themeBefore, "theme toggle should change the theme");
+for (const [id] of coreViews) {
+  await navigate(id, 1440);
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  axeResults.push({ view: id + "-light", violations: result.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.length })) });
+  await page.screenshot({ path: path.join(artifactDir, `desktop-light-${id}.png`), fullPage: true });
+}
 
 // Static legal/about sections must be present and readable.
 await navigate("terms", 1440);
