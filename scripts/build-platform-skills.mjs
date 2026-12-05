@@ -85,6 +85,7 @@ for (const target of targets) {
  await mkdir(path.join(root,"dist","platforms",target.id),{recursive:true});
  const adapterText=await readFile(path.join(root,"platforms",target.adapter),"utf8");
  await writeFile(path.join(root,"dist","platforms",target.id,target.instructionFile),canonicalMaster+"\n\n---\n\n"+adapterText);
+  await writeFile(path.join(root,"dist","platforms",target.id,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
  await writeFile(path.join(root,"dist","platforms",target.id,"INSTALL.md"),[
   "# "+target.id+" skill bundle","","Format: "+target.format,"",
   "Copy the generated "+target.root+" directory into the target repository root. Review skills before enabling them.","",
