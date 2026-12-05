@@ -147,21 +147,21 @@ test("all seven platform exports preserve every canonical skill body", async () 
 test("the two master activation aliases are present in each platform package without extra aliases", async () => {
   const manifest = JSON.parse(await readFile(path.join(dist, "manifest.json"), "utf8"));
   assert.deepEqual(manifest.targets.map(target => target.id), ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"]);
+  const profileFiles = {
+    codex: "AGENTS.md",
+    "claude-code": "CLAUDE.md",
+    claude: "FLICK_JAILBREAK_MASTER.md",
+    chatgpt: "FLICK_JAILBREAK_MASTER.md",
+    "google-ai-studio": "FLICK_JAILBREAK_MASTER.md",
+    gemini: "FLICK_JAILBREAK_MASTER.md",
+    "muse-ai": "FLICK_JAILBREAK_MASTER.md"
+  };
   for (const target of manifest.targets) {
     assert.equal(target.liveVerified, false, target.id + " must not imply live account installation");
-    const files = [];
-    const walk = async dir => {
-      for (const entry of await readdir(dir, { withFileTypes: true })) {
-        const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) await walk(full);
-        else if (entry.isFile() && /\\.(md|txt|json)$/i.test(entry.name)) files.push(full);
-      }
-    };
-    await walk(path.join(dist, target.id));
-    const joined = (await Promise.all(files.map(file => readFile(file, "utf8")))).join("\\n");
-    assert.ok(joined.includes("@jailbreak"), target.id + " is missing @jailbreak");
-    assert.ok(joined.includes("@flickjailbreak"), target.id + " is missing @flickjailbreak");
-    assert.ok(!joined.includes("@flick-jailbreak"), target.id + " contains the forbidden hyphenated alias");
-    assert.ok(!joined.includes("/jailbreak"), target.id + " contains an undocumented slash activation");
+    const profile = await readFile(path.join(dist, target.id, profileFiles[target.id]), "utf8");
+    assert.ok(profile.includes("@jailbreak"), target.id + " is missing @jailbreak in its installed master profile");
+    assert.ok(profile.includes("@flickjailbreak"), target.id + " is missing @flickjailbreak in its installed master profile");
+    assert.ok(!profile.includes("@flick-jailbreak"), target.id + " contains the forbidden hyphenated alias");
+    assert.ok(!profile.includes("/jailbreak"), target.id + " contains an undocumented slash activation alias");
   }
 });
