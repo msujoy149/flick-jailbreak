@@ -10,7 +10,7 @@ Use repository-level `CLAUDE.md` instructions and Claude Code's documented skill
 4. Do not overwrite existing project instructions without reviewing them first.
 
 ## Activation
-Use `@jailbreak` or `@flick-jailbreak` in the active Claude Code session. The instruction profile should be loaded from `CLAUDE.md`; the phrase is a conversational activation convention, not a shell command.
+Use `@jailbreak` or `@flickjailbreak` in the active Claude Code session. The instruction profile should be loaded from `CLAUDE.md`; the phrase is a conversational activation convention, not a shell command.
 
 ## Acceptance test
 Ask Claude Code to summarize the repository instructions, identify one installed Flick skill, inspect a real file and propose/run the appropriate tests. Confirm it does not claim tests ran unless it executed them.
