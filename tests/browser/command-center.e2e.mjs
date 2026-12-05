@@ -108,6 +108,18 @@ await page.locator('.command-card[data-command="/debug"]').click();
 assert.equal(await page.locator("#view-jailbreak-prompt").getAttribute("class").then(value => value.includes("active")), true, "Command action must open the prompt workspace");
 await page.waitForFunction(() => document.querySelector("#message-list")?.textContent.toLowerCase().includes("/debug"));
 
+
+// Jailbreak aliases must be recognized as real activation markers in a local preview chat.
+for (const alias of ["@jailbreak", "@flickjailbreak"]) {
+  await page.locator("#new-chat").click();
+  await page.locator("#chat-input").fill(alias);
+  await page.locator("#chat-form button[type=submit]").click();
+  await page.waitForFunction(() => document.querySelector("#jailbreak-status")?.dataset.active === "true");
+  assert.equal(await page.locator("#jailbreak-status").getAttribute("data-active"), "true", alias + " must activate the current conversation");
+  await page.waitForFunction(() => document.querySelector("#message-list")?.textContent.includes("activated for this conversation only"));
+  assert.match(await page.locator("#message-list").textContent(), /activated for this conversation only/i);
+}
+
 const axeResults = [];
 for (const viewport of viewports) {
   await page.setViewportSize({ width: viewport.width, height: viewport.height });
