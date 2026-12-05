@@ -334,3 +334,7 @@ html[data-theme=light] .tool-card>i{color:#17654d}
 html[data-theme=light] .command-card>em{color:#5949c5}
 html[data-theme=light] .health b{color:#5f6b7b}
 html[data-theme=light] .chat-note{color:#5f6b7b}
+
+html[data-theme=light] .green-pill{color:#17654d}
+html[data-theme=light] .tool-result[data-kind=success]{color:#17654d}
+html[data-theme=light] #regex-result{color:#17654d}
