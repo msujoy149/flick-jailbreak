@@ -1,4 +1,4 @@
-import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { readFile, mkdir, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { deflateRawSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -40,6 +40,7 @@ const makeZip = entries => {
 };
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+await rm(path.join(root,"dist","platforms"),{recursive:true,force:true});
 const registry = JSON.parse(await readFile(path.join(root, "skills/registry.json"), "utf8"));
 const targets = [
  { id:"codex", root:".agents/skills", format:"agents-skills-v1" },
