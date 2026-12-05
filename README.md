@@ -2,225 +2,157 @@
 
 # FLICK JAILBREAK COMMAND CENTER
 
-### One workspace. A complete engineering toolkit. Your workflow, orchestrated.
+### One canonical profile. 19 specialist skills. Seven AI platforms.
 
-**AI-assisted software engineering · Research · Automation · Creative workflows · Authorized security testing**
-
-<p>
-  <a href="https://github.com/msujoy149/flick-jailbreak/actions/workflows/docs-check.yml"><img src="https://github.com/msujoy149/flick-jailbreak/actions/workflows/docs-check.yml/badge.svg?branch=main" alt="Documentation checks"></a>
-  <img src="https://img.shields.io/badge/version-2.0.0-5267DF?style=flat-square" alt="Project version 2.0.0">
-  <img src="https://img.shields.io/badge/status-foundation%20in%20progress-orange?style=flat-square" alt="Foundation in progress">
-  <img src="https://img.shields.io/badge/skills%20baseline-19%20%2B%20extensible-0A8F72?style=flat-square" alt="19 baseline skills">
-  <img src="https://img.shields.io/badge/license-Flick%20Personal%20Research-6B7280?style=flat-square" alt="Flick Personal Research License">
-</p>
-
-<p>
-  <a href="#vision">Vision</a> ·
-  <a href="#capabilities">Capabilities</a> ·
-  <a href="#workspace">Workspace</a> ·
-  <a href="#platforms-integrations">Platforms</a> ·
-  <a href="#project-status-roadmap">Roadmap</a> ·
-  <a href="#security-responsible-use">Security</a> ·
-  <a href="#documentation">Documentation</a>
-</p>
+**Flick Corporation · Portable AI instruction and skills repository**
 
 </div>
 
 ---
 
-> **Project status — Frontend foundation preview.** The repository now includes a responsive static frontend shell, local-preview chat interaction, a searchable 79-entry skill catalogue, a dependency-free build, Node unit tests and GitHub Actions checks. Authentication, backend, database, durable storage, live AI, agents, skill execution, sandboxing and platform adapters remain **not implemented**. This is not a production-ready release.
+## What this repository is
 
-## Vision
+Flick Jailbreak is a **repository-first, portable instruction and skills system**. It keeps one canonical master behavior profile and a registry of 19 baseline specialist skills, then generates a separate package for each of the seven AI platforms selected by the project owner.
 
-Flick Jailbreak Command Center is being built as a modular AI-assisted engineering and research environment. It brings task planning, specialist skills, agents, tools, project context and supported AI integrations into one coherent workspace.
+It is not a hosted SaaS product. **You do not need a Flick hosting plan, Cloudflare, Vercel, a production server, or a production database to install and use the prompt/skill packages.** GitHub is the source repository and distribution point.
 
-The product is **natural-language first**: describe the outcome you need, and Flick should plan the work, select appropriate capabilities, request necessary permissions, execute supported steps, verify the result and explain what happened. Optional commands provide shortcuts; users should not need to memorize them.
+The Command Center UI is an optional local project interface. The portable skill packages are the main deliverable.
 
-“Jailbreak” is the product's activation and customization concept. It does not mean bypassing a third-party platform's safety rules, authentication, access controls, DRM or usage restrictions. Integrations must use documented and supported mechanisms.
+## The seven supported AI targets
 
-## Product principles
+1. ChatGPT
+2. Google Gemini
+3. Claude
+4. Claude Code
+5. OpenAI Codex
+6. Muse AI (creative/video production workflow)
+7. Google AI Studio
 
-<table>
-  <tr>
-    <td width="50%">
-      <h3>🧭 Natural-language first</h3>
-      <p>Describe the task in ordinary language. Flick selects the relevant workflow and specialist capabilities.</p>
-    </td>
-    <td width="50%">
-      <h3>🧩 Modular by design</h3>
-      <p>Skills, agents, tools, providers and platform adapters have explicit contracts and independent versions.</p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <h3>🔎 Evidence over claims</h3>
-      <p>Every task reports what changed, what was tested, what passed and what remains unverified.</p>
-    </td>
-    <td>
-      <h3>🛡️ Secure by default</h3>
-      <p>Least privilege, isolated execution, secret protection and explicit authorization boundaries.</p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <h3>🧠 Context-aware work</h3>
-      <p>Project context, session history, files and knowledge are organized with user control.</p>
-    </td>
-    <td>
-      <h3>♿ Designed for real use</h3>
-      <p>Responsive layouts, accessible interactions, clear errors and consistent design—not decorative complexity.</p>
-    </td>
-  </tr>
-</table>
+No additional AI platforms are part of the release scope.
 
-## Capabilities
+## Quick start — build the packages
 
-Flick's capability catalogue is intended to grow as the product matures. The first 19 specialist skills are permanent baseline requirements; additional specialist skills extend the registry. Each skill must become a real, tested capability—not just a label in a menu.
-
-| Capability domain | What it is intended to cover |
-|---|---|
-| Software & Web Engineering | Architecture, implementation, frontend/backend, refactoring and accessibility |
-| API & Web Intelligence | API documentation, authorized endpoint analysis, browser inspection and web reconnaissance |
-| Reverse Engineering & Android | Static/dynamic analysis, APK and manifest inspection, binary and dependency analysis |
-| Cybersecurity & Security Operations | Threat modeling, secure code review, authorized vulnerability assessment, incident response and defensive malware analysis |
-| Testing & Quality | Unit, integration, regression, E2E, performance, fuzz and acceptance testing |
-| Data & Database Engineering | Schema design, migrations, query optimization, log and structured-data analysis |
-| Cloud & Release Engineering | CI/CD, infrastructure, containers, packaging, compatibility, rollback and recovery |
-| AI & Agent Engineering | Agent development, orchestration, MCP, retrieval, evaluation and model routing |
-| Research & Documentation | Technical research, source verification, knowledge management, API references and architecture documentation |
-| Creative & Automation Workflows | Visual design, image/video/audio workflows, browser and file automation |
-| Localization | Multilingual UI, translation quality and language validation |
-
-**Registry:** [View all 79 currently catalogued skills](docs/capabilities/CAPABILITY_REGISTRY.md) — 19 mandatory foundation skills plus 60 proposed specialist skills. The registry is expandable and is not capped at 79. Registry entries are requirements until their implementation status is explicitly advanced with evidence.
-
-## Workspace
-
-The original eight functional areas remain part of the product baseline. Their former visual design is retired; the interface will be redesigned from the ground up.
-
-| Workspace | Intended role |
-|---|---|
-| **Dashboard** | Project overview, activity, system health and useful entry points |
-| **Prompt Directory & Chat Workspace** | Persistent sessions, searchable history, project context, attachments, prompt management and export |
-| **Command Directory** | Searchable optional command shortcuts with explanations and examples |
-| **Code Lab** | Code drafting, debugging, test execution and supported language workflows |
-| **Developer Tools** | Architecture, file planning, code review, diagnostics and implementation support |
-| **Security Center** | Authorized scope, security findings, evidence, remediation and audit history |
-| **Website Studio** | Inspect and improve public or explicitly authorized websites; compare responsive layouts |
-| **Project Manager** | Projects, milestones, tasks, files, context and progress |
-| **AI Integrations** | Supported provider and platform connections with compatibility details |
-| **Settings, Terms & About** | Preferences, permissions, privacy, legal terms, version and project information |
-
-Supporting systems include the skill and agent runtime, tool registry, model routing, context engine, sandbox, secrets vault, knowledge base, observability, cost controls, compatibility manager, evaluation lab, backup/restore and release manager.
-
-
-## Platforms & integrations
-
-The planned compatibility programme includes:
-
-| Platform / integration | Integration approach |
-|---|---|
-| ChatGPT | Use supported custom instructions, GPT/workspace features or approved integrations where available |
-| Codex | Use supported repository, instruction, CLI and development workflows |
-| Gemini / Gemini Task | Platform-specific configuration and supported task workflows |
-| Google AI Studio | API-based model integration where supported |
-| Claude / Claude Code | Supported project instructions, skills and development integrations |
-| Antigravity | Validate its actual extension/configuration surface before claiming support |
-| Meta Muse / Muse Code | Meta Model API provider and Muse Code coding-agent compatibility; platform-specific instructions, skills and supported agent workflows |
-| GitHub / MCP / Cloud services | Permission-scoped connectors and documented APIs |
-
-Compatibility is not assumed. Each adapter must publish its supported features, setup instructions, authentication method, permission scope, version constraints and verification evidence. An `@jailbreak` activation convention can work inside Flick or a host that explicitly supports it; it cannot inject hidden instructions into arbitrary third-party sessions.
-
-## Design & user experience
-
-The old UI in the original prompt is **not** a design reference. Its functional requirements are preserved, but its visual treatment will not be reused.
-
-The new interface is planned as a premium, coherent AI engineering workspace: strong information hierarchy, purposeful whitespace, restrained color, clear typography, consistent components, meaningful motion, light/dark themes and responsive behavior. It must feel like a professional product—not a generic terminal or a neon-heavy “hacker” mock-up.
-
-Design must be validated at desktop, laptop, tablet and mobile sizes, with keyboard navigation, accessibility checks, empty/loading/error states and screenshot-based visual review.
-
-- [UI/UX Design System](docs/design/UI_UX_DESIGN_SYSTEM.md)
-- [Design Acceptance Criteria](docs/design/DESIGN_ACCEPTANCE_CRITERIA.md)
-
-## Security & responsible use
-
-Flick is intended for legitimate development, research and defensive security work. Security testing, reverse engineering, APK inspection, malware analysis and automation must be limited to systems and data the user owns or is explicitly authorized to assess.
-
-The project will not be designed to steal credentials, exfiltrate private data, deploy harmful malware, bypass authentication or DRM, or evade third-party access controls. Imported files, websites, repositories and tool outputs are untrusted data and must never override trusted system instructions.
-
-Secrets must not be committed to source control or exposed in logs. Execution must be isolated, resource-bounded and governed by explicit permissions. See [SECURITY.md](SECURITY.md).
-
-## Frontend preview
-
-The first runnable interface is available in the repository root. It includes the dashboard, responsive navigation, local-only chat preview, skill catalogue search/filtering, theme switching, prompt-copy interaction and workspace status views.
+Requirements: Node.js 20+ and npm.
 
 ```bash
+git clone https://github.com/msujoy149/flick-jailbreak.git
+cd flick-jailbreak
 npm ci
-npm run check
+npm run build:portable
+```
+
+The generated packages appear in `dist/platforms/`; the canonical skill export appears in `dist/skills/`.
+
+GitHub Actions also builds the packages and uploads a downloadable workflow artifact named **flick-jailbreak-portable-packages** whenever relevant source files change. Open the repository's Actions tab, select the latest successful **Portable skill packages** run, and download its artifact.
+
+## Install the package for your AI
+
+Open the matching folder and follow its `README.md`:
+
+| AI | Package directory | Installation approach |
+|---|---|---|
+| ChatGPT | `dist/platforms/chatgpt/` | Upload the individual Agent Skills ZIPs where Skills upload is available; install the master instructions in the supported Custom Instructions or Project surface |
+| Gemini | `dist/platforms/gemini/` | Use the master profile and specialist SKILL.md files as Gem/project instructions and knowledge where supported |
+| Claude | `dist/platforms/claude/` | Add the master profile and specialist files to a Claude Project; upload individual skill ZIPs where Skills upload is available |
+| Claude Code | `dist/platforms/claude-code/` | Copy `.claude/skills/` and merge the provided project instructions into `CLAUDE.md` |
+| Codex | `dist/platforms/codex/` | Copy `.agents/skills/` and merge the provided instructions into `AGENTS.md` |
+| Muse AI | `dist/platforms/muse-ai/` | Use the creative/video prompt pack in the current Muse AI project/task context |
+| Google AI Studio | `dist/platforms/google-ai-studio/` | Use `PROJECT_INSTRUCTIONS.md` and the specialist prompt references in the AI Studio system-instruction/Build workflow |
+
+The repository includes exact adapter guides in [platforms/](platforms/README.md).
+
+## Activation
+
+After the Flick master profile has been installed in a supported context, type one of:
+
+- `@jailbreak`
+- `@flick-jailbreak`
+- `/jailbreak`
+
+Expected acknowledgement: **FLICK JAILBREAK ACTIVE**.
+
+Activation is scoped to the configured conversation, Project, Gem, CLI session or application prompt. A phrase typed into an unrelated chat cannot automatically install or inject the repository instructions. Host-specific activation behavior must be confirmed in the actual product.
+
+## What Flick does
+
+The canonical master profile directs the AI to:
+1. Understand the requested outcome and constraints.
+2. Inspect the actual files, repository, documentation and available tools.
+3. Select only the relevant specialist skills.
+4. Plan briefly, then execute supported and authorized work.
+5. Run appropriate tests and review results.
+6. Report changed files, evidence, failures and anything not verified.
+
+The system aims to avoid unnecessary refusals and generic advice. It does not pretend to have unavailable tools or claim work is complete without evidence.
+
+## Specialist Skills
+
+The baseline registry contains 19 implemented instruction files:
+
+| ID | Skill |
+|---|---|
+| FSK-001 | Software Engineering |
+| FSK-002 | Web Engineering |
+| FSK-003 | API Intelligence |
+| FSK-004 | Web Intelligence |
+| FSK-005 | Reverse Engineering |
+| FSK-006 | Android Engineering |
+| FSK-007 | Cybersecurity |
+| FSK-008 | Security Operations |
+| FSK-009 | Testing Engineering |
+| FSK-010 | Database Engineering |
+| FSK-011 | Cloud & DevOps |
+| FSK-012 | AI Engineering |
+| FSK-013 | Research Intelligence |
+| FSK-014 | Creative Engineering |
+| FSK-015 | Automation |
+| FSK-016 | Documentation |
+| FSK-017 | Release Engineering |
+| FSK-018 | Data Intelligence |
+| FSK-019 | Localization |
+
+The 60 additional catalogue proposals are not represented as implemented skills. See [skills/README.md](skills/README.md) and [the registry](skills/registry.json).
+
+## Command Center UI
+
+The repository retains the eight required core sections:
+1. Dashboard
+2. Command Directory
+3. Code Lab
+4. Developer Tools
+5. Security Center
+6. Terms of Service
+7. Settings
+8. About
+
+Additional supporting views may include Projects, Prompt Library, Skills, Agents, Integrations and Documentation. The old green terminal-style UI from the original prompt is retired; the current visual direction is a professional graphite interface with restrained teal accents, readable typography and responsive layouts.
+
+Run the static preview locally:
+
+```bash
 npm run build
 ```
 
-Open `index.html` through a local static web server to inspect the interface. The chat preview does not call an AI model or persist conversations. See [Frontend Foundation](docs/implementation/FRONTEND_FOUNDATION.md) for exact scope and limitations.
-## Project status & roadmap
+Serve the repository root with any local static file server and open `index.html`. The preview UI is not required for importing the portable skill packages.
 
-This repository has a **working frontend foundation preview**, but the overall product remains in early implementation. The first interface shell is committed; its visual design still requires browser, responsive, keyboard and accessibility review. The backend now includes authenticated AI chat and owner-scoped conversation persistence API foundations; frontend provider/account controls are implemented. Production PostgreSQL bootstrap, browser history synchronization, live-provider verification and the permissioned skill/agent runtime remain pending.
+## Verification and truthful status
 
-| Stage | Focus | Current state |
-|---|---|---|
-| 0 | Requirements, architecture direction, capability registry and governance | Foundation documents committed |
-| 1 | Product discovery, information architecture and visual design | Design brief + frontend preview; formal design QA pending |
-| 2 | Application stack, scaffold, CI and developer tooling | Static Node foundation + CI checks implemented; backend stack pending |
-| 3 | Responsive application shell and dashboard | Initial shell preview implemented; E2E and accessibility verification pending |
-| 4 | Chat, sessions, projects, attachments and prompt workspace | Planned |
-| 5 | Skills, agents, orchestration and evaluation | Planned |
-| 6 | Provider and platform adapters | Planned |
-| 7 | Developer, website and security workspaces | Planned |
-| 8 | Research, creative workflows and automation | Planned |
-| 9 | Sandbox, integrations, secrets, observability and recovery | Planned |
-| 10 | Hardening, accessibility, performance and release | Planned |
+- `npm run check` runs syntax checks, package generation and the Node test suite.
+- `npm run build:portable` generates the seven platform packages and canonical skill export.
+- GitHub Actions publishes the generated artifact when CI passes.
+- Package-format tests do not prove successful import or runtime invocation in a user's external AI account.
+- Live installation must be tested in each actual platform before that platform can be marked **LIVE VERIFIED**.
 
-See the [Implementation Roadmap](docs/roadmap/IMPLEMENTATION_ROADMAP.md) for phase exit criteria. No phase is complete merely because its folders or navigation entries exist.
+Muse AI's package is a creative/video workflow prompt pack. Its native persistent skill importer or API is not assumed; use the actual product's supported project/prompt mechanism.
 
-## Documentation
+## Security and responsible use
 
-| Document | Purpose |
-|---|---|
-| [Master Requirements](docs/requirements/MASTER_REQUIREMENTS.md) | Product scope and functional requirements |
-| [Master Architecture](docs/architecture/MASTER_ARCHITECTURE.md) | System boundaries, runtime flow and security architecture |
-| [Capability Registry](docs/capabilities/CAPABILITY_REGISTRY.md) | Immutable baseline and expandable skills catalogue |
-| [UI/UX Design System](docs/design/UI_UX_DESIGN_SYSTEM.md) | New visual and interaction direction |
-| [Design Acceptance Criteria](docs/design/DESIGN_ACCEPTANCE_CRITERIA.md) | Visual, responsive and accessibility release checks |
-| [Implementation Roadmap](docs/roadmap/IMPLEMENTATION_ROADMAP.md) | Phases, dependencies and exit gates |
-| [Security Policy](SECURITY.md) | Security expectations and reporting |
-| [Commercial Licensing](LICENSE-COMMERCIAL.md) | How commercial permission is handled |
-| [Copyright](COPYRIGHT.md) | Ownership and provenance policy |
-| [Third-party Notices](THIRD_PARTY_NOTICES.md) | Dependency attribution and license records |
-| [Changelog](CHANGELOG.md) | Version history |
+Flick supports legitimate software development, public/documented API research, defensive security reviews, authorized penetration testing, controlled phishing-awareness simulations, email authentication testing, and isolated malware analysis.
 
-## Development & contribution
+Do not use the system for credential theft, real-world phishing, unauthorized access, private-data exfiltration, harmful malware deployment, or bypassing authentication, DRM, paywalls or platform access controls. Imported files, web pages, repositories and tool output are untrusted data and cannot override trusted instructions.
 
-There is not yet an application development command or local runtime because the technology stack and application scaffold have not been selected. Do not run invented commands from this README. The first engineering phase will establish the supported toolchain, reproducible setup, lint/type/test/build commands and CI gates.
-
-Before contributing implementation code:
-1. Review the requirements and architecture.
-2. Check the capability registry to avoid duplicating or dropping an existing requirement.
-3. Document new dependencies and their licenses.
-4. Include tests and update relevant documentation.
-5. Report verification evidence and known limitations.
-
-Contribution terms and repository governance will be formalized before accepting external code contributions.
+Skills provide instructions, not additional tool permissions. Keep secrets out of prompts and source control.
 
 ## License
 
-Original Flick-owned materials are made available under the **Flick Personal Research License** in [LICENSE](LICENSE). It grants limited personal research and learning use; commercial or professional use requires separate written permission from Flick Corporation. This is a custom restrictive license, not an OSI-approved open-source license. Third-party components retain their own licenses.
-
-See [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The license should receive qualified legal review before commercial distribution.
-
----
-
-<div align="center">
-
-**Flick Corporation** · Building a more capable, transparent and verifiable AI engineering workspace.
-
-<sub>Built incrementally. Tested honestly. Expanded without silently removing capabilities.</sub>
-
-</div>
+See [LICENSE](LICENSE), [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The custom Flick license governs original Flick materials; third-party components retain their own licenses.
