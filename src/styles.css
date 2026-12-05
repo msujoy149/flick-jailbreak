@@ -317,3 +317,19 @@ html[data-theme=light] .message.user .message-body{background:#eaf4f0;border-col
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .global-search{margin:0}
 .global-search button:focus-visible{position:static!important;width:auto!important;height:auto!important;clip:auto!important;margin:0!important}
+
+/* WCAG 2.2 AA light-theme text tokens: avoid pale accent text on white surfaces. */
+html[data-theme=light]{
+ --faint:#5f6b7b;
+ --primary:#5949c5;
+ --green:#17654d;
+ --amber:#805400;
+ --danger:#a12f3d;
+ --info:#235f8f;
+}
+html[data-theme=light] .eyebrow{color:#17654d}
+html[data-theme=light] .section-head a{color:#5949c5}
+html[data-theme=light] .tool-card>i{color:#17654d}
+html[data-theme=light] .command-card>em{color:#5949c5}
+html[data-theme=light] .health b{color:#5f6b7b}
+html[data-theme=light] .chat-note{color:#5f6b7b}
