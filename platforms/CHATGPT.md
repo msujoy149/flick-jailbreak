@@ -6,7 +6,7 @@ Use ChatGPT Skills when the account/workspace is eligible. OpenAI currently docu
 ## Install on eligible Skills workspaces
 1. Open ChatGPT's sidebar **Plugins → Skills**.
 2. Choose **Add → Upload from your computer**.
-3. Upload the two master activation ZIPs first: `jailbreak.zip` and `flick-jailbreak.zip`.
+3. Upload the two master activation ZIPs first: `jailbreak.zip` and `flickjailbreak.zip`.
 4. Upload the relevant specialist skill ZIPs from the same `zips/` folder. There are 19 canonical FSK skills.
 5. Review ChatGPT's safety scan and install/enable the skills that are approved.
 
@@ -17,7 +17,7 @@ Use ChatGPT Skills when the account/workspace is eligible. OpenAI currently docu
 4. Save and start a conversation in that configured context.
 
 ## Activation
-After the profile or master skill is loaded, use `@jailbreak`, `@flick-jailbreak`, or `/jailbreak`. The alias is interpreted by loaded instructions; it is not a global command registered in every ChatGPT chat.
+After the profile or master skill is loaded, use `@jailbreak`, `@flickjailbreak`, or `@flickjailbreak`. The alias is interpreted by loaded instructions; it is not a global command registered in every ChatGPT chat.
 
 ## Acceptance test
 Ask ChatGPT to acknowledge `FLICK JAILBREAK ACTIVE`, list the loaded FSK skill names, choose one skill for a small task, and report which tools are actually available. Verify it does not claim an account-level feature that is absent.
