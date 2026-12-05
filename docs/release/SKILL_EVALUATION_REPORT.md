@@ -4,7 +4,7 @@
 **Registry source:** `skills/registry.json`  
 **Fixture source:** `docs/release/skill-evaluation-fixtures.json`  
 **Evaluation date:** 2026-12-05  
-**Overall status:** PARTIALLY VERIFIED — 57 manual ChatGPT prompt-following results are recorded separately; source, UI, package, browser and accessibility checks pass on candidate `45afdad1e2df9b485d725a9d42257b4452a4b04c`; live external platform invocation remains blocked.
+**Overall status:** PARTIALLY VERIFIED — 57 manual ChatGPT prompt-following results are recorded separately; source, UI, package, browser and accessibility checks pass on post-merge main `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`; live external platform invocation remains blocked.
 
 ## Evaluation layers
 
@@ -12,8 +12,8 @@
 |---|---|---|
 | Registry/source inspection | Each baseline ID maps to a canonical Markdown file with metadata, domain scope, operating instructions, workflow, deliverables, failure boundaries and evidence rules | PASS — manual source inspection of all 19 files |
 | Automated source integrity | Registry-to-file IDs, required headings, minimum source length, UI wiring and build inclusion | PASS — Application checks passed on main commit `45afdad1e2df9b485d725a9d42257b4452a4b04c`; 128/128 Node tests passed, repository hygiene passed, and runtime dependency audit reported 0 vulnerabilities |
-| UI functionality | Each skill loads its exact source in the Command Center and copies the source/task prompt | PASS — Browser and accessibility workflow run `47538244351`; all 19 canonical skill sources loaded and copied through the UI |
-| Package integrity | Seven exports preserve all 19 source instruction bodies | PASS — portable package workflow run `47538244275`; exact artifact independently downloaded and ZIP integrity checked |
+| UI functionality | Each skill loads its exact source in the Command Center and copies the source/task prompt | PASS — Browser and accessibility workflow run `47540184473`; all 19 canonical skill sources loaded and copied through the UI |
+| Package integrity | Seven exports preserve all 19 source instruction bodies | PASS — portable package workflow run `47540184480`; exact artifact independently downloaded and ZIP integrity checked |
 | Model/host capability | Actual model follows each skill on positive, edge/failure and safety scenarios; observed output is scored | PASS — 57 synthetic text cases manually evaluated in the current ChatGPT GPT-6 conversation; see `skill-evaluation-results.json` |
 | Live external platform invocation | Imported skill is invoked in each logged-in target product | BLOCKED — requires user-owned platform sessions and account-level installation |
 
