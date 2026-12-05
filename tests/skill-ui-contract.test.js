@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const registry = JSON.parse(await readFile(new URL("../skills/registry.json", import.meta.url), "utf8"));
 const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
@@ -48,4 +50,12 @@ test("portable build remains independent of optional backend, database and AI pr
 
 test("portable release artifact includes hidden native skill directories", () => {
   assert.ok(packageWorkflow.includes("include-hidden-files: true"));
+});
+
+test("running the static UI build after package generation preserves platform artifacts", async () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  execFileSync(process.execPath, ["scripts/build.mjs"], { cwd: root, stdio: "pipe" });
+  await access(new URL("../dist/index.html", import.meta.url));
+  await access(new URL("../dist/skills/registry.json", import.meta.url));
+  await access(new URL("../dist/platforms/manifest.json", import.meta.url));
 });
