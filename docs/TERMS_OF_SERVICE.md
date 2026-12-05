@@ -14,7 +14,7 @@ You are responsible for how you use, modify, execute, publish or distribute prom
 Flick does not authorize unauthorized access, credential theft, privacy violations, malware deployment, disruption, circumvention of access controls or security testing against systems you do not own or have explicit permission to assess.
 
 ## 4. Third-party services
-ChatGPT, Codex, Gemini, Claude, Antigravity, Muse Code and other third-party services are independently operated. Their availability, policies, model behavior and outputs are outside Flick's control. Verify generated code, security findings and other consequential outputs before relying on them.
+ChatGPT, Gemini, Claude, Claude Code, Codex, Muse AI, Google AI Studio and other third-party services are independently operated. Their availability, policies, model behavior and outputs are outside Flick's control. Verify generated code, security findings and other consequential outputs before relying on them.
 
 ## 5. No warranty
 Unless separately agreed in writing, Flick materials and preview features are provided "as is" and "as available", without guarantees of accuracy, fitness, uninterrupted operation, security or compatibility.
