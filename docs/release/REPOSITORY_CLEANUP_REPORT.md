@@ -55,7 +55,23 @@ Deleting these modules would remove existing optional features and would not imp
 
 - PR #46 is the active finalization candidate and consolidates the updated UI, canonical skill workflow, evaluation fixtures, platform package checks and browser acceptance suite.
 - PR #44 has an earlier browser suite and should not be merged over the updated PR #46 implementation.
-- Legacy PRs #26–#36 contain independent or stacked memory, provider, agent, sandbox and MCP work. They were not merged or closed automatically; each needs ancestry and scope review before disposition.
+- Legacy PRs #26–#36 contain optional server-side work and form a stacked dependency chain; they are not part of the portable Command Center release. The live PR metadata was reviewed:
+
+| PR | Base / dependency | Scope | Disposition |
+|---|---|---|---|
+| #26 | `main` | Explicit opt-in saved-memory context | Optional backend backlog; not merged |
+| #27 | #26 head | pgvector semantic retrieval | Optional backend backlog; not merged |
+| #28 | #27 head | Earlier embedding backfill variant | Diverges from #30; requires reconciliation |
+| #29 | `main` | Alternate combined memory-backfill branch | Same head SHA as #30 but 50-commit main-based diff; not merged |
+| #30 | #27 head | Resumable embedding lifecycle/backfill | Same head SHA as #29; incremental stacked variant; not merged |
+| #31 | #29/#30 head | Memory governance and safety | Optional backend backlog; not merged |
+| #32 | #31 head | Provider contract tests | Optional backend backlog; not merged |
+| #33 | #32 head | Multi-agent orchestration | Optional backend backlog; not merged |
+| #34 | #33 head | Fail-closed code sandbox broker | Optional backend backlog; not merged |
+| #35 | #34 head | Adapter registry and permission-gated MCP core | Optional backend backlog; not merged |
+| #36 | #35 head | Phase 15 E2E, security and UI regression gates | Stacked on optional MCP work; not merged |
+
+PR #28 and #30 have diverged histories. PR #29 and #30 share head commit `55e0e7c4d966c752ed7ef15ee436a28f1d9fe7d2` but use different base branches, so neither should be merged blindly. These PRs remain open as optional backlog until the owner chooses to resume the hosted/server extension; merging them is not required for the portable release.
 - No branch history was rewritten and no user branch was deleted.
 
 ## Cleanup verification evidence
