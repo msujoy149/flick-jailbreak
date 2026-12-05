@@ -69,6 +69,8 @@ console.log("Global search submission diagnostics:", JSON.stringify({ globalSear
 await page.waitForFunction(() => document.querySelector("#view-commands").classList.contains("active"));
 assert.equal(await page.locator("#view-commands").getAttribute("class").then(value => value.includes("active")), true, "global search must route to matching commands");
 assert.equal(await page.locator("#command-search").inputValue(), "reset task context");
+await page.locator("#command-search").fill("");
+await page.locator("#global-search").fill("");
 
 async function navigate(viewId, viewportWidth) {
   if (viewportWidth <= 850) {
