@@ -1,7 +1,8 @@
 # Flick Jailbreak — Release Acceptance Matrix
 
-**Baseline main:** `55e1d8bbed55c904e6e4103dcac29aa77a6ba344`  
-**Status at matrix creation:** planning / not yet verified. This document does not claim any gate has passed.
+**Baseline main:** `3aececc91e6fa4fe4c62964f788b09337cee2666`  
+**Candidate commit:** `d07fbec9461b6c41d30cc5b47f16196be77d00c6`  
+**Status:** Internal acceptance gates PASS; live external platform acceptance remains BLOCKED pending owner sessions.
 
 ## Status vocabulary
 
@@ -59,13 +60,13 @@ See `SKILL_ACCEPTANCE_TESTS.md` for the 19 domain-specific evaluation targets.
 
 | Platform | Package format | Real import | Alias activation | Specialist invocation | Current status |
 |---|---|---|---|---|---|
-| ChatGPT | ZIP/Custom Instructions or Project path per current product support | required | required | required | NOT RUN |
-| Gemini | portable project/knowledge files per supported Gemini surface | required | required | required | NOT RUN |
-| Claude | skill ZIP / Project knowledge path per current support | required | required | required | NOT RUN |
-| Claude Code | `.claude/skills/` and project instruction file | required | required | required | NOT RUN |
-| Codex | `.agents/skills/` and `AGENTS.md` | required | required | required | NOT RUN |
-| Muse AI | prompt/project workflow; do not claim native skill import without evidence | required where supported | required where supported | required | NOT RUN |
-| Google AI Studio | Build/project instructions and prompt references; not a native Skills extension | required | required | required | NOT RUN |
+| ChatGPT | PASS — 19 specialist ZIPs + 2 master skill ZIPs | BLOCKED — owner account session | BLOCKED — installed profile required | BLOCKED — installed skill required | PARTIALLY VERIFIED |
+| Gemini | PASS — 19 specialist + 2 master skill folders | BLOCKED — owner account session | BLOCKED — imported skill required | BLOCKED — uploaded skill required | PARTIALLY VERIFIED |
+| Claude | PASS — 19 specialist ZIPs + 2 master skill ZIPs | BLOCKED — owner account session | BLOCKED — installed profile required | BLOCKED — installed skill required | PARTIALLY VERIFIED |
+| Claude Code | PASS — 21 `.claude/skills/` files | BLOCKED — local runtime unavailable | BLOCKED — local instruction discovery unavailable | BLOCKED — local invocation unavailable | PARTIALLY VERIFIED |
+| Codex | PASS — 21 `.agents/skills/` files | BLOCKED — local runtime unavailable | BLOCKED — local instruction discovery unavailable | BLOCKED — local invocation unavailable | PARTIALLY VERIFIED |
+| Muse AI | PASS — creative/video prompt pack | NOT APPLICABLE — no native importer claimed; manual project test BLOCKED | BLOCKED — actual project context unavailable | BLOCKED — real script task unavailable | PARTIALLY VERIFIED |
+| Google AI Studio | PASS — project prompt pack and Build instructions | BLOCKED — owner project session | BLOCKED — imported project context unavailable | BLOCKED — live Build task unavailable | PARTIALLY VERIFIED |
 
 Package-generation tests must be reported separately from live account acceptance. All seven package formats are PASS; live import/activation/invocation are BLOCKED pending owner sessions. Muse AI's native importer is NOT APPLICABLE because none is claimed; the manual project/task prompt workflow remains unverified.
 
