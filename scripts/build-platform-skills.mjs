@@ -236,7 +236,7 @@ await writeFile(path.join(root,"dist","platforms","chatgpt","README.md"),[
  "- zips/ — optional native skill upload packages",
  "",
  "Native feature availability is controlled by OpenAI and workspace administrators. Package generation does not prove account upload or runtime activation. Review uploaded skills; provider safety scanning and policies remain authoritative."
-].join("\\n")+"\\n");
+].join(NL)+NL);
 
 const aiStudioRoot=path.join(root,"dist","platforms","google-ai-studio");
 const aiStudioPrompts=path.join(aiStudioRoot,"prompts");
