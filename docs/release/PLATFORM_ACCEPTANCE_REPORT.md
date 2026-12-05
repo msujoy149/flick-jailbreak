@@ -1,9 +1,9 @@
 # Seven-Platform Acceptance Report
 
-**Candidate commit with successful package integrity checks:** `45afdad1e2df9b485d725a9d42257b4452a4b04c`  
-**Portable package workflow run:** `47538932495` — PASS
-**Main artifact:** `flick-jailbreak-portable-packages`, ID `15940397319`, 431,085 bytes  
-**SHA-256:** `db4a688f914b8d546d0489e342eee232897ded1aac2870c99935acfe4c5fa0d1`  
+**Candidate commit with successful package integrity checks:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`  
+**Portable package workflow run:** `47540184480` — PASS
+**Main artifact:** `flick-jailbreak-portable-packages`, ID `15941365797`, 431,085 bytes  
+**SHA-256:** `aa4aecc92f195db37a673713d9fd5d0fa22378def8da48c3f605c73a3c0bfe4a`  
 **Documentation review date:** 2026-12-05  
 **Overall platform status:** PARTIALLY VERIFIED — all seven package layouts are generated and integrity-tested; live account import and invocation remain owner actions.
 
