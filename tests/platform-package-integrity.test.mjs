@@ -166,3 +166,19 @@ test("the two master activation aliases are present in each platform package wit
     assert.ok(!profile.includes("/jailbreak"), target.id + " contains an undocumented slash activation alias");
   }
 });
+
+test("Codex and Claude Code portable install guides explain native discovery without adding Flick aliases", async () => {
+  const codex = await readFile(path.join(dist, "codex", "INSTALL.md"), "utf8");
+  assert.match(codex, /\.agents\/skills/);
+  assert.match(codex, /\$jailbreak/);
+  assert.match(codex, /\$flickjailbreak/);
+  assert.match(codex, /not additional Flick activation aliases/i);
+  const claude = await readFile(path.join(dist, "claude-code", "INSTALL.md"), "utf8");
+  assert.match(claude, /\.claude\/skills/);
+  assert.match(claude, /automatically/i);
+  assert.match(claude, /does not define slash-based activation shortcuts/i);
+  for (const source of [codex, claude]) {
+    const aliases = [...new Set([...source.matchAll(/@[a-z][a-z-]*/gi)].map(match => match[0].toLowerCase()))].sort();
+    assert.deepEqual(aliases, ["@flickjailbreak", "@jailbreak"]);
+  }
+});
