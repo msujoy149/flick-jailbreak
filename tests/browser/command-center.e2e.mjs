@@ -1,3 +1,4 @@
+// Finalization acceptance suite: exercised against the built production dist/ output.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
