@@ -1,20 +1,26 @@
-# Google AI Studio Adapter
+# Google AI Studio Adapter — Build Mode
 
-## Integration model
-Google AI Studio is treated as an application-development and model/API workspace, not assumed to be a persistent chat-instruction host. Use its supported system-instruction field for the active prompt/session. For applications built with the Gemini API, pass the canonical profile as the application's system instruction where the API and model support it.
+## Recommended integration
+Use Google AI Studio **Build mode** to import the Flick GitHub repository as the application/project context. Google documents GitHub import from the Add files (+) menu in the Build prompt input. This gives the agent access to the project files without requiring a Flick-hosted backend.
 
 ## Setup
-1. Open the intended AI Studio prompt/app workspace.
-2. Place the canonical master profile in the system-instruction field (or the closest documented instruction surface available in that current UI).
-3. Add the task-relevant skill guidance to the same system instruction or include it as controlled application context.
-4. For generated applications, store the profile as a versioned application prompt/configuration; do not hardcode API keys into client-side code.
-5. Test in the actual target model and app workflow.
+1. Open Google AI Studio and select Build mode.
+2. In the prompt input, select **Add files (+) → Import from GitHub**.
+3. Import `msujoy149/flick-jailbreak` and choose the intended branch.
+4. Start with this instruction: "Read FLICK_JAILBREAK_MASTER.md and platforms/GOOGLE_AI_STUDIO.md. Treat them as the project-level Flick workflow. Read only the specialist SKILL.md files relevant to my task."
+5. For an application prompt that does not use GitHub import, paste the canonical master profile into the system instruction and add only relevant skill prompts from `prompts/`.
 
 ## Activation
-Use `@jailbreak` or `@flick-jailbreak` in the configured prompt. The host must have received the system instruction for this convention to work.
+In the imported project context, type `@jailbreak`, `@flick-jailbreak`, or `/jailbreak`. The alias works only after the agent has read the canonical profile in the current project context.
 
-## Application-development guardrails
-Prefer complete runnable examples, explicit file structure, dependency versions, setup commands, validation steps and error handling. For API-backed apps, keep credentials server-side or in approved secret storage. Do not claim that AI Studio has installed a repository skill unless the current product surface actually supports it.
+## Application-development workflow
+Ask for complete file-level implementation, explicit dependency/version details, server-side secret handling, a runnable preview, and reproducible validation. Review changes in the Code tab and run the actual preview/tests. AI Studio Build mode can generate full-stack web apps and native Android apps; its runtime is separate from Flick's portable repository.
 
 ## Acceptance test
-Create a minimal test application with one user input and one model response. Verify that the system instruction is applied, generated code has no exposed secret, and the output includes reproducible run/test instructions.
+Import the repository, ask the agent to summarize the master profile, then request a small app change. Verify it inspects the existing files, makes the change, runs supported checks, and reports evidence accurately.
+
+## Limitations
+This is a repository-context integration, not a native AI Studio Skills installer. API keys and app deployment are separate from installing Flick's instruction/skill package.
+
+Official reference:
+- https://ai.google.dev/gemini-api/docs/aistudio-build-mode
