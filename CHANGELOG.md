@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 - Canonical skill reader in the Command Center with full-source display, exact source copy and complete-source task prompt preparation for all 19 baseline skills.
+- Authenticated, conversation-scoped master-profile injection: activated chats now send the canonical profile in the backend system message; inactive chats do not.
 - Command Directory search, working global search routing, skip-to-content navigation, mobile menu state and keyboard Escape handling.
 - Playwright + axe browser acceptance workflow covering all eight core sections, six viewport sizes, dark/light themes and critical journeys.
 - Machine-readable positive, edge/failure and safety fixtures plus 57 manual single-host ChatGPT GPT-6 evaluation outputs for the 19 specialist skills.
