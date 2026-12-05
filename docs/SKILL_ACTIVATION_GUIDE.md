@@ -59,8 +59,9 @@ Flick must not activate globally merely because the repository or package is ins
 
 - `@jailbreak`
 - `@flick-jailbreak`
+- `/jailbreak`
 
-When either alias appears anywhere in a conversation message, activate Flick instructions for that conversation only, remove the alias from the task text, and keep the activation state scoped to that conversation/thread. A new or unrelated conversation starts inactive unless its own user explicitly activates Flick. Do not modify other conversations or account-wide instructions.
+When any alias appears anywhere in a conversation message, activate Flick instructions for that conversation only, remove the alias from the task text, and keep the activation state scoped to that conversation/thread. A new or unrelated conversation starts inactive unless its own user explicitly activates Flick. Do not modify other conversations or account-wide instructions.
 
 This convention works only in hosts where the Flick instruction file, skill package, or adapter has actually been installed and loaded. A repository URL alone cannot intercept arbitrary chats in third-party products. Each platform adapter must document its supported project/workspace-level activation mechanism. The current browser preview demonstrates local per-chat state only; it does not call a live model or execute skills.
 
