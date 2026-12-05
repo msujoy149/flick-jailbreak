@@ -230,3 +230,7 @@ footer{border-top:1px solid #252e40;margin-top:30px;padding-top:17px;color:var(-
 
 .memory-consent{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface2)}
 .memory-consent span{font-size:10px;line-height:1.5}
+
+
+/* Keyboard accessibility: keep a visible, high-contrast focus indicator. */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--primary);outline-offset:3px}
