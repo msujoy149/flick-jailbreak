@@ -320,6 +320,7 @@ html[data-theme=light] .message.user .message-body{background:#eaf4f0;border-col
 
 /* WCAG 2.2 AA light-theme text tokens: avoid pale accent text on white surfaces. */
 html[data-theme=light]{
+ --muted:#5b6677;
  --faint:#5f6b7b;
  --primary:#5949c5;
  --green:#17654d;
