@@ -111,8 +111,8 @@ Target WCAG 2.2 AA where applicable. Automated checks are necessary but not suff
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Both activation aliases recognized in browser preview | PASS | Post-merge Browser and accessibility workflow `47540184473` |
-| Fixture definitions remain NOT RUN until executed | PASS | PR #47 regression test and passing Application checks |
+| Both activation aliases recognized in browser preview | PASS | Post-merge Browser and accessibility workflow `47541169984` |
+| Fixture definitions remain NOT RUN until executed | PASS | PR #47 regression test; post-merge Application checks `47541169873` |
 | Ten-entry primary navigation contract | PASS | PR #47 regression test and passing Application checks |
-| Seven-target portable package archive | PASS | Workflow `47540184480`, artifact `15941365797`, SHA-256 `aa4aecc92f195db37a673713d9fd5d0fa22378def8da48c3f605c73a3c0bfe4a` |
-| Platform-native skill selection documented separately from Flick aliases | PASS | PR #48 platform guides and regression test; Codex `$skill` selector and Claude Code `.claude/skills/` discovery are not Flick aliases |
+| Seven-target portable package archive | PASS | Workflow `47541169911`, artifact `15940769108`, SHA-256 `8e83f5582b21d0eafb7f4ef320e01374a71912b572c336fc16d0d2536ad4ecaf` |
+| Platform-native skill selection documented separately from Flick aliases | PASS | PR #48 platform guides and regression test; post-merge Application checks `47541169873` |
