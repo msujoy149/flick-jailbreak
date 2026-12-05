@@ -3,7 +3,7 @@
 **Baseline main:** `3aececc91e6fa4fe4c62964f788b09337cee2666`  
 **Audit date:** 2026-12-05  
 **Branch:** `feat/command-center-finalization-2026-12`  
-**Status:** PASS — automated repository, dependency and package checks passed on candidate `45afdad1e2df9b485d725a9d42257b4452a4b04c`.
+**Status:** PASS — automated repository, dependency and package checks passed on post-merge main `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`.
 
 ## Executive result
 
@@ -60,7 +60,7 @@ Deleting these modules would remove existing optional features and would not imp
 
 ## Cleanup verification evidence
 
-- Repository hygiene: PASS — 109 text files inspected; 19 canonical skills, 60 separate proposals, two approved aliases and seven platform targets verified; no detected secret patterns or forbidden production alias.
+- Repository hygiene: PASS — 111 text files inspected; 19 canonical skills, 60 separate proposals, two approved aliases and seven platform targets verified; no detected secret patterns or forbidden production alias.
 - Local Markdown link scan: PASS — no broken relative links reported.
 - Runtime dependency audit: PASS — `npm audit --omit=dev --audit-level=high`, 0 vulnerabilities.
 - Application, Backend API and Authentication suites: PASS — 128/128 tests in each workflow, 0 failures.
@@ -69,3 +69,8 @@ Deleting these modules would remove existing optional features and would not imp
 - No database, hosting or provider credentials are required for the portable build.
 
 No deployment or external live platform verification is implied by this report.
+
+
+## Post-merge correction
+
+PR #47 added a regression check for the exact ten-entry primary navigation contract, fixed activation alias matching, and corrected the skill fixture status semantics. Its Application, Backend API, Documentation and Browser CI jobs passed; post-merge package and browser workflows also passed. The portable package remains independent of hosted infrastructure.
