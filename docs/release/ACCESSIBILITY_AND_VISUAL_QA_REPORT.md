@@ -1,11 +1,11 @@
 # Browser, Responsive and Accessibility QA Report
 
-**Candidate commit:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`  
-**Workflow:** Browser and accessibility acceptance — run `47540184473`  
+**Candidate commit:** `dda580a4af2a091928c3e79a51f5faaa303f2d13`  
+**Workflow:** Browser and accessibility acceptance — run `47541169984`  
 **Result:** PASS  
-**Evidence artifact:** `flick-command-center-browser-qa`, ID `15940848919`  
-**Artifact size:** 6,282,357 bytes  
-**Artifact SHA-256:** `8a6a85417a14f523fb8d53f1be6228d2b3ce6390bd57f5cb8b90299c4646f8d7`
+**Evidence artifact:** `flick-command-center-browser-qa`, ID `15941915206`  
+**Artifact size:** 6,284,899 bytes  
+**Artifact SHA-256:** `738b49fcbfa5274bb185bf8951abfaabfd9c9a99fceddcea52090bc968ee3457`
 
 ## Browser environment
 
@@ -86,3 +86,8 @@ No automated pixel-diff baseline was available before this redesign. The current
 ## Post-merge activation regression
 
 Browser E2E now verifies both approved activation aliases (`@jailbreak` and `@flickjailbreak`) in separate local preview conversations. Post-merge workflow run `47540184473` passed and produced the updated 22-file evidence artifact.
+
+
+## Platform alias regression coverage
+
+The Application checks additionally enforce that all seven platform adapter guides contain only `@jailbreak` and `@flickjailbreak`. Codex's `$skill` selection and Claude Code's native skill discovery are documented separately; neither is added to the Flick alias allowlist. PR #48 and all five post-merge workflows passed.
