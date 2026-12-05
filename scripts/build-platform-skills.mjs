@@ -1,4 +1,4 @@
-import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { readFile, mkdir, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { deflateRawSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -40,27 +40,17 @@ const makeZip = entries => {
 };
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+await rm(path.join(root,"dist","platforms"),{recursive:true,force:true});
 const registry = JSON.parse(await readFile(path.join(root, "skills/registry.json"), "utf8"));
 const targets = [
  { id:"codex", root:".agents/skills", format:"agents-skills-v1" },
- { id:"claude-code", root:".claude/skills", format:"claude-agent-skills-v1" },
- { id:"muse-code", root:".agents/skills", format:"agents-skills-v1" },
- { id:"gemini-cli", root:".gemini/skills", format:"gemini-cli-agent-skills-v1" },
- { id:"gemini-app", root:"skills", format:"gemini-app-skills-md" },
- { id:"antigravity", root:".agents/skills", format:"antigravity-agent-skills-v1" }
+ { id:"claude-code", root:".claude/skills", format:"claude-agent-skills-v1" }
 ];
 const safeName = value => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const quote = value => JSON.stringify(value);
 const built=[];
-const antigravityRules=await readFile(path.join(root,"platforms/antigravity/AGENTS.md"),"utf8");
-const museCodeRules=await readFile(path.join(root,"platforms/muse-code/AGENTS.md"),"utf8");
 for (const target of targets) {
  const outRoot=path.join(root,"dist","platforms",target.id,target.root);
- if(target.id==="antigravity" || target.id==="muse-code") {
-  await mkdir(path.join(root,"dist","platforms",target.id),{recursive:true});
-  const workspaceRules=target.id==="muse-code"?museCodeRules:antigravityRules;
-  await writeFile(path.join(root,"dist","platforms",target.id,"AGENTS.md"),workspaceRules);
- }
  for (const skill of registry.skills) {
   const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
   const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
@@ -80,15 +70,15 @@ for (const target of targets) {
  ].join("\n")+"\n");
 }
 
-const claudeAppRoot=path.join(root,"dist","platforms","claude-app");
+const claudeAppRoot=path.join(root,"dist","platforms","claude");
 const claudeZipRoot=path.join(claudeAppRoot,"zips");
 await mkdir(claudeZipRoot,{recursive:true});
 const claudeReadme=[
- "# Claude Skills upload package",
+ "# Claude project knowledge and Skills upload package",
  "",
- "Each ZIP in zips/ is one independently uploadable Claude custom skill. Upload from Claude > Customize > Skills > Create skill > Upload a skill. Enable code execution and file creation where required by your plan or organization.",
+ "Each ZIP in zips/ is one independently uploadable Claude custom skill. Upload from Claude > Customize > Skills > Create skill > Upload a skill. The parent directory also contains the canonical project profile and 19 specialist knowledge files for a Claude Project.",
  "",
- "Each archive contains exactly one root skill folder with a lowercase skill.md and required YAML name/description metadata. Review and enable skills individually; upload availability and organization policy are controlled by Anthropic.",
+ "Each archive contains exactly one root skill folder with an uppercase SKILL.md and required YAML name/description metadata. Review and enable skills individually; upload availability and organization policy are controlled by Anthropic.",
  "",
  "This export is packaging-verified only. It does not prove upload or runtime invocation."
 ].join("\n")+"\n";
@@ -98,7 +88,7 @@ for(const skill of registry.skills){
  const slug=safeName(skill.id+"-"+skill.name);
  const description=("Use for "+skill.scope.toLowerCase()+". Activate when the user requests work in this specialist area.").slice(0,200);
  const skillText=["---","name: "+slug,"description: "+quote(description),"---","",body.trimEnd(),""].join("\n");
- const zip=makeZip([[slug+"/skill.md",skillText]]);
+ const zip=makeZip([[slug+"/SKILL.md",skillText]]);
  await writeFile(path.join(claudeZipRoot,slug+".zip"),zip);
 }
 await writeFile(path.join(claudeAppRoot,"README.md"),claudeReadme);
@@ -165,7 +155,42 @@ await writeFile(path.join(aiStudioRoot,"README.md"),[
  ""
 ].join("\n"));
 
-const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude-app",format:"anthropic-custom-skill-zip",output:"dist/platforms/claude-app/zips",support:"package-generated",liveVerified:false},{id:"chatgpt",format:"openai-agent-skill-zip",output:"dist/platforms/chatgpt/zips",support:"package-generated",liveVerified:false},{id:"google-ai-studio",format:"google-ai-studio-prompt-pack",output:"dist/platforms/google-ai-studio",support:"reference-pack-generated",liveVerified:false}]};
+const portableTargets = [
+ {id:"gemini", adapter:"GEMINI.md", title:"Gemini"},
+ {id:"muse-ai", adapter:"MUSE_AI.md", title:"Muse AI"}
+];
+const canonicalMaster=await readFile(path.join(root,"FLICK_JAILBREAK_MASTER.md"),"utf8");
+for(const target of portableTargets){
+ const adapterText=await readFile(path.join(root,"platforms",target.adapter),"utf8");
+ const out=path.join(root,"dist","platforms",target.id);
+ await mkdir(path.join(out,"skills"),{recursive:true});
+ await writeFile(path.join(out,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
+ await writeFile(path.join(out,"PLATFORM_ADAPTER.md"),adapterText);
+ const index=[];
+ for(const skill of registry.skills){
+  const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
+  const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
+  const slug=safeName(skill.id+"-"+skill.name);
+  if(target.id==="gemini"){await mkdir(path.join(out,"skills",slug),{recursive:true});await writeFile(path.join(out,"skills",slug,"SKILL.md"),"---\nname: "+slug+"\ndescription: "+JSON.stringify("Use for "+skill.scope.toLowerCase()+".")+"\n---\n\n"+body.trimEnd()+"\n");index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+"/SKILL.md)");}else{await writeFile(path.join(out,"skills",slug+".md"),"# "+skill.name+"\n\nSkill ID: "+skill.id+"\n\n"+body.trimEnd()+"\n");index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+".md)");}
+ }
+ await writeFile(path.join(out,"README.md"),["# Flick Jailbreak — "+target.title+" package","","Canonical master profile, platform adapter, and all 19 baseline specialist skills.","","Install the master profile only in the host supported instruction/project surface. Add skills as project knowledge/context where supported. This is a portable prompt/knowledge package, not a native plugin installation.","","Activation aliases: @jailbreak, @flick-jailbreak, /jailbreak. They work only after the profile is loaded in the current configured context.","","## Included skills","",...index,"","Live account installation and runtime invocation are not verified by this build. Host availability, permissions and policy remain authoritative."].join("\n")+"\n");
+}
+const musePersonalRoot=path.join(root,"dist","platforms","muse-ai");
+await writeFile(path.join(musePersonalRoot,"MUSE_AI_WORKFLOW.md"),await readFile(path.join(root,"platforms","MUSE_AI.md"),"utf8"));
+const claudeRoot=path.join(root,"dist","platforms","claude");
+await mkdir(path.join(claudeRoot,"skills"),{recursive:true});
+await writeFile(path.join(claudeRoot,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
+await writeFile(path.join(claudeRoot,"PLATFORM_ADAPTER.md"),await readFile(path.join(root,"platforms","CLAUDE.md"),"utf8"));
+for(const skill of registry.skills){
+ const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
+ const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
+ const slug=safeName(skill.id+"-"+skill.name);
+ await writeFile(path.join(claudeRoot,"skills",slug+".md"),"# "+skill.name+"\n\nSkill ID: "+skill.id+"\n\n"+body.trimEnd()+"\n");
+}
+const aiStudioExisting=path.join(root,"dist","platforms","google-ai-studio");
+await writeFile(path.join(aiStudioExisting,"FLICK_JAILBREAK_MASTER.md"),canonicalMaster);
+await writeFile(path.join(aiStudioExisting,"PLATFORM_ADAPTER.md"),await readFile(path.join(root,"platforms","GOOGLE_AI_STUDIO.md"),"utf8"));
+const manifest={schemaVersion:1,canonicalRegistry:"skills/registry.json",generatedAtBuild:true,targets:[...targets.map(t=>({id:t.id,format:t.format,output:"dist/platforms/"+t.id+"/"+t.root,support:"package-generated",liveVerified:false})),{id:"claude",format:"anthropic-project-knowledge-and-skill-zips",output:"dist/platforms/claude",support:"package-generated",liveVerified:false},{id:"chatgpt",format:"openai-agent-skill-zip",output:"dist/platforms/chatgpt/zips",support:"package-generated",liveVerified:false},{id:"google-ai-studio",format:"google-ai-studio-prompt-pack",output:"dist/platforms/google-ai-studio",support:"reference-pack-generated",liveVerified:false},...portableTargets.map(t=>({id:t.id,format:"portable-master-and-specialist-knowledge-pack",output:"dist/platforms/"+t.id,support:"reference-pack-generated",liveVerified:false}))]};
 await mkdir(path.join(root,"dist","platforms"),{recursive:true});
 await writeFile(path.join(root,"dist","platforms","manifest.json"),JSON.stringify(manifest,null,2)+"\n");
-console.log("Generated "+built.length+" platform skill files across "+targets.length+" targets and "+registry.skills.length+" Claude plus "+registry.skills.length+" ChatGPT upload ZIPs.");
+console.log("Generated "+built.length+" native skill files for Codex and Claude Code, plus portable packages for Gemini, Claude, Muse AI, ChatGPT and Google AI Studio.");

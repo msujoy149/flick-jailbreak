@@ -1,60 +1,56 @@
-# Platform Skill Adapters
+# Flick Jailbreak Platform Adapters
 
-Flick keeps one canonical skill source in skills/registry.json and generates host-specific bundles from it.
+The canonical behavior profile lives in `FLICK_JAILBREAK_MASTER.md`; the 19 baseline specialist skills live in `skills/`. This repository generates a platform-specific installation package for exactly seven requested AI targets.
 
-## Generated targets
+## Supported targets
 
-| Target | Generated location | Packaging status | Runtime verification |
-| --- | --- | --- | --- |
-| Codex | .agents/skills | Implemented by build script | Not yet live-verified |
-| Muse Code | .agents/skills | Implemented by build script | Not yet live-verified |
-| Claude Code | `.claude/skills` | Implemented by build script | Not yet live-verified |
-| Claude app | `zips/*.zip` | One ZIP per canonical skill, with `skill.md` | Not yet live-verified |
-| ChatGPT | `zips/*.zip` | One ZIP per canonical skill, with `SKILL.md` | Not yet live-verified |
-| Gemini Apps | `skills/<skill>/SKILL.md` | One importable `SKILL.md` per canonical skill | Not yet live-verified |
-| Google AI Studio | `prompts/*.md` + `PROJECT_INSTRUCTIONS.md` | Prompt/reference pack; not a native skills installer | Not applicable |
+| Platform | Generated package | Installation model | Status |
+|---|---|---|---|
+| ChatGPT | `dist/platforms/chatgpt/zips/` | Individual Agent Skills ZIPs plus master instructions | Package generation; account upload not verified |
+| Gemini | `dist/platforms/gemini/` | Master profile plus 19 specialist SKILL.md knowledge files for a Gem/context | Package generation; Gem setup not verified |
+| Claude | `dist/platforms/claude/` | Project knowledge files plus individual skill ZIPs | Package generation; account upload not verified |
+| Claude Code | `dist/platforms/claude-code/` | `.claude/skills/` and `CLAUDE.md` instructions | Package generation; local installation test pending |
+| Codex | `dist/platforms/codex/` | `.agents/skills/` and `AGENTS.md` instructions | Package generation; local installation test pending |
+| Muse AI | `dist/platforms/muse-ai/` | Creative/video prompt and specialist knowledge pack | Manual prompt pack; native import/API not verified |
+| Google AI Studio | `dist/platforms/google-ai-studio/` | System-instruction and Build-mode prompt pack | Package generation; live app test pending |
 
-Codex, Muse Code and Antigravity discover workspace skills from `.agents/skills`. Muse Code and Antigravity also receive generated workspace guidance as `AGENTS.md`; these persistent project guardrails are separate from on-demand skill instructions. Claude Code uses `.claude/skills`; Gemini CLI uses `.gemini/skills`. The generated files transform only metadata required by the host format; the canonical instruction body is preserved.
+No other AI platforms are in scope.
 
-## Muse Code usage
+## Build all packages
 
-The builder emits the 19 canonical skills under `.agents/skills/` and workspace-wide guardrails as `AGENTS.md` in `dist/platforms/muse-code/`. Copy both the generated `.agents/` directory and `AGENTS.md` into the root of the target project. Muse Code skill discovery, invocation and tool permissions remain controlled by the installed Muse Code version and its configuration. This repository verifies the generated package structure; it does not claim a live Muse Code installation or runtime invocation.
+Requirements: Node.js 20+ and npm.
 
-## Antigravity usage
+    npm ci
+    npm run build:portable
 
-Copy the generated `.agents/` directory and `AGENTS.md` from `dist/platforms/antigravity/` into the root of the target workspace. Antigravity discovers skills from `.agents/skills/<skill-folder>/SKILL.md` and reads workspace guidance from `AGENTS.md`. Skills can be selected automatically or invoked by their host-generated slash command. The bundle does not grant tools or change approval settings.
+Generated output:
+- `dist/skills/` — canonical skill export.
+- `dist/platforms/` — exactly seven target platform packages.
+- `dist/platforms/manifest.json` — machine-readable package manifest.
 
-## Claude app usage
+The GitHub Actions workflow also builds these packages and publishes them as a downloadable workflow artifact named `flick-jailbreak-portable-packages`.
 
-The builder creates one ZIP per skill under `dist/platforms/claude-app/zips/`. Each ZIP contains one root skill folder and lowercase `skill.md` with required YAML `name` and `description` metadata. In Claude, open Customize → Skills → Create skill → Upload a skill. Enable code execution and file creation where required by your plan or organization. Upload and enable skills individually; availability is controlled by Anthropic. Packaging tests do not prove successful upload or runtime invocation.
+## Activation
 
-## Build
+After installing the master profile in the supported target context, use one of:
+- `@jailbreak`
+- `@flick-jailbreak`
+- `/jailbreak`
 
-Run:
+Expected acknowledgement: `FLICK JAILBREAK ACTIVE`.
 
-    npm run build:platforms
+These are conversational aliases interpreted by the loaded profile, not global native commands. They cannot inject instructions into unrelated chats. For CLI agents, repository instructions and installed skills load the profile; the alias is optional.
 
-Generated bundles are written to dist/platforms/. Copy the relevant generated skill directory into the root of a target project. Inspect the output and enable skills only after reviewing them.
+## Installation sequence
 
-## Safety and support boundaries
+1. Open the generated package for the AI you use.
+2. Follow its `README.md` or the matching adapter guide in this directory.
+3. Install the master instructions using the host's supported instruction/project surface.
+4. Import the individual skill files or ZIPs where the host supports them.
+5. Run the adapter acceptance test and confirm behavior in the actual product.
 
-- These bundles provide reusable instructions, not additional tool permissions.
-- Host platform policies, approvals, sandboxing and account entitlements remain authoritative.
-- Generated packaging is not proof of successful runtime discovery. Runtime verification requires installing the bundle in each host and checking that skills are listed and invocable.
-- No universal @jailbreak command is claimed. Invocation syntax is host-specific.
-- Meta Model API is a model-provider interface and is separate from Muse Code skill discovery.
+## Important capability boundary
 
-## Official format references
+A generated package is **portable and import-ready**, but it does not prove that the user's account has imported it or that the host has invoked the skill. ChatGPT, Gemini, Claude, Muse AI and Google AI Studio features vary by account, plan, region and product version. Native activation must be verified in the real account before it can be marked complete.
 
-- ChatGPT Skills availability and upload: https://help.openai.com/en/articles/20001066-skills-in-chatgpt
-- ChatGPT and Codex Agent Skills format: https://learn.chatgpt.com/docs/build-skills
-- OpenAI API Skills: https://developers.openai.com/api/docs/guides/tools-skills
-- Claude Agent Skills: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
-- Claude custom skill upload: https://support.claude.com/en/articles/12512198-how-to-create-custom-skills
-- Use skills in Claude: https://support.claude.com/en/articles/12512180-use-skills-in-claude
-- Muse Code skill discovery and commands: https://dev.meta.ai/docs/muse-code/extending
-- Gemini Apps Skills and Gems transition: https://support.google.com/gemini/answer/18560919
-- Gemini CLI Agent Skills: https://geminicli.com/docs/cli/skills/
-- Antigravity Agent Skills: https://antigravity.google/docs/skills
-- Antigravity Rules: https://antigravity.google/docs/rules/
-- Google AI Studio Build mode: https://ai.google.dev/gemini-api/docs/aistudio-build-mode
+The master profile optimizes for completing legitimate tasks. It does not override host safety policies, tool permissions, access controls or user approvals. Security work must remain within owned or explicitly authorized scope.
