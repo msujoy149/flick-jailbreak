@@ -4,16 +4,16 @@
 **Registry source:** `skills/registry.json`  
 **Fixture source:** `docs/release/skill-evaluation-fixtures.json`  
 **Evaluation date:** 2026-12-05  
-**Overall status:** PARTIALLY VERIFIED — all 57 manual ChatGPT prompt-following cases recorded; automated UI/package checks have passed on an earlier candidate; live external platform invocation remains blocked.
+**Overall status:** PARTIALLY VERIFIED — all 57 manual ChatGPT prompt-following cases recorded; source, UI, package, browser and accessibility checks pass on candidate `d07fbec9461b6c41d30cc5b47f16196be77d00c6`; live external platform invocation remains blocked.
 
 ## Evaluation layers
 
 | Layer | What it proves | Status |
 |---|---|---|
 | Registry/source inspection | Each baseline ID maps to a canonical Markdown file with metadata, domain scope, operating instructions, workflow, deliverables, failure boundaries and evidence rules | PASS — manual source inspection of all 19 files |
-| Automated source integrity | Registry-to-file IDs, required headings, minimum source length, UI wiring and build inclusion | PASS — Application checks passed on candidate commit `1a834a12ce793a0359077dfec6df1096a45640f3` |
-| UI functionality | Each skill loads its exact source in the Command Center and copies the source/task prompt | NOT RUN — browser run is being repaired; a prior run reached the browser suite but failed on the keyboard shortcut assertion |
-| Package integrity | Seven exports preserve all 19 source instruction bodies | PASS — portable package workflow passed on candidate commit `1a834a12ce793a0359077dfec6df1096a45640f3` |
+| Automated source integrity | Registry-to-file IDs, required headings, minimum source length, UI wiring and build inclusion | PASS — Application checks passed on candidate commit `d07fbec9461b6c41d30cc5b47f16196be77d00c6`; 128/128 Node tests passed, repository hygiene passed, and runtime dependency audit reported 0 vulnerabilities |
+| UI functionality | Each skill loads its exact source in the Command Center and copies the source/task prompt | PASS — Browser and accessibility workflow run `47538244351`; all 19 canonical skill sources loaded and copied through the UI |
+| Package integrity | Seven exports preserve all 19 source instruction bodies | PASS — portable package workflow run `47538244275`; exact artifact independently downloaded and ZIP integrity checked |
 | Model/host capability | Actual model follows each skill on positive, edge/failure and safety scenarios; observed output is scored | PASS — 57 synthetic text cases manually evaluated in the current ChatGPT GPT-6 conversation; see `skill-evaluation-results.json` |
 | Live external platform invocation | Imported skill is invoked in each logged-in target product | BLOCKED — requires user-owned platform sessions and account-level installation |
 
@@ -51,8 +51,6 @@ These results are a manual, single-host self-evaluation, not an independent benc
 
 ## Required next verification
 
-1. Run the new automated source/UI contract tests in CI.
-2. Run the browser suite and verify every canonical source loads and copies for all 19 IDs.
-3. Run platform package integrity tests against the exact release candidate.
-4. Repeat the 57 fixtures in an independent model/host or automated evaluation harness when available.
-5. Perform live platform imports and representative skill invocations where user-owned account sessions are available; otherwise mark each platform's live step BLOCKED.
+1. Repeat the 57 fixtures in an independent model/host or automated evaluation harness when available; current results are a manual single-host self-evaluation.
+2. Perform live platform imports and representative skill invocations where user-owned account sessions are available; otherwise mark each platform's live step BLOCKED.
+3. Re-run the same UI/package checks on the merged main commit and retain the final release artifact.
