@@ -16,7 +16,7 @@ Flick Jailbreak is a **repository-first, portable instruction and skills system*
 
 It is not a hosted SaaS product. **You do not need a Flick hosting plan, Cloudflare, Vercel, a production server, or a production database to install and use the prompt/skill packages.** GitHub is the source repository and distribution point.
 
-The Command Center UI is an optional local project interface. The portable skill packages are the main deliverable.
+The Command Center UI is an optional local project interface. It reads the canonical 19 skill files and prepares full-source task prompts; it does not invoke a model or execute tools by itself. The portable skill packages are the main deliverable.
 
 ## Platforms & integrations
 
@@ -126,13 +126,13 @@ The repository retains the eight required core sections:
 
 Additional supporting views may include Projects, Prompt Library, Skills, Agents, Integrations and Documentation. The old green terminal-style UI from the original prompt is retired; the current visual direction is a professional graphite interface with restrained teal accents, readable typography and responsive layouts.
 
-Run the static preview locally:
+Build the static Command Center locally:
 
 ```bash
 npm run build
 ```
 
-Serve the repository root with any local static file server and open `index.html`. The preview UI is not required for importing the portable skill packages.
+Serve the generated `dist/` directory with any local static file server and open `index.html`. The build includes `dist/skills/`, which supplies the canonical instruction text used by the skill detail reader. You can also serve the repository root for development. The preview UI is not required for importing the portable skill packages.
 
 
 ## Design & user experience
