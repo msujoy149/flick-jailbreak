@@ -2,8 +2,9 @@
 
 **Product:** Flick Jailbreak Command Center  
 **Release candidate version:** 2.1.0  
-**Final main commit:** `45afdad1e2df9b485d725a9d42257b4452a4b04c`  
+**Product merge commit:** `45afdad1e2df9b485d725a9d42257b4452a4b04c`  
 **Finalization PR:** [#46 — merged](https://github.com/msujoy149/flick-jailbreak/pull/46)  
+**Final documentation sync:** `17edb97c834484932d0d14fa4f701fde2d3e96cd`  
 **Acceptance date:** 2026-12-05  
 **Overall status:** PARTIALLY VERIFIED
 
