@@ -1,0 +1,486 @@
+{
+  "schemaVersion": 1,
+  "proposalPolicy": "Unimplemented catalogue ideas only. These entries are not specialist skill packages and must never be presented as implemented.",
+  "skills": [
+    {
+      "id": "FSK-020",
+      "name": "System Architecture Engineering",
+      "scope": "Complex system architecture",
+      "category": "Architecture",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-021",
+      "name": "Distributed Systems Engineering",
+      "scope": "Distributed application design",
+      "category": "Architecture",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-022",
+      "name": "Microservices Engineering",
+      "scope": "Service boundaries and operations",
+      "category": "Architecture",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-023",
+      "name": "API Architecture Design",
+      "scope": "API structure and contracts",
+      "category": "Engineering",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-024",
+      "name": "Design Patterns Engineering",
+      "scope": "Reusable design patterns",
+      "category": "Engineering",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-025",
+      "name": "Legacy Code Modernization",
+      "scope": "Safe modernization",
+      "category": "Engineering",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-026",
+      "name": "Code Migration Engineering",
+      "scope": "Language and framework migration",
+      "category": "Engineering",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-027",
+      "name": "Software Maintainability",
+      "scope": "Long-term maintainability",
+      "category": "Engineering",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-028",
+      "name": "Progressive Web Apps",
+      "scope": "PWA architecture and validation",
+      "category": "Web",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-029",
+      "name": "Cross-Platform Development",
+      "scope": "Cross-platform applications",
+      "category": "Engineering",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-030",
+      "name": "Desktop Application Engineering",
+      "scope": "Desktop application development",
+      "category": "Engineering",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-031",
+      "name": "Mobile Application Engineering",
+      "scope": "Mobile application development",
+      "category": "Engineering",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-032",
+      "name": "UI Component Systems",
+      "scope": "Reusable interface components",
+      "category": "Design",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-033",
+      "name": "Design System Engineering",
+      "scope": "Design tokens and standards",
+      "category": "Design",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-034",
+      "name": "Web Performance Engineering",
+      "scope": "Web performance optimization",
+      "category": "Quality",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-035",
+      "name": "Browser Compatibility Engineering",
+      "scope": "Browser matrix validation",
+      "category": "Quality",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-036",
+      "name": "HTTP Protocol Analysis",
+      "scope": "HTTP behavior and diagnostics",
+      "category": "API",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-037",
+      "name": "WebSocket Engineering",
+      "scope": "Real-time communication",
+      "category": "API",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-038",
+      "name": "GraphQL Engineering",
+      "scope": "GraphQL services and clients",
+      "category": "API",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-039",
+      "name": "gRPC Engineering",
+      "scope": "RPC contracts and services",
+      "category": "API",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-040",
+      "name": "OAuth & Identity Engineering",
+      "scope": "Identity and authorization flows",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-041",
+      "name": "API Gateway Engineering",
+      "scope": "Routing and gateway policy",
+      "category": "API",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-042",
+      "name": "API Contract Testing",
+      "scope": "Consumer and provider contracts",
+      "category": "Quality",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-043",
+      "name": "Webhook Engineering",
+      "scope": "Reliable event delivery",
+      "category": "API",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-044",
+      "name": "Penetration Testing Engineering",
+      "scope": "Authorized penetration tests",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-045",
+      "name": "Web Application Security",
+      "scope": "Web application security assessment",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-046",
+      "name": "Network Security Engineering",
+      "scope": "Defensive network security",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-047",
+      "name": "Cloud Security Engineering",
+      "scope": "Cloud configuration security",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-048",
+      "name": "Identity & Access Security",
+      "scope": "IAM review",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-049",
+      "name": "Application Security Testing",
+      "scope": "SAST, DAST and IAST",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-050",
+      "name": "Security Architecture",
+      "scope": "Secure system design",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-051",
+      "name": "Vulnerability Management",
+      "scope": "Triage and remediation",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-052",
+      "name": "Binary Analysis Engineering",
+      "scope": "Authorized binary analysis",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-053",
+      "name": "Firmware Analysis",
+      "scope": "Authorized firmware research",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-054",
+      "name": "Protocol Reverse Engineering",
+      "scope": "Authorized protocol analysis",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-055",
+      "name": "Application Behavior Analysis",
+      "scope": "Runtime and application behavior",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-056",
+      "name": "Runtime Instrumentation",
+      "scope": "Authorized instrumentation",
+      "category": "Security",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-057",
+      "name": "Software Compatibility Analysis",
+      "scope": "Compatibility analysis",
+      "category": "Quality",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-058",
+      "name": "Digital Artifact Analysis",
+      "scope": "Digital artifact inspection",
+      "category": "Research",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-059",
+      "name": "Software Reimplementation",
+      "scope": "Clean-room reimplementation",
+      "category": "Engineering",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-060",
+      "name": "Property-Based Testing",
+      "scope": "Property validation",
+      "category": "Quality",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-061",
+      "name": "Mutation Testing",
+      "scope": "Test suite effectiveness",
+      "category": "Quality",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-062",
+      "name": "Fuzz Testing",
+      "scope": "Robustness and parser testing",
+      "category": "Quality",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-063",
+      "name": "Chaos Engineering",
+      "scope": "Resilience experiments",
+      "category": "Operations",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-064",
+      "name": "Load & Stress Testing",
+      "scope": "Capacity validation",
+      "category": "Quality",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-065",
+      "name": "Reliability Engineering",
+      "scope": "Reliability measurement",
+      "category": "Operations",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-066",
+      "name": "Test Environment Engineering",
+      "scope": "Reproducible test systems",
+      "category": "Quality",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-067",
+      "name": "Release Acceptance Testing",
+      "scope": "Release readiness",
+      "category": "Quality",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-068",
+      "name": "LLM Application Engineering",
+      "scope": "LLM-powered applications",
+      "category": "AI",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-069",
+      "name": "Prompt Evaluation Engineering",
+      "scope": "Prompt quality evaluation",
+      "category": "AI",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-070",
+      "name": "Retrieval-Augmented Generation",
+      "scope": "RAG systems",
+      "category": "AI",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-071",
+      "name": "Vector Database Engineering",
+      "scope": "Semantic retrieval stores",
+      "category": "Data",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-072",
+      "name": "AI Agent Evaluation",
+      "scope": "Agent reliability evaluation",
+      "category": "AI",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-073",
+      "name": "Agent Memory Engineering",
+      "scope": "Persistent agent context",
+      "category": "AI",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-074",
+      "name": "AI Workflow Engineering",
+      "scope": "Multi-step AI workflows",
+      "category": "AI",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-075",
+      "name": "Model Benchmark Engineering",
+      "scope": "Model capability benchmarks",
+      "category": "AI",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-076",
+      "name": "Site Reliability Engineering",
+      "scope": "Availability and SRE",
+      "category": "Operations",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-077",
+      "name": "Infrastructure as Code",
+      "scope": "Reproducible infrastructure",
+      "category": "Operations",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-078",
+      "name": "Observability Engineering",
+      "scope": "Logs, metrics and traces",
+      "category": "Operations",
+      "tier": "additional",
+      "status": "proposed"
+    },
+    {
+      "id": "FSK-079",
+      "name": "Disaster Recovery Engineering",
+      "scope": "Backup and recovery",
+      "category": "Operations",
+      "tier": "additional",
+      "status": "proposed"
+    }
+  ]
+}
