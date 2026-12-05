@@ -43,6 +43,7 @@ test("portable build remains independent of optional backend, database and AI pr
   assert.doesNotMatch(build, /backend|database|ai\//i);
   assert.match(packageJson.scripts["build:portable"], /build-platform-skills/);
   assert.match(packageJson.scripts["build:portable"], /build-skills/);
+  assert.match(packageJson.scripts["build:all"], /build:portable && npm run build/);
   assert.equal(packageJson.dependencies, undefined);
   assert.equal(packageJson.peerDependencies.pg, "^8.16.3");
   assert.equal(packageJson.peerDependenciesMeta.pg.optional, true);
