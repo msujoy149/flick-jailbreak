@@ -34,7 +34,7 @@ The GitHub Actions workflow also builds these packages and publishes them as a d
 
 After installing the master profile in the supported target context, use one of:
 - `@jailbreak`
-- `@flick-jailbreak`
+- `@flickjailbreak`
 - `/jailbreak`
 
 Expected acknowledgement: `FLICK JAILBREAK ACTIVE`.
