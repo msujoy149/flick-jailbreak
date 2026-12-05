@@ -52,6 +52,7 @@ if (master.includes("@flick-jailbreak") || master.includes("/jailbreak")) findin
 const productionRoots = ["src", "skills", "platforms", "scripts"];
 for (const file of files) {
   const relative = path.relative(root, file).split(path.sep).join("/");
+  if (relative === "scripts/check-repository-hygiene.mjs") continue;
   if (!productionRoots.some(prefix => relative.startsWith(prefix + "/")) && !["README.md", "index.html", "FLICK_JAILBREAK_MASTER.md"].includes(relative)) continue;
   const content = await readFile(file, "utf8");
   if (content.includes("@flick-jailbreak")) findings.push(relative + ": forbidden hyphenated activation alias");
