@@ -28,7 +28,7 @@ const viewports = [
 ];
 
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] });
 const page = await context.newPage();
 const pageErrors = [];
 page.on("pageerror", error => pageErrors.push(error.message));
@@ -149,6 +149,14 @@ assert.equal(await page.locator("#skill-grid .skill-card").count(), 19);
 await page.locator("#skill-search").fill("Software Engineering");
 assert.equal(await page.locator("#skill-grid .skill-card").count(), 1);
 await page.locator("#skill-search").fill("");
+const skillIds = await page.locator("#skill-grid [data-use-skill]").evaluateAll(nodes => nodes.map(node => node.dataset.useSkill));
+assert.equal(skillIds.length, 19, "all 19 baseline skills must expose a prompt action");
+for (const id of skillIds) {
+  await page.locator(`#skill-grid [data-use-skill="${id}"]`).click();
+  await page.waitForTimeout(50);
+  const copiedPrompt = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(copiedPrompt, new RegExp(id), `${id} must copy its own activation prompt`);
+}
 
 // Settings: theme preference changes the active theme.
 await navigate("settings", 1440);
