@@ -148,8 +148,8 @@ test("the two master activation aliases are present in each platform package wit
   const manifest = JSON.parse(await readFile(path.join(dist, "manifest.json"), "utf8"));
   assert.deepEqual(manifest.targets.map(target => target.id), ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"]);
   const profileFiles = {
-    codex: "AGENTS.md",
-    "claude-code": "CLAUDE.md",
+    codex: "FLICK_JAILBREAK_MASTER.md",
+    "claude-code": "FLICK_JAILBREAK_MASTER.md",
     claude: "FLICK_JAILBREAK_MASTER.md",
     chatgpt: "FLICK_JAILBREAK_MASTER.md",
     "google-ai-studio": "FLICK_JAILBREAK_MASTER.md",
