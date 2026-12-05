@@ -7,6 +7,7 @@ const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const build = await readFile(new URL("../scripts/build.mjs", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+const packageWorkflow = await readFile(new URL("../.github/workflows/portable-skill-packages.yml", import.meta.url), "utf8");
 
 test("the canonical registry contains exactly nineteen implemented baseline skills", () => {
   const baseline = registry.skills.filter(skill => skill.tier === "baseline");
@@ -42,4 +43,8 @@ test("portable build remains independent of optional backend, database and AI pr
   assert.equal(packageJson.dependencies, undefined);
   assert.equal(packageJson.peerDependencies.pg, "^8.16.3");
   assert.equal(packageJson.peerDependenciesMeta.pg.optional, true);
+});
+
+test("portable release artifact includes hidden native skill directories", () => {
+  assert.match(packageWorkflow, /include-hidden-files:\\s*true/);
 });
