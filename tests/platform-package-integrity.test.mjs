@@ -115,3 +115,53 @@ test("Google AI Studio prompt pack and Gemini/Muse AI workspace guidance are pre
   const muse = await readFile(path.join(dist, "muse-ai", "MUSE_AI_WORKFLOW.md"), "utf8");
   assert.match(muse, /character\/asset bible first/);
 });
+
+
+test("all seven platform exports preserve every canonical skill body", async () => {
+  const platforms = [
+    { id: "codex", path: skill => path.join("codex", ".agents/skills", slug(skill), "SKILL.md") },
+    { id: "claude-code", path: skill => path.join("claude-code", ".claude/skills", slug(skill), "SKILL.md") },
+    { id: "claude", path: skill => path.join("claude", "skills", slug(skill) + ".md") },
+    { id: "chatgpt", path: skill => path.join("chatgpt", "zips", slug(skill) + ".zip"), zip: true, filename: "SKILL.md" },
+    { id: "gemini", path: skill => path.join("gemini", "skills", slug(skill), "SKILL.md") },
+    { id: "muse-ai", path: skill => path.join("muse-ai", "skills", slug(skill) + ".md") },
+    { id: "google-ai-studio", path: skill => path.join("google-ai-studio", "prompts", slug(skill) + ".md") }
+  ];
+  for (const platform of platforms) {
+    for (const skill of registry.skills) {
+      const original = stripFrontmatter(await readFile(path.join(root, "skills", skill.entrypoint), "utf8"));
+      const generatedPath = path.join(dist, platform.path(skill));
+      let generated = await readFile(generatedPath, platform.zip ? undefined : "utf8");
+      if (platform.zip) {
+        const entries = readZipEntries(generated);
+        assert.equal(entries.size, 1, platform.id + " archive must contain one skill file");
+        const [[entryName, content]] = entries;
+        assert.ok(entryName.endsWith("/" + platform.filename), platform.id + " filename mismatch for " + skill.id);
+        generated = content;
+      }
+      assert.ok(generated.includes(original), platform.id + " changed or omitted canonical instructions for " + skill.id);
+    }
+  }
+});
+
+test("the two master activation aliases are present in each platform package without extra aliases", async () => {
+  const manifest = JSON.parse(await readFile(path.join(dist, "manifest.json"), "utf8"));
+  assert.deepEqual(manifest.targets.map(target => target.id), ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"]);
+  for (const target of manifest.targets) {
+    assert.equal(target.liveVerified, false, target.id + " must not imply live account installation");
+    const files = [];
+    const walk = async dir => {
+      for (const entry of await readdir(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) await walk(full);
+        else if (entry.isFile() && /\\.(md|txt|json)$/i.test(entry.name)) files.push(full);
+      }
+    };
+    await walk(path.join(dist, target.id));
+    const joined = (await Promise.all(files.map(file => readFile(file, "utf8")))).join("\\n");
+    assert.ok(joined.includes("@jailbreak"), target.id + " is missing @jailbreak");
+    assert.ok(joined.includes("@flickjailbreak"), target.id + " is missing @flickjailbreak");
+    assert.ok(!joined.includes("@flick-jailbreak"), target.id + " contains the forbidden hyphenated alias");
+    assert.ok(!joined.includes("/jailbreak"), target.id + " contains an undocumented slash activation");
+  }
+});
