@@ -1,11 +1,11 @@
 # Browser, Responsive and Accessibility QA Report
 
-**Candidate commit:** `dda580a4af2a091928c3e79a51f5faaa303f2d13`  
-**Workflow:** Browser and accessibility acceptance — run `47541169984`  
+**Candidate commit:** `3d207b8fed3b0245086c2cf8602d65ae2b51ae88`  
+**Workflow:** Browser and accessibility acceptance — run `47541948550`  
 **Result:** PASS  
-**Evidence artifact:** `flick-command-center-browser-qa`, ID `15941915206`  
+**Evidence artifact:** `flick-command-center-browser-qa`, ID `15942316040`  
 **Artifact size:** 6,284,899 bytes  
-**Artifact SHA-256:** `738b49fcbfa5274bb185bf8951abfaabfd9c9a99fceddcea52090bc968ee3457`
+**Artifact SHA-256:** `ac3745ae5514c19bd0db970a775945470e3e3763020a90a6f61390989f358d4f`
 
 ## Browser environment
 
@@ -91,3 +91,8 @@ Browser E2E now verifies both approved activation aliases (`@jailbreak` and `@fl
 ## Platform alias regression coverage
 
 The Application checks additionally enforce that all seven platform adapter guides contain only `@jailbreak` and `@flickjailbreak`. Codex's `$skill` selection and Claude Code's native skill discovery are documented separately; neither is added to the Flick alias allowlist. PR #48 and all five post-merge workflows passed.
+
+
+## Post-merge package-install regression
+
+PR #49 updated only the portable Codex/Claude Code installation instructions and package tests. The post-merge browser workflow `47541948550` passed with 21 screenshots, 16 axe scans and zero violations; initial browser diagnostics recorded zero page errors and zero failed requests.
