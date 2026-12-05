@@ -137,7 +137,6 @@ const targets = [
 const safeName = value => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const quote = value => JSON.stringify(value);
 const built=[];
-const built=[];
 
 for (const target of targets) {
  const platformRoot=path.join(root,"dist","platforms",target.id);
