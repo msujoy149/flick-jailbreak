@@ -16,3 +16,7 @@ The only canonical Flick conversational activation aliases remain `@jailbreak` a
 
 ## Acceptance test
 Ask Codex to run `/skills`, select the `flickjailbreak` master skill with `$flickjailbreak`, report its instruction sources, then use one canonical `@` trigger in the loaded profile. Have it inspect a test file, implement a trivial change on a disposable branch and report actual test output.
+
+## Official reference
+
+- https://developers.openai.com/codex/skills
