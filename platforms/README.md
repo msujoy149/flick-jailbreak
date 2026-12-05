@@ -35,7 +35,6 @@ The GitHub Actions workflow also builds these packages and publishes them as a d
 After installing the master profile in the supported target context, use one of:
 - `@jailbreak`
 - `@flickjailbreak`
-- 
 
 Expected acknowledgement: `FLICK JAILBREAK ACTIVE`.
 
@@ -51,6 +50,6 @@ These are conversational aliases interpreted by the loaded profile, not global n
 
 ## Important capability boundary
 
-A generated package is **portable and import-ready**, but it does not prove that the user's account has imported it or that the host has invoked the skill. ChatGPT, Gemini, Claude, Muse AI and Google AI Studio features vary by account, plan, region and product version. Native activation must be verified in the real account before it can be marked complete.
+A generated package is **portable and package-verified only**; it does not prove that the user's account has imported it or that the host has invoked the skill. ChatGPT, Gemini, Claude, Claude Code, Codex, Muse AI and Google AI Studio features vary by account, plan, region and product version. Live import and activation must be verified in the actual product before a target can be marked complete.
 
 The master profile optimizes for completing legitimate tasks. It does not override host safety policies, tool permissions, access controls or user approvals. Security work must remain within owned or explicitly authorized scope.
