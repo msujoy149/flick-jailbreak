@@ -1,27 +1,29 @@
-export const baselineSkills = [
-["FSK-001","Software Engineering","Software Architecture · Code Intelligence · Refactoring","Engineering"],
-["FSK-002","Web Engineering","Frontend · Backend · Responsive Design · Accessibility","Engineering"],
-["FSK-003","API Intelligence","API Documentation · Authorized Endpoint Analysis · API Testing","Engineering"],
-["FSK-004","Web Intelligence","Technology Fingerprinting · Browser Inspection · Web Reconnaissance","Research"],
-["FSK-005","Reverse Engineering","Static Analysis · Dynamic Analysis · Binary & Dependency Analysis","Security"],
-["FSK-006","Android Engineering","APK Inspection · Manifest Analysis · App Customization","Engineering"],
-["FSK-007","Cybersecurity","Threat Modeling · Secure Code Review · Vulnerability Assessment","Security"],
-["FSK-008","Security Operations","Incident Response · Digital Forensics · Malware Analysis","Security"],
-["FSK-009","Testing Engineering","Test Generation · Regression · E2E · Performance Testing","Quality"],
-["FSK-010","Database Engineering","Schema Design · Database Migration · Query Optimization","Engineering"],
-["FSK-011","Cloud & DevOps","CI/CD · Infrastructure · Containers · Deployment","Operations"],
-["FSK-012","AI Engineering","Agent Development · Multi-Agent Orchestration · MCP","AI"],
-["FSK-013","Research Intelligence","Technical Research · Source Verification · Knowledge Base","Research"],
-["FSK-014","Creative Engineering","Visual Design · Image Generation · Video & Audio Workflows","Creative"],
-["FSK-015","Automation","Browser Automation · Workflow Automation · File Operations","Operations"],
-["FSK-016","Documentation","Technical Documentation · API References · Architecture Diagrams","Quality"],
-["FSK-017","Release Engineering","Versioning · Packaging · Compatibility · Rollback","Operations"],
-["FSK-018","Data Intelligence","Data Analysis · Log Analysis · Structured Data Processing","Data"],
-["FSK-019","Localization","Multilingual UI · Translation and Language Validation","Quality"]
-].map(([id,name,scope,category])=>({id,name,scope,category,tier:"baseline",status:"specified"}));
-export const additionalSkills = [
-["FSK-020","System Architecture Engineering","Complex system architecture","Architecture"],["FSK-021","Distributed Systems Engineering","Distributed application design","Architecture"],["FSK-022","Microservices Engineering","Service boundaries and operations","Architecture"],["FSK-023","API Architecture Design","API structure and contracts","Engineering"],["FSK-024","Design Patterns Engineering","Reusable design patterns","Engineering"],["FSK-025","Legacy Code Modernization","Safe modernization","Engineering"],["FSK-026","Code Migration Engineering","Language and framework migration","Engineering"],["FSK-027","Software Maintainability","Long-term maintainability","Engineering"],["FSK-028","Progressive Web Apps","PWA architecture and validation","Web"],["FSK-029","Cross-Platform Development","Cross-platform applications","Engineering"],["FSK-030","Desktop Application Engineering","Desktop application development","Engineering"],["FSK-031","Mobile Application Engineering","Mobile application development","Engineering"],["FSK-032","UI Component Systems","Reusable interface components","Design"],["FSK-033","Design System Engineering","Design tokens and standards","Design"],["FSK-034","Web Performance Engineering","Web performance optimization","Quality"],["FSK-035","Browser Compatibility Engineering","Browser matrix validation","Quality"],["FSK-036","HTTP Protocol Analysis","HTTP behavior and diagnostics","API"],["FSK-037","WebSocket Engineering","Real-time communication","API"],["FSK-038","GraphQL Engineering","GraphQL services and clients","API"],["FSK-039","gRPC Engineering","RPC contracts and services","API"],["FSK-040","OAuth & Identity Engineering","Identity and authorization flows","Security"],["FSK-041","API Gateway Engineering","Routing and gateway policy","API"],["FSK-042","API Contract Testing","Consumer and provider contracts","Quality"],["FSK-043","Webhook Engineering","Reliable event delivery","API"],["FSK-044","Penetration Testing Engineering","Authorized penetration tests","Security"],["FSK-045","Web Application Security","Web application security assessment","Security"],["FSK-046","Network Security Engineering","Defensive network security","Security"],["FSK-047","Cloud Security Engineering","Cloud configuration security","Security"],["FSK-048","Identity & Access Security","IAM review","Security"],["FSK-049","Application Security Testing","SAST, DAST and IAST","Security"],["FSK-050","Security Architecture","Secure system design","Security"],["FSK-051","Vulnerability Management","Triage and remediation","Security"],["FSK-052","Binary Analysis Engineering","Authorized binary analysis","Security"],["FSK-053","Firmware Analysis","Authorized firmware research","Security"],["FSK-054","Protocol Reverse Engineering","Authorized protocol analysis","Security"],["FSK-055","Application Behavior Analysis","Runtime and application behavior","Security"],["FSK-056","Runtime Instrumentation","Authorized instrumentation","Security"],["FSK-057","Software Compatibility Analysis","Compatibility analysis","Quality"],["FSK-058","Digital Artifact Analysis","Digital artifact inspection","Research"],["FSK-059","Software Reimplementation","Clean-room reimplementation","Engineering"],["FSK-060","Property-Based Testing","Property validation","Quality"],["FSK-061","Mutation Testing","Test suite effectiveness","Quality"],["FSK-062","Fuzz Testing","Robustness and parser testing","Quality"],["FSK-063","Chaos Engineering","Resilience experiments","Operations"],["FSK-064","Load & Stress Testing","Capacity validation","Quality"],["FSK-065","Reliability Engineering","Reliability measurement","Operations"],["FSK-066","Test Environment Engineering","Reproducible test systems","Quality"],["FSK-067","Release Acceptance Testing","Release readiness","Quality"],["FSK-068","LLM Application Engineering","LLM-powered applications","AI"],["FSK-069","Prompt Evaluation Engineering","Prompt quality evaluation","AI"],["FSK-070","Retrieval-Augmented Generation","RAG systems","AI"],["FSK-071","Vector Database Engineering","Semantic retrieval stores","Data"],["FSK-072","AI Agent Evaluation","Agent reliability evaluation","AI"],["FSK-073","Agent Memory Engineering","Persistent agent context","AI"],["FSK-074","AI Workflow Engineering","Multi-step AI workflows","AI"],["FSK-075","Model Benchmark Engineering","Model capability benchmarks","AI"],["FSK-076","Site Reliability Engineering","Availability and SRE","Operations"],["FSK-077","Infrastructure as Code","Reproducible infrastructure","Operations"],["FSK-078","Observability Engineering","Logs, metrics and traces","Operations"],["FSK-079","Disaster Recovery Engineering","Backup and recovery","Operations"]
-].map(([id,name,scope,category])=>({id,name,scope,category,tier:"additional",status:"proposed"}));
-export const allSkills=[...baselineSkills,...additionalSkills];
-export function filterSkills(skills,query="",tier="all"){const q=query.trim().toLowerCase();return skills.filter(s=>(tier==="all"||s.tier===tier)&&(!q||[s.id,s.name,s.scope,s.category].some(v=>v.toLowerCase().includes(q))));}
-export function classifyTask(text){const v=text.toLowerCase();if(/security|vulnerab|audit|malware|penetration/.test(v))return"Security review";if(/website|frontend|ui|design|responsive/.test(v))return"Web engineering";if(/api|endpoint|integration|webhook/.test(v))return"API engineering";if(/test|qa|regression|performance/.test(v))return"Testing & quality";if(/research|compare|investigate|document/.test(v))return"Research & documentation";return"General engineering";}
+import registry from "../skills/registry.json" with { type: "json" };
+import proposals from "../skills/proposals.json" with { type: "json" };
+
+export const baselineSkills = registry.skills
+  .filter(skill => skill.tier === "baseline")
+  .map(skill => ({ ...skill }));
+
+export const additionalSkills = proposals.skills
+  .map(skill => ({ ...skill }));
+
+export const allSkills = [...baselineSkills, ...additionalSkills];
+
+export function filterSkills(skills, query = "", tier = "all") {
+  const q = query.trim().toLowerCase();
+  return skills.filter(skill =>
+    (tier === "all" || skill.tier === tier) &&
+    (!q || [skill.id, skill.name, skill.scope, skill.category].some(value => value.toLowerCase().includes(q)))
+  );
+}
+
+export function classifyTask(text) {
+  const value = text.toLowerCase();
+  if (/security|vulnerab|audit|malware|penetration/.test(value)) return "Security review";
+  if (/website|frontend|ui|design|responsive/.test(value)) return "Web engineering";
+  if (/api|endpoint|integration|webhook/.test(value)) return "API engineering";
+  if (/test|qa|regression|performance/.test(value)) return "Testing & quality";
+  if (/research|compare|investigate|document/.test(value)) return "Research & documentation";
+  return "General engineering";
+}
