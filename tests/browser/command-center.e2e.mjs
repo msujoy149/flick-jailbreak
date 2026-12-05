@@ -45,10 +45,10 @@ await page.keyboard.press("Enter");
 assert.equal(await page.evaluate(() => document.activeElement.id), "main-content", "skip link must focus the main content");
 await page.locator("#global-search").click();
 assert.equal(await page.evaluate(() => document.activeElement.id), "global-search", "global search must be keyboard focusable");
-await page.locator("#global-search").fill("debug");
+await page.locator("#global-search").fill("reset task context");
 await page.keyboard.press("Enter");
 assert.equal(await page.locator("#view-commands").getAttribute("class").then(value => value.includes("active")), true, "global search must route to matching commands");
-assert.equal(await page.locator("#command-search").inputValue(), "debug");
+assert.equal(await page.locator("#command-search").inputValue(), "reset task context");
 
 async function navigate(viewId, viewportWidth) {
   if (viewportWidth <= 850) {
