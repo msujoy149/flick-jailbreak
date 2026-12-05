@@ -2,8 +2,8 @@
 
 **Product:** Flick Jailbreak Command Center  
 **Release candidate version:** 2.1.0  
-**Candidate source commit:** `d07fbec9461b6c41d30cc5b47f16196be77d00c6`  
-**Finalization PR:** [#46 — finalize portable Command Center and canonical skill workflows](https://github.com/msujoy149/flick-jailbreak/pull/46)  
+**Final main commit:** `45afdad1e2df9b485d725a9d42257b4452a4b04c`  
+**Finalization PR:** [#46 — merged](https://github.com/msujoy149/flick-jailbreak/pull/46)  
 **Acceptance date:** 2026-12-05  
 **Overall status:** PARTIALLY VERIFIED
 
@@ -17,12 +17,12 @@ The product is **not marked fully live-verified**. Import, activation and specia
 
 | Workflow | Run | Result | Evidence |
 |---|---:|---|---|
-| Application checks | 47538244267 | PASS | 128/128 tests; repository hygiene; npm audit |
-| Backend API CI | 47538244274 | PASS | 128/128 tests |
+| Application checks | 47538932501 | PASS | 128/128 tests; repository hygiene; npm audit |
+| Backend API CI | 47538932532 | PASS | 128/128 tests |
 | Authentication Foundation CI | 47538244293 | PASS | 128/128 tests |
-| Documentation checks | 47538244367 | PASS | Required docs and documentation checks |
-| Portable skill packages | 47538244275 | PASS | Seven-target package build and integrity suite |
-| Browser and accessibility acceptance | 47538244351 | PASS | Eight core sections, six viewports, 16 axe scans |
+| Documentation checks | 47538932525 | PASS | Required docs and documentation checks |
+| Portable skill packages | 47538932495 | PASS | Seven-target package build and integrity suite on main |
+| Browser and accessibility acceptance | 47538932520 | PASS | Eight core sections, six viewports, 16 axe scans on main |
 
 Application dependency audit:
 - `npm audit --omit=dev --audit-level=high`: PASS
@@ -93,17 +93,17 @@ PASS. The repository is portable-first:
 - Baseline skill definitions have one canonical registry; 60 unimplemented proposals are separate.
 - Repository hygiene, alias, platform target, secret-pattern and local Markdown-link checks pass.
 
-Legacy PRs #26–#36 were not merged or closed automatically; they contain independent or stacked memory/provider/agent/sandbox/MCP work requiring separate review. PR #44 is an earlier browser suite and is superseded by the updated suite in PR #46.
+Legacy PRs #26–#36 were not merged or closed automatically; they contain independent or stacked memory/provider/agent/sandbox/MCP work requiring separate review. PR #44 was closed as superseded by the updated suite in PR #46.
 
 ## Release artifacts
 
 ### Portable skill packages
 
 - Artifact: `flick-jailbreak-portable-packages`
-- Workflow run: [47538244275](https://github.com/msujoy149/flick-jailbreak/actions/runs/47538244275)
-- Artifact ID: `15940845124`
+- Workflow run: [47538932495](https://github.com/msujoy149/flick-jailbreak/actions/runs/47538932495)
+- Artifact ID: `15940397319`
 - Size: 431,085 bytes
-- SHA-256: `016ca88888b171c928fe7b17db9bd31510d44a3f05e72108c477fb4e7dde328d`
+- SHA-256: `db4a688f914b8d546d0489e342eee232897ded1aac2870c99935acfe4c5fa0d1`
 - Archive integrity: PASS
 - Manifest targets: 7
 - Archive entries: 232
@@ -114,10 +114,10 @@ Legacy PRs #26–#36 were not merged or closed automatically; they contain indep
 ### Browser QA evidence
 
 - Artifact: `flick-command-center-browser-qa`
-- Workflow run: [47538244351](https://github.com/msujoy149/flick-jailbreak/actions/runs/47538244351)
-- Artifact ID: `15940421769`
-- Size: 6,258,846 bytes
-- SHA-256: `572f518b9ef3e3150f0496d1c95211029c11cc841d02ad9bfaea17363f535576`
+- Workflow run: [47538932520](https://github.com/msujoy149/flick-jailbreak/actions/runs/47538932520)
+- Artifact ID: `15940826729`
+- Size: 6,265,980 bytes
+- SHA-256: `48af2d950fda048f0265d89d434f812f0de16166f6b26d40b5d4539b6391427f`
 - Contents: 22 screenshots/reports, including `axe-accessibility-report.json`
 
 ## Owner actions required to reach LIVE VERIFIED

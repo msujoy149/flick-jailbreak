@@ -3,7 +3,7 @@
 **Baseline main:** `3aececc91e6fa4fe4c62964f788b09337cee2666`  
 **Audit date:** 2026-12-05  
 **Branch:** `feat/command-center-finalization-2026-12`  
-**Status:** PASS — automated repository, dependency and package checks passed on candidate `d07fbec9461b6c41d30cc5b47f16196be77d00c6`.
+**Status:** PASS — automated repository, dependency and package checks passed on candidate `45afdad1e2df9b485d725a9d42257b4452a4b04c`.
 
 ## Executive result
 

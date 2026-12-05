@@ -1,11 +1,11 @@
 # Browser, Responsive and Accessibility QA Report
 
-**Candidate commit:** `d07fbec9461b6c41d30cc5b47f16196be77d00c6`  
-**Workflow:** Browser and accessibility acceptance — run `47538244351`  
+**Candidate commit:** `45afdad1e2df9b485d725a9d42257b4452a4b04c`  
+**Workflow:** Browser and accessibility acceptance — run `47538932520`  
 **Result:** PASS  
-**Evidence artifact:** `flick-command-center-browser-qa`, ID `15940421769`  
-**Artifact size:** 6,258,846 bytes  
-**Artifact SHA-256:** `572f518b9ef3e3150f0496d1c95211029c11cc841d02ad9bfaea17363f535576`
+**Evidence artifact:** `flick-command-center-browser-qa`, ID `15940826729`  
+**Artifact size:** 6,265,980 bytes  
+**Artifact SHA-256:** `48af2d950fda048f0265d89d434f812f0de16166f6b26d40b5d4539b6391427f`
 
 ## Browser environment
 
