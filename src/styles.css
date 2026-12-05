@@ -275,3 +275,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:850px){.sidebar{max-width:min(86vw,320px);height:100dvh;overflow-y:auto}.sidebar.open{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.skip-link,.sidebar,.view.active{transition:none!important;animation:none!important}}
 html[data-theme=light] .project-form-panel input,html[data-theme=light] .project-form-panel textarea{background:#fff}
+
+.command-search{width:100%;max-width:520px;min-height:40px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:12px "DM Sans",sans-serif}.command-search:focus{outline:2px solid var(--primary);outline-offset:2px}.command-card[hidden]{display:none}
