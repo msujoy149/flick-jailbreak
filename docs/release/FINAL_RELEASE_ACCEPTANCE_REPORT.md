@@ -3,8 +3,8 @@
 **Product:** Flick Jailbreak Command Center  
 **Release candidate version:** 2.1.0  
 **Product merge commit:** `45afdad1e2df9b485d725a9d42257b4452a4b04c`  
-**Post-merge correction commits:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`, `dda580a4af2a091928c3e79a51f5faaa303f2d13`, `3d207b8fed3b0245086c2cf8602d65ae2b51ae88`  
-**Finalization PRs:** [#46 — merged](https://github.com/msujoy149/flick-jailbreak/pull/46), [#47 — merged](https://github.com/msujoy149/flick-jailbreak/pull/47), [#48 — merged](https://github.com/msujoy149/flick-jailbreak/pull/48), [#49 — merged](https://github.com/msujoy149/flick-jailbreak/pull/49)  
+**Post-merge correction commits:** `8e1d0fd6c5276ed9039c4600d660985b8e0e6405`, `dda580a4af2a091928c3e79a51f5faaa303f2d13`, `3d207b8fed3b0245086c2cf8602d65ae2b51ae88`, `ff1eb21c7f691851bae8af0fb6077168c22d518f`  
+**Finalization PRs:** [#46 — merged](https://github.com/msujoy149/flick-jailbreak/pull/46), [#47 — merged](https://github.com/msujoy149/flick-jailbreak/pull/47), [#48 — merged](https://github.com/msujoy149/flick-jailbreak/pull/48), [#49 — merged](https://github.com/msujoy149/flick-jailbreak/pull/49), [#50 — merged](https://github.com/msujoy149/flick-jailbreak/pull/50)  
 **Latest changelog correction commit:** `07b8940f5aa6a358ae5567abec868044e0eaec03`  
 **Acceptance date:** 2026-12-05  
 **Overall status:** PARTIALLY VERIFIED
@@ -33,6 +33,28 @@ Application dependency audit:
 - Local Markdown link scan: PASS — no broken relative links reported.
 
 Each of the Application, Backend API and Authentication workflows ran 128 tests with 128 passing and 0 failing. These are separate workflow executions of the repository test suite, not 384 distinct test cases.
+
+## Universal Free/Go/Paid compatibility — PR #50
+
+PR [#50](https://github.com/msujoy149/flick-jailbreak/pull/50) merged as `ff1eb21c7f691851bae8af0fb6077168c22d518f`.
+
+- All seven generated platform packages now include `FLICK_JAILBREAK_SESSION_PROMPT.md` with the complete canonical master profile and `START_HERE_FREE_GO_PAID.md`.
+- All seven include the 19 baseline specialist instructions as plain Markdown. Claude's directory additionally contains its two master activation skills.
+- ChatGPT Free and Go have an ordinary-chat setup path that requires no native Skills upload, Project, Custom Instructions, Custom GPT, API key or paid-only feature.
+- Native Skills, Projects, Gems, Custom Instructions, repository instruction discovery and importers are optional convenience enhancements, never the only installation route.
+- Universal compatibility is conversation-level: users repeat the starter in each new conversation unless the host provides a supported persistent instruction surface.
+- The package does not grant unavailable tools, model access, account entitlements, higher usage limits or context capacity. All seven manifest targets correctly remain `liveVerified: false` pending actual account-level acceptance.
+
+Post-merge CI:
+| Workflow | Run | Result |
+|---|---:|---|
+| Application checks | 47543968991 | PASS |
+| Backend API CI | 47543968923 | PASS |
+| Documentation checks | 47543969071 | PASS |
+| Portable skill packages | 47543968918 | PASS |
+| Browser and accessibility acceptance | 47543968921 | PENDING |
+
+Portable artifact: ID `15942232959`, 623,064 bytes, SHA-256 `042aa51f15df2aaba1159b308afbe88cbd93e646d094274a922bebae681c48db`. The archive was downloaded and independently inspected: 341 entries, ZIP integrity PASS, all seven session starters and guides present, 19 portable specialist Markdown files per target, and no false live-verification claims.
 
 ## Eight core Command Center sections
 
