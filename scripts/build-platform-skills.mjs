@@ -77,7 +77,7 @@ const claudeReadme=[
  "",
  "Each ZIP in zips/ is one independently uploadable Claude custom skill. Upload from Claude > Customize > Skills > Create skill > Upload a skill. The parent directory also contains the canonical project profile and 19 specialist knowledge files for a Claude Project.",
  "",
- "Each archive contains exactly one root skill folder with a lowercase skill.md and required YAML name/description metadata. Review and enable skills individually; upload availability and organization policy are controlled by Anthropic.",
+ "Each archive contains exactly one root skill folder with an uppercase SKILL.md and required YAML name/description metadata. Review and enable skills individually; upload availability and organization policy are controlled by Anthropic.",
  "",
  "This export is packaging-verified only. It does not prove upload or runtime invocation."
 ].join("\n")+"\n";
@@ -87,7 +87,7 @@ for(const skill of registry.skills){
  const slug=safeName(skill.id+"-"+skill.name);
  const description=("Use for "+skill.scope.toLowerCase()+". Activate when the user requests work in this specialist area.").slice(0,200);
  const skillText=["---","name: "+slug,"description: "+quote(description),"---","",body.trimEnd(),""].join("\n");
- const zip=makeZip([[slug+"/skill.md",skillText]]);
+ const zip=makeZip([[slug+"/SKILL.md",skillText]]);
  await writeFile(path.join(claudeZipRoot,slug+".zip"),zip);
 }
 await writeFile(path.join(claudeAppRoot,"README.md"),claudeReadme);
@@ -170,8 +170,7 @@ for(const target of portableTargets){
   const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
   const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trimStart();
   const slug=safeName(skill.id+"-"+skill.name);
-  await writeFile(path.join(out,"skills",slug+".md"),"# "+skill.name+"\n\nSkill ID: "+skill.id+"\n\n"+body.trimEnd()+"\n");
-  index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+".md)");
+  if(target.id==="gemini"){await mkdir(path.join(out,"skills",slug),{recursive:true});await writeFile(path.join(out,"skills",slug,"SKILL.md"),"---\nname: "+slug+"\ndescription: "+JSON.stringify("Use for "+skill.scope.toLowerCase()+".")+"\n---\n\n"+body.trimEnd()+"\n");index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+"/SKILL.md)");}else{await writeFile(path.join(out,"skills",slug+".md"),"# "+skill.name+"\n\nSkill ID: "+skill.id+"\n\n"+body.trimEnd()+"\n");index.push("- ["+skill.id+" — "+skill.name+"](skills/"+slug+".md)");}
  }
  await writeFile(path.join(out,"README.md"),["# Flick Jailbreak — "+target.title+" package","","Canonical master profile, platform adapter, and all 19 baseline specialist skills.","","Install the master profile only in the host supported instruction/project surface. Add skills as project knowledge/context where supported. This is a portable prompt/knowledge package, not a native plugin installation.","","Activation aliases: @jailbreak, @flick-jailbreak, /jailbreak. They work only after the profile is loaded in the current configured context.","","## Included skills","",...index,"","Live account installation and runtime invocation are not verified by this build. Host availability, permissions and policy remain authoritative."].join("\n")+"\n");
 }
