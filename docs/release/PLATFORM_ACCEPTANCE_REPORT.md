@@ -19,7 +19,7 @@
 
 ## Package-level verification
 
-The successful portable package workflow on run `47534023784` executed the package builder and integrity tests, but a separate inspection of its uploaded ZIP found that GitHub Actions had omitted the hidden `.agents/` and `.claude/` directories. The workflow now sets `include-hidden-files: true`, and a regression test guards that setting. The replacement artifact was downloaded and independently inspected. The outer ZIP and all nested ChatGPT/Claude skill ZIPs passed integrity checks; hidden Codex/Claude Code folders are present. The build-tree integrity tests verify:
+The final candidate artifact on run `47538244275` was downloaded and independently inspected. The outer ZIP passed `unzip -t`; it contains 232 entries and the seven approved target IDs. Codex and Claude Code each include 21 hidden skill files (19 specialist skills plus 2 master skills). The manifest explicitly sets `liveVerified: false` for every target. The build-tree integrity tests verify:
 
 - Exactly seven approved platform target IDs.
 - All 19 canonical specialist instruction bodies are preserved in each of the seven generated targets.
