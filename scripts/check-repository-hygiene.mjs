@@ -36,10 +36,10 @@ for (const file of files) {
 
 for (const file of files.filter(file => path.extname(file).toLowerCase() === ".md")) {
   let content = await readFile(file, "utf8");
-  content = content.replace(/```[\\s\\S]*?```/g, "").replace(/`[^`]*`/g, "");
-  for (const match of content.matchAll(/\\[[^\\]]+\\]\\(([^)]+)\\)/g)) {
+  content = content.replace(/```[\s\S]*?```/g, "").replace(/`[^`]*`/g, "");
+  for (const match of content.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
     const raw = match[1].trim().replace(/^<|>$/g, "");
-    const destination = raw.split(/\\s+/)[0];
+    const destination = raw.split(/\s+/)[0];
     if (!destination || /^(?:https?:|mailto:|tel:|data:|#)/i.test(destination)) continue;
     let decoded;
     try { decoded = decodeURIComponent(destination.split("#")[0].split("?")[0]); }
