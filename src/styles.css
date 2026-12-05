@@ -313,3 +313,7 @@ html[data-theme=light] .composer{background:#fff;border-color:#cbded6}
 html[data-theme=light] .global-search{background:#fff;border-color:#dfe6eb}
 html[data-theme=light] .topbar{background:#ffffffeb;border-bottom-color:#e2e8ed}
 html[data-theme=light] .message.user .message-body{background:#eaf4f0;border-color:#d3e6dd}
+
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.global-search{margin:0}
+.global-search button:focus-visible{position:static!important;width:auto!important;height:auto!important;clip:auto!important;margin:0!important}
