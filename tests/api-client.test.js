@@ -68,12 +68,15 @@ test("persistent conversation helpers use encoded IDs and authenticated JSON req
   assert.equal(calls[2].url,"https://api.example.com/api/v1/conversations/activation");
   assert.equal(calls[2].options.method,"POST");
   assert.deepEqual(JSON.parse(calls[2].options.body),{conversationId:"c1",jailbreakActive:true});
+  await client.searchMemories({query:"Bangla preferences",limit:10});
+  assert.equal(calls[3].url,"https://api.example.com/api/v1/memory/search?q=Bangla%20preferences&limit=10");
+
   await client.listMemories({projectId:"project 1",limit:20});
-  assert.equal(calls[3].url,"https://api.example.com/api/v1/memory?limit=20&projectId=project%201");
+  assert.equal(calls[4].url,"https://api.example.com/api/v1/memory?limit=20&projectId=project%201");
   await client.getMemory({key:"favorite color",projectId:"project 1"});
-  assert.equal(calls[4].url,"https://api.example.com/api/v1/memory/item?key=favorite%20color&projectId=project%201");
+  assert.equal(calls[5].url,"https://api.example.com/api/v1/memory/item?key=favorite%20color&projectId=project%201");
   await client.saveMemory({key:"language",content:"Bangla"});
-  assert.equal(calls[5].options.method,"POST");
+  assert.equal(calls[6].options.method,"POST");
   await client.deleteMemory("m1");
-  assert.equal(calls[6].options.method,"DELETE");
+  assert.equal(calls[7].options.method,"DELETE");
 });
