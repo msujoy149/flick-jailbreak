@@ -3,7 +3,7 @@
 **Baseline main:** `3aececc91e6fa4fe4c62964f788b09337cee2666`  
 **Audit date:** 2026-12-05  
 **Branch:** `feat/command-center-finalization-2026-12`  
-**Status:** Implemented with automated verification pending on the current branch.
+**Status:** PASS — automated repository, dependency and package checks passed on candidate `d07fbec9461b6c41d30cc5b47f16196be77d00c6`.
 
 ## Executive result
 
@@ -58,13 +58,14 @@ Deleting these modules would remove existing optional features and would not imp
 - Legacy PRs #26–#36 contain independent or stacked memory, provider, agent, sandbox and MCP work. They were not merged or closed automatically; each needs ancestry and scope review before disposition.
 - No branch history was rewritten and no user branch was deleted.
 
-## Remaining cleanup verification
+## Cleanup verification evidence
 
-The current branch must still pass:
-- repository hygiene and local-link checks;
-- `npm audit --omit=dev --audit-level=high`;
-- full Node unit/integration tests;
-- build and package integrity;
-- browser, responsive and axe acceptance.
+- Repository hygiene: PASS — 109 text files inspected; 19 canonical skills, 60 separate proposals, two approved aliases and seven platform targets verified; no detected secret patterns or forbidden production alias.
+- Local Markdown link scan: PASS — no broken relative links reported.
+- Runtime dependency audit: PASS — `npm audit --omit=dev --audit-level=high`, 0 vulnerabilities.
+- Application, Backend API and Authentication suites: PASS — 128/128 tests in each workflow, 0 failures.
+- Portable build: PASS — seven targets, 232 ZIP entries, archive CRC passes; hidden Codex and Claude Code directories contain 21 skill files each.
+- Browser QA: PASS — all core journeys, six viewport sizes and 16 axe scans; zero axe violations.
+- No database, hosting or provider credentials are required for the portable build.
 
 No deployment or external live platform verification is implied by this report.
