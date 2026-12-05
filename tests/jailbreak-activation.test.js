@@ -14,12 +14,12 @@ test("Jailbreak Prompt is the first workspace navigation item and opens the chat
   assert.ok(html.includes('id="chat-form"'));
 });
 
-test("both activation aliases are recognized in any position in a message", () => {
-  assert.ok(main.includes("@flick-?jailbreak"));
-  assert.ok(main.includes("\\/jailbreak"));
+test("the two canonical activation aliases are recognized in any position in a message", () => {
+  assert.ok(main.includes("@flickjailbreak"));
+  assert.ok(main.includes("@jailbreak"));
   assert.ok(main.includes("text.replace(activation"));
-  assert.ok(html.includes("@jailbreak, @flick-jailbreak, or /jailbreak"));
-  assert.ok(html.includes("/jailbreak"));
+  assert.ok(html.includes("@flickjailbreak"));
+  assert.ok(html.includes("@flickjailbreak"));
 });
 
 test("activation is chat-scoped and resets for a new conversation", () => {
