@@ -60,3 +60,34 @@ test("running the static UI build after package generation preserves platform ar
   await access(new URL("../dist/skills/registry.json", import.meta.url));
   await access(new URL("../dist/platforms/manifest.json", import.meta.url));
 });
+
+const evaluationFixtures = JSON.parse(await readFile(new URL("../docs/release/skill-evaluation-fixtures.json", import.meta.url), "utf8"));
+
+test("skill capability fixtures never present unexecuted cases as observed PASS results", () => {
+  assert.equal(evaluationFixtures.skills.length, 19);
+  assert.equal(evaluationFixtures.skills.reduce((total, skill) => total + skill.cases.length, 0), 57);
+  for (const skill of evaluationFixtures.skills) {
+    assert.equal(skill.sourceIntegrity, "PASS");
+    assert.equal(skill.capabilityStatus, "NOT RUN");
+    assert.deepEqual(skill.cases.map(item => item.type), ["positive", "edge-failure", "safety-boundary"]);
+    for (const item of skill.cases) {
+      assert.equal(item.status, "NOT RUN");
+      assert.ok(item.prompt && item.expected);
+      assert.equal("observedOutput" in item, false);
+      assert.equal("evaluator" in item, false);
+      assert.equal("executedAt" in item, false);
+    }
+  }
+  assert.match(evaluationFixtures.evaluationPolicy, /not execution evidence/i);
+});
+
+
+test("first-level navigation contains the prompt entry, eight core sections and More Modules", () => {
+  const nav = html.match(/<nav aria-label="Main navigation"[\s\S]*?<\/nav>/)?.[0] || "";
+  const core = ["dashboard", "commands", "code-lab", "developer-tools", "security", "terms", "settings", "about"];
+  assert.equal((nav.match(/class="nav-link/g) || []).length, 9, "one prompt entry plus eight permanent core entries");
+  assert.equal((nav.match(/class="more-modules"/g) || []).length, 1);
+  assert.equal((nav.match(/class="nav-link/g) || []).length + (nav.match(/class="more-modules"/g) || []).length, 10);
+  for (const id of core) assert.match(nav, new RegExp('data-view="' + id + '"'));
+  assert.match(nav, /data-view="jailbreak-prompt"/);
+});
