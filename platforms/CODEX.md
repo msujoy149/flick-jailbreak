@@ -10,7 +10,7 @@ Use repository-level `AGENTS.md` instructions and Codex's supported skills/instr
 4. Keep secrets outside the repository and use approved environment/secret handling.
 
 ## Activation
-Use `@jailbreak` or `@flick-jailbreak` in the Codex conversation. The profile is provided by `AGENTS.md` and installed skills; the trigger is not a universal platform-level command.
+Use `@jailbreak` or `@flickjailbreak` in the Codex conversation. The profile is provided by `AGENTS.md` and installed skills; the trigger is not a universal platform-level command.
 
 ## Acceptance test
 Ask Codex to report its instruction sources, select an applicable skill, inspect a test file, implement a trivial change on a disposable branch and report actual test output.
