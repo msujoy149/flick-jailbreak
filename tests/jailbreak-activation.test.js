@@ -39,7 +39,8 @@ test("canonical master profile and generated platform instructions use only the 
 test("activation is chat-scoped and resets for a new conversation", () => {
   assert.ok(main.includes("jailbreakActive=false"));
   assert.ok(main.includes("jailbreakActive=true"));
-  assert.ok(main.includes("Only this conversation is marked active"));
+  assert.ok(main.includes("The canonical master profile is included with AI requests for this conversation only."));
+  assert.ok(main.includes("Activation marker set · local preview"));
   assert.ok(main.includes("jailbreakActive=false;updateJailbreakStatus()"));
 });
 
