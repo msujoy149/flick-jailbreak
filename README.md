@@ -10,7 +10,7 @@
 
 ---
 
-## What this repository is
+## Vision
 
 Flick Jailbreak is a **repository-first, portable instruction and skills system**. It keeps one canonical master behavior profile and a registry of 19 baseline specialist skills, then generates a separate package for each of the seven AI platforms selected by the project owner.
 
@@ -18,7 +18,7 @@ It is not a hosted SaaS product. **You do not need a Flick hosting plan, Cloudfl
 
 The Command Center UI is an optional local project interface. The portable skill packages are the main deliverable.
 
-## The seven supported AI targets
+## Platforms & integrations
 
 1. ChatGPT
 2. Google Gemini
@@ -113,7 +113,7 @@ The baseline registry contains 19 implemented instruction files:
 
 The 60 additional catalogue proposals are not represented as implemented skills. See [skills/README.md](skills/README.md) and [the registry](skills/registry.json).
 
-## Command Center UI
+## Workspace
 
 The repository retains the eight required core sections:
 1. Dashboard
@@ -135,7 +135,7 @@ npm run build
 
 Serve the repository root with any local static file server and open `index.html`. The preview UI is not required for importing the portable skill packages.
 
-## Verification and truthful status
+\n## Design & user experience\n\nThe original all-green terminal-style design is retired. The current interface direction is a premium graphite/obsidian workspace with restrained teal, crimson, blue and pink accents, readable typography, responsive layouts, keyboard focus states and reduced-motion support. The eight permanent core sections remain independently navigable. Visual browser QA is still required before claiming screenshot-verified polish.\n\n## Project status & roadmap
 
 - `npm run check` runs syntax checks, package generation and the Node test suite.
 - `npm run build:portable` generates the seven platform packages and canonical skill export.
@@ -145,7 +145,7 @@ Serve the repository root with any local static file server and open `index.html
 
 Muse AI's package is a creative/video workflow prompt pack. Its native persistent skill importer or API is not assumed; use the actual product's supported project/prompt mechanism.
 
-## Security and responsible use
+## Security & responsible use
 
 Flick supports legitimate software development, public/documented API research, defensive security reviews, authorized penetration testing, controlled phishing-awareness simulations, email authentication testing, and isolated malware analysis.
 
@@ -153,6 +153,5 @@ Do not use the system for credential theft, real-world phishing, unauthorized ac
 
 Skills provide instructions, not additional tool permissions. Keep secrets out of prompts and source control.
 
-## License
-
+## Documentation\n\n- [Master requirements](docs/requirements/MASTER_REQUIREMENTS.md)\n- [Portable platform adapters](platforms/README.md)\n- [UI/UX design system](docs/design/UI_UX_DESIGN_SYSTEM.md)\n- [Skill activation guide](docs/SKILL_ACTIVATION_GUIDE.md)\n- [Security policy](SECURITY.md)\n\n## License\n
 See [LICENSE](LICENSE), [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The custom Flick license governs original Flick materials; third-party components retain their own licenses.
