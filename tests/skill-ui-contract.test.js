@@ -102,7 +102,6 @@ test("all seven platform adapters use only the two canonical activation aliases"
   }
 });
 
-
 test("Codex adapter distinguishes native skill selection from the two Flick activation aliases", async () => {
   const source = await readFile(new URL("../platforms/CODEX.md", import.meta.url), "utf8");
   assert.match(source, /\.agents\/skills/);
