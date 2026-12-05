@@ -273,3 +273,12 @@ Run `node --test tests/agent-orchestrator.test.mjs` for deterministic contract t
 - No shell command or arbitrary executable path is accepted from callers.
 
 **Important deployment boundary:** no Docker, gVisor, Firecracker or OS sandbox runtime is bundled or configured by this phase. Without a separately reviewed isolated executor, execution returns `SANDBOX_UNAVAILABLE` and fails closed. This is a sandbox broker/contract, not proof of OS-level isolation or production readiness.
+
+
+## Platform adapter registry and MCP tool boundary (Phase 14)
+
+- `platforms/adapter-registry.mjs` exposes a machine-readable compatibility matrix for ChatGPT, Codex, Gemini Apps, Gemini CLI, Google AI Studio, Claude, Claude Code, Antigravity, Muse Code and Meta Muse.
+- The registry distinguishes generated skill packages from reference-only packs and unverified live installation. No target is marked LIVE VERIFIED by this repository state. Meta Muse app is explicitly specified-only because a supported skill installation mechanism has not been confirmed; Muse Code is a separate target.
+- `mcp/tool-registry.mjs` provides a host-neutral MCP tool registry core: JSON-object input schema checks, explicit per-tool permission grants, bounded result payloads, cancellation checks and metadata-only audit events. Registered handlers are application-provided functions; handlers are never inferred from model output.
+- **Protocol boundary:** this phase does not ship a network/stdio MCP transport, OAuth authorization server, remote discovery endpoint or platform-specific MCP installer. The registry is the permission-gated dispatch core to be wired into a separately reviewed MCP transport. Host MCP support is recorded as host-dependent or unverified, not assumed.
+- Run `node --test tests/platform-mcp.test.mjs` for contract tests. Live account installation and actual host MCP invocation remain unverified.
