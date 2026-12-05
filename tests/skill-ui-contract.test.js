@@ -46,5 +46,5 @@ test("portable build remains independent of optional backend, database and AI pr
 });
 
 test("portable release artifact includes hidden native skill directories", () => {
-  assert.match(packageWorkflow, /include-hidden-files:\\s*true/);
+  assert.ok(packageWorkflow.includes("include-hidden-files: true"));
 });
