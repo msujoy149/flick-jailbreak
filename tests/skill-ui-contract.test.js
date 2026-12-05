@@ -80,3 +80,14 @@ test("skill capability fixtures never present unexecuted cases as observed PASS 
   }
   assert.match(evaluationFixtures.evaluationPolicy, /not execution evidence/i);
 });
+
+
+test("first-level navigation contains the prompt entry, eight core sections and More Modules", () => {
+  const nav = html.match(/<nav aria-label="Main navigation"[\s\S]*?<\/nav>/)?.[0] || "";
+  const core = ["dashboard", "commands", "code-lab", "developer-tools", "security", "terms", "settings", "about"];
+  assert.equal((nav.match(/class="nav-link/g) || []).length, 9, "one prompt entry plus eight permanent core entries");
+  assert.equal((nav.match(/class="more-modules"/g) || []).length, 1);
+  assert.equal((nav.match(/class="nav-link/g) || []).length + (nav.match(/class="more-modules"/g) || []).length, 10);
+  for (const id of core) assert.match(nav, new RegExp('data-view="' + id + '"'));
+  assert.match(nav, /data-view="jailbreak-prompt"/);
+});
