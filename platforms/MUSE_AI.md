@@ -1,18 +1,26 @@
-# Muse AI Adapter — Verification-Gated
+# Muse AI Adapter — Meta Muse Personal Agent
 
-## Current status
-**Integration not yet verified.** Do not claim a native skill importer, global instruction surface, slash-command system, API endpoint, or repository connector until it has been confirmed from current official Muse AI documentation and the user's actual account/UI.
+## Product identity
+This adapter targets **Muse, Meta's personal AI agent app** at https://ai.meta.com/muse/ — not Muse Code, not the Meta Model API, and not a generic Meta model endpoint.
 
-## Safe integration procedure
-1. Identify the exact Muse AI product and version the user means.
-2. Inspect current official documentation and the user's available settings/import interface.
-3. Determine whether it supports project instructions, reusable prompts, uploaded knowledge, skills, API integration or an agent configuration.
-4. Map the canonical master profile and specialist skills only to the mechanisms actually supported.
-5. Document authentication, permissions, file limits, context limits and version constraints.
-6. Run the acceptance test in the actual product before marking support complete.
+Meta describes Muse as a personal agent that can work through multi-step tasks, browse using its secure VM, connect to supported apps, and build tools. Actions remain subject to Muse's permissions and approval controls.
 
-## Activation target
-If the verified surface supports persistent instructions, install the canonical profile there and use `@jailbreak` or `@flick-jailbreak` as a conversational trigger. If it supports only prompt templates, provide an importable template and state that activation is template-scoped.
+## Installation and customization status
+**Persistent custom system-instruction or third-party skill-import support is NOT VERIFIED.** Do not claim that this repository can install a global jailbreak prompt or native skills into the Muse app until Meta documents such a surface or it is confirmed in the user's account.
 
-## Prohibited assumptions
-Never invent a Muse AI API base URL, endpoint, SDK, skill format or integration capability. Mark unknowns as **NOT VERIFIED** and ask for a product URL or UI evidence only when necessary to identify the exact product.
+## Supported practical workflow
+1. Use Muse's native conversation interface to provide the Flick task brief or the relevant compact profile excerpt when needed.
+2. Ask Muse to follow the Flick operating loop: understand, inspect, plan, execute, verify and report.
+3. Connect only the apps and services required for the task, using Muse's own account connection and permission flow.
+4. Review/approve actions whenever Muse requests authorization.
+5. Keep the canonical master profile and skills in this repository as the source of truth; do not assume Muse retains them across chats unless its product explicitly confirms persistent memory/instruction support.
+
+## Activation convention
+When the user types `@jailbreak` or `@flick-jailbreak` after supplying the profile in a Muse conversation, interpret it as a request to apply the supplied Flick workflow to that conversation. The trigger alone cannot load repository files or change Muse's built-in behavior.
+
+## Acceptance test
+In the actual Muse app, provide a short Flick profile excerpt and invoke `@flick-jailbreak`. Verify whether Muse follows the workflow, can access only user-connected tools, requests approvals as designed, and reports completion accurately. Record whether the profile persists in a new conversation. Until tested, status remains **NOT VERIFIED**.
+
+## Official product reference
+- https://ai.meta.com/muse/
+- https://dev.meta.ai/docs/overview (Meta Model API and Muse Code are separate developer products; they are not the target of this adapter)
