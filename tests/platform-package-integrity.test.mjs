@@ -83,7 +83,7 @@ test("directory exports contain every canonical skill and preserve each instruct
 });
 
 test("Claude App and ChatGPT ZIP exports contain 19 valid, intact skill archives each", async () => {
-  for (const [platform, expectedFile] of [["claude", "SKILL.md"], ["chatgpt", "SKILL.md"]]) {
+  for (const [platform, expectedFile] of [["claude", "skill.md"], ["chatgpt", "SKILL.md"]]) {
     const zipDir = path.join(dist, platform, "zips");
     const archives = (await readdir(zipDir)).filter(name => name.endsWith(".zip"));
     assert.equal(archives.length, registry.skills.length + 2, platform + " archive count including master aliases");
