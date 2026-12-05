@@ -3,7 +3,7 @@
 **Baseline main:** `3aececc91e6fa4fe4c62964f788b09337cee2666`  
 **Audit date:** 2026-12-05  
 **Branch:** `feat/command-center-finalization-2026-12`  
-**Status:** PASS — automated repository, dependency and package checks passed on post-merge main `dda580a4af2a091928c3e79a51f5faaa303f2d13`.
+**Status:** PASS — automated repository, dependency and package checks passed on post-merge main `3d207b8fed3b0245086c2cf8602d65ae2b51ae88`.
 
 ## Executive result
 
@@ -95,3 +95,8 @@ PR #47 added a regression check for the exact ten-entry primary navigation contr
 ## Platform adapter cleanup after PR #48
 
 PR #48 was merged after all five required CI workflows passed. The seven platform adapter guides now contain only the two approved Flick aliases (`@jailbreak` and `@flickjailbreak`). Codex's native `$skill` selector and `.agents/skills/` path are documented as host-specific selection/discovery, not additional Flick aliases. Claude Code's `.claude/skills/` auto-discovery is documented separately, and no Flick slash-based activation shortcut is defined. A regression test enforces these distinctions.
+
+
+## Portable installation cleanup after PR #49
+
+PR #49 was merged after all five required CI workflows passed. The generated Codex and Claude Code `INSTALL.md` files now explain how to copy or merge `AGENTS.md` / `CLAUDE.md`, install the corresponding `.agents/skills/` / `.claude/skills/` directories, and use native host discovery/selection without expanding the two canonical Flick aliases. The rebuilt seven-target package was downloaded and independently inspected: 232 ZIP entries, archive integrity PASS, 21 skill files in each of the Codex and Claude Code directories, and `liveVerified: false` for all targets.
