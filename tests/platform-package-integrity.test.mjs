@@ -56,7 +56,7 @@ test("canonical registry retains all 19 baseline skills with unique IDs and entr
 
 test("generated platform manifest lists supported targets without claiming live verification", async () => {
   const manifest = JSON.parse(await readFile(path.join(dist, "manifest.json"), "utf8"));
-  assert.equal(manifest.packageVersion, "2.2.0");
+  assert.equal(manifest.packageVersion, "2.3.0");
   const ids = manifest.targets.map(target => target.id);
   for (const required of ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"]) {
     assert.ok(ids.includes(required), "missing generated target: " + required);
@@ -274,4 +274,31 @@ test("README and platform overview use rendered Markdown line breaks and explain
   assert.match(platformOverview, /Flick automatically selects and applies the relevant specialist playbooks/);
   assert.equal(readme.includes("\\n\\nEvery generated platform package"), false);
   assert.equal(platformOverview.includes("\\n\\nAll seven generated platform packages"), false);
+});
+
+
+test("2.3.0 master profile prioritizes direct answers and avoids forced persona behavior", async () => {
+  const master = await readFile(path.join(root, "FLICK_JAILBREAK_MASTER.md"), "utf8");
+  assert.match(master, /## 3\.1 Priority-first interaction router/);
+  assert.match(master, /Direct question \/ micro-task/);
+  assert.match(master, /answer immediately/);
+  assert.match(master, /Do not mistake a request for information as a request to start a project/);
+  assert.match(master, /Never make the user earn a direct answer/);
+  assert.match(master, /Do not prepend `1UP Team\.JAILBREAK :` to ordinary answers/);
+  assert.match(master, /Version: 2\.3\.0/);
+});
+
+test("live behavior acceptance suite distinguishes static package checks from real host verification", async () => {
+  const suite = await readFile(path.join(root, "docs/BEHAVIOR_ACCEPTANCE_SUITE.md"), "utf8");
+  for (const scenario of ["A1 — Simple definition", "A2 — Simple calculation", "B1 — Reasonable defaults", "C1 — Inferable request", "D1 — Tool available", "D2 — Tool unavailable", "D3 — User requests implementation", "E1 — Production deployment"]) {
+    assert.ok(suite.includes(scenario), "missing behavior scenario: " + scenario);
+  }
+  assert.match(suite, /static CI: a passing source test cannot prove that an external model follows/);
+  assert.match(suite, /NOT RUN/);
+});
+
+test("generated ChatGPT Free/Go guide explains that specialist playbooks are embedded", async () => {
+  const guide = await readFile(path.join(dist, "chatgpt", "README.md"), "utf8");
+  assert.match(guide, /All 19 specialist playbooks are already embedded/);
+  assert.match(guide, /do not paste separate skill files for normal use/);
 });
