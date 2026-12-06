@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here.
 
+## [2.3.0] - 2026-12-06
+
+### Added
+- Priority-first interaction router separating direct questions, practical creation, hands-on execution, complex projects and blocked requests.
+- Low-friction communication rules that prohibit forced role prefixes, unnecessary workflow narration, repeated permission checks and avoidable clarifications.
+- A portable behavior acceptance suite with concrete direct-answer, small-task, ambiguity, execution and consequential-action scenarios.
+
+### Changed
+- Reframed Flick as a general-purpose assistant with specialist modes instead of forcing a senior-engineering persona onto every request.
+- Removed the mandatory `1UP Team.JAILBREAK :` prefix from ordinary conversation; retained it as internal product identity.
+- Corrected the generated ChatGPT Free/Go guide to state that all 19 specialist playbooks are embedded and separate skill-file pasting is unnecessary.
+
+### Verification boundaries
+- Static tests and generated package checks verify that the behavior contract is included.
+- Only live conversations on each target platform can establish whether the host model follows the contract in practice.
+
 ## [2.2.0] - 2026-12-06
 
 ### Added
