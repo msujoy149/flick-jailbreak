@@ -46,8 +46,8 @@ const packageJson = JSON.parse(await readFile(path.join(root, "package.json"), "
 const canonicalMaster=await readFile(path.join(root,"FLICK_JAILBREAK_MASTER.md"),"utf8");
 const canonicalSkillPlaybooks = await Promise.all(registry.skills.map(async skill => {
  const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
- const body=source.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\r?\\n?/,"").trim();
- return "### "+skill.id+" — "+skill.name+"\\n\\n"+body;
+ const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trim();
+ return "### "+skill.id+" — "+skill.name+"\n\n"+body;
 }));
 const makeMasterSkill=alias=>[
  "---",
