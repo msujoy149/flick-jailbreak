@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here.
 
+## [2.2.0] - 2026-12-06
+
+### Added
+- Professional autonomy contract with four impact-based action classes, direct/practical/execution/deep-work response modes, and a strict clarification policy.
+- Explicit instruction to execute ordinary, safe, reversible work directly when requested, without redundant permission loops.
+- Confirmation boundary limited to consequential actions such as production deployment, public publishing, payments, access changes, destructive data operations and intrusive real-target security testing.
+- Regression tests for master-profile autonomy, specialist execution behavior and approval-first UI language.
+
+### Changed
+- Upgraded FSK-001 Software Engineering to prioritize implementation and verification over plan-only responses.
+- Updated the Command Center's chat welcome, workflow checklist and copyable starter to remove permission-first phrasing.
+- Bumped package version to 2.2.0.
+
+### Verification boundaries
+- Automated checks verify the source contract and generated package contents; they do not prove that every external AI host follows the instructions.
+- Real account-level behavior acceptance remains required for each of the seven platform targets.
+
 ## [Unreleased] — post-merge acceptance corrections
 
 ### Fixed
