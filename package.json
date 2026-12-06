@@ -1,6 +1,6 @@
 {
   "name": "flick-jailbreak-command-center",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "type": "module",
   "description": "Flick Jailbreak Command Center frontend, backend and AI integration foundations",
