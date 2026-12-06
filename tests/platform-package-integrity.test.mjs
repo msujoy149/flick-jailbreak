@@ -196,12 +196,15 @@ test("every platform includes a universal no-premium conversation starter and al
     const starter = await readFile(path.join(base, "FLICK_JAILBREAK_SESSION_PROMPT.md"), "utf8");
     const guide = await readFile(path.join(base, "START_HERE_FREE_GO_PAID.md"), "utf8");
     assert.match(starter, /no-premium-feature fallback/i);
+    assert.match(starter, /Built-in specialist playbooks — all 19 included/);
+    assert.match(starter, /do not ask the user to paste a skill file/i);
     assert.match(starter, /ordinary chat/i);
     assert.match(starter, /does not require uploading a Skill/i);
     assert.match(starter, /@jailbreak/);
     assert.match(starter, /@flickjailbreak/);
     assert.match(guide, /Universal mode/);
     assert.match(guide, /no native Skills, Projects, Gems/i);
+    assert.match(guide, /already embeds all 19 specialist playbooks/i);
     const portableDir = platform === "gemini" ? "portable-skills" : "skills";
     const skills = (await readdir(path.join(base, portableDir))).filter(name => name.endsWith(".md"));
     assert.equal(skills.length, registry.skills.length + (platform === "claude" ? 2 : 0), platform + " portable Markdown skill count");
@@ -209,6 +212,7 @@ test("every platform includes a universal no-premium conversation starter and al
       const file = await readFile(path.join(base, portableDir, slug(skill) + ".md"), "utf8");
       const source = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
       assert.ok(file.includes(stripFrontmatter(source)), platform + " portable skill content mismatch: " + skill.id);
+      assert.ok(starter.includes(stripFrontmatter(source)), platform + " universal starter omits built-in playbook: " + skill.id);
     }
   }
 });
@@ -261,4 +265,13 @@ test("Command Center copyable starter and UI no longer teach approval-first exec
   assert.match(main, /execute routine authorized work directly/);
   assert.match(main, /confirm only consequential actions/);
   assert.doesNotMatch(main, /request permissions/);
+});
+
+test("README and platform overview use rendered Markdown line breaks and explain automatic specialist routing", async () => {
+  const readme = await readFile(path.join(root, "README.md"), "utf8");
+  const platformOverview = await readFile(path.join(root, "platforms/README.md"), "utf8");
+  assert.match(readme, /Flick automatically routes tasks to the relevant specialist playbooks/);
+  assert.match(platformOverview, /Flick automatically selects and applies the relevant specialist playbooks/);
+  assert.doesNotMatch(readme, /\\\\n\\\\nEvery generated platform package/);
+  assert.doesNotMatch(platformOverview, /\\\\n\\\\nAll seven generated platform packages/);
 });
