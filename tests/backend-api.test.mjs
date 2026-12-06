@@ -45,7 +45,7 @@ test("metadata and route catalogue are versioned", async () => {
     const meta = await getJson(base, "/api/v1/meta");
     const routes = await getJson(base, "/api/v1/routes");
     assert.equal(meta.body.data.apiVersion, "v1");
-    assert.equal(meta.body.data.version, "2.2.0");
+    assert.equal(meta.body.data.version, "2.3.0");
     assert.equal(routes.body.data.version, "v1");
     assert.equal(routes.body.meta.count, 20);
   });
