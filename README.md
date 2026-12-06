@@ -51,8 +51,8 @@ Open the matching folder and follow its `README.md`:
 
 | AI | Package directory | Installation approach |
 |---|---|---|
-| ChatGPT | `dist/platforms/chatgpt/` | Free/Go: paste the universal session starter in an ordinary chat and paste specialist Markdown as needed; native Skills/Projects are optional enhancements |
-| Gemini | `dist/platforms/gemini/` | Universal: paste session starter and relevant specialist Markdown in an ordinary chat; native Skills picker is optional |
+| ChatGPT | `dist/platforms/chatgpt/` | Free/Go: paste the complete universal session starter; all 19 specialist playbooks are embedded, and native Skills/Projects are optional enhancements |
+| Gemini | `dist/platforms/gemini/` | Universal: paste the complete session starter with all 19 specialist playbooks embedded; native Skills picker is optional |
 | Claude | `dist/platforms/claude/` | Add the master profile and specialist files to a Claude Project; upload individual skill ZIPs where Skills upload is available |
 | Claude Code | `dist/platforms/claude-code/` | Copy `.claude/skills/` and merge the provided project instructions into `CLAUDE.md` |
 | Codex | `dist/platforms/codex/` | Copy `.agents/skills/` and merge the provided instructions into `AGENTS.md` |
