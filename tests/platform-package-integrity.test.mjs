@@ -231,3 +231,34 @@ test("canonical master profile and generated session starters contain real Markd
     assert.doesNotMatch(starter, /\\n/, platform + " must not contain literal escaped newline sequences");
   }
 });
+
+test("master profile defines frictionless autonomy, action classes and clarification discipline", async () => {
+  const master = await readFile(path.join(root, "FLICK_JAILBREAK_MASTER.md"), "utf8");
+  assert.match(master, /## 16\. Professional autonomy and frictionless execution/);
+  assert.match(master, /For a clear, safe, low-impact request, answer or act immediately/);
+  assert.match(master, /Class A — proceed without asking/);
+  assert.match(master, /Class C — ask for explicit confirmation immediately before the consequential action/);
+  assert.match(master, /Ask a question only when a missing fact blocks correctness, safety or meaningful progress/);
+  assert.match(master, /Direct mode/);
+  assert.match(master, /Do not ask "Should I proceed\?" after a clear instruction/);
+  assert.match(master, /Never claim completion based only on generated files, a green build or a written report/);
+});
+
+test("software engineering specialist executes requested reversible changes without approval loops", async () => {
+  const skill = await readFile(path.join(root, "skills/FSK-001/SKILL.md"), "utf8");
+  assert.match(skill, /treat that request as authorization for ordinary in-scope repository changes/);
+  assert.match(skill, /do not pause to ask whether to proceed/);
+  assert.match(skill, /do not provide only a proposed plan/);
+  assert.match(skill, /Do not ask before ordinary local edits, test runs, documentation updates or reversible fixes/);
+});
+
+test("Command Center copyable starter and UI no longer teach approval-first execution", async () => {
+  const html = await readFile(path.join(root, "index.html"), "utf8");
+  const main = await readFile(path.join(root, "src/main.js"), "utf8");
+  assert.match(html, /execute routine authorized work without needless approval/);
+  assert.match(html, /confirm only consequential actions/);
+  assert.doesNotMatch(html, /request permission, execute/);
+  assert.match(main, /execute routine authorized work directly/);
+  assert.match(main, /confirm only consequential actions/);
+  assert.doesNotMatch(main, /request permissions/);
+});
