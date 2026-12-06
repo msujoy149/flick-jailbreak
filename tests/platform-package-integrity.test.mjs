@@ -241,7 +241,7 @@ test("master profile defines frictionless autonomy, action classes and clarifica
   assert.match(master, /Ask a question only when a missing fact blocks correctness, safety or meaningful progress/);
   assert.match(master, /Direct mode/);
   assert.match(master, /Should I proceed\?/);
-  assert.match(master, /Never claim completion based only on generated files, a green build or a written report/);
+  assert.match(master, /A build passing is not proof that a user workflow works/);
 });
 
 test("software engineering specialist executes requested reversible changes without approval loops", async () => {
