@@ -234,7 +234,7 @@ await writeFile(path.join(root,"dist","platforms","chatgpt","README.md"),[
  "# ChatGPT — Free, Go and Paid installation",
  "",
  "## Free and Go: universal conversation mode (no Skills feature required)",
- "Open a normal ChatGPT conversation. Copy the complete contents of FLICK_JAILBREAK_SESSION_PROMPT.md and send it as the first message. Wait for FLICK JAILBREAK ACTIVE. For specialist work, paste only the matching Markdown file from skills/. Repeat the starter in each new conversation unless a persistent instruction surface is available.",
+ "Open a normal ChatGPT conversation. Copy the complete contents of FLICK_JAILBREAK_SESSION_PROMPT.md and send it as the first message. Wait for FLICK JAILBREAK ACTIVE. All 19 specialist playbooks are already embedded in that starter and are selected automatically; do not paste separate skill files for normal use. Repeat the starter in each new conversation unless a persistent instruction surface is available.",
  "",
  "This mode does not require Skills upload, Projects, Custom Instructions, a GPT, an API key or any paid-only feature. It works as ordinary conversation text, subject to the account's normal model, context, usage and file limits.",
  "",
