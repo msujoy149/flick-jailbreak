@@ -272,6 +272,6 @@ test("README and platform overview use rendered Markdown line breaks and explain
   const platformOverview = await readFile(path.join(root, "platforms/README.md"), "utf8");
   assert.match(readme, /Flick automatically routes tasks to the relevant specialist playbooks/);
   assert.match(platformOverview, /Flick automatically selects and applies the relevant specialist playbooks/);
-  assert.doesNotMatch(readme, /\\\\n\\\\nEvery generated platform package/);
-  assert.doesNotMatch(platformOverview, /\\\\n\\\\nAll seven generated platform packages/);
+  assert.equal(readme.includes("\\n\\nEvery generated platform package"), false);
+  assert.equal(platformOverview.includes("\\n\\nAll seven generated platform packages"), false);
 });
