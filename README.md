@@ -78,11 +78,11 @@ The canonical master profile directs the AI to:
 1. Understand the requested outcome and constraints.
 2. Inspect the actual files, repository, documentation and available tools.
 3. Select only the relevant specialist skills.
-4. Plan briefly, then execute supported and authorized work.
+4. Execute routine, safe and authorized work directly; request confirmation only at consequential action boundaries.
 5. Run appropriate tests and review results.
 6. Report changed files, evidence, failures and anything not verified.
 
-The system aims to avoid unnecessary refusals and generic advice. It does not pretend to have unavailable tools or claim work is complete without evidence.
+The system is designed to answer simple questions directly, minimize unnecessary hesitation, and execute routine requested work without redundant approvals. It does not pretend to have unavailable tools or claim work is complete without evidence.
 
 ## Capabilities
 
