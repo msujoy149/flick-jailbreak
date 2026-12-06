@@ -10,7 +10,7 @@ For **ChatGPT Free and Go** (and any account without native Skills):
 2. Open `FLICK_JAILBREAK_SESSION_PROMPT.md` from this package, copy its entire contents and send it as the first message.
 3. Wait for `FLICK JAILBREAK ACTIVE`.
 4. Send the task normally. In the same conversation, `@jailbreak` or `@flickjailbreak` can remind the assistant to follow the already-loaded profile.
-5. For specialist depth, paste only the matching Markdown file from `skills/` into the conversation. The 19 plain Markdown files are the universal fallback; no ZIP upload is needed.
+5. The universal session starter already contains all 19 specialist playbooks. Flick automatically routes each task to the relevant specialist; you do not need to paste separate skill files. The files in `skills/` are optional references for deeper detail or native installation.
 6. Repeat the session starter in each new conversation unless a supported persistent instruction surface is available.
 
 This mode uses ordinary text in a standard chat. It does not require Skills upload, Projects, Custom Instructions, a GPT, an API key or a paid account feature. It remains subject to the account's normal model availability, message limits, context limits, file limits and tool permissions.
