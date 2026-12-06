@@ -77,7 +77,7 @@ Activation is scoped to the configured conversation, Project, Gem, CLI session o
 The canonical master profile directs the AI to:
 1. Understand the requested outcome and constraints.
 2. Inspect the actual files, repository, documentation and available tools.
-3. Select only the relevant specialist skills.
+3. Automatically route tasks to the relevant embedded specialist playbooks; combine skills when the task crosses domains.
 4. Execute routine, safe and authorized work directly; request confirmation only at consequential action boundaries.
 5. Run appropriate tests and review results.
 6. Report changed files, evidence, failures and anything not verified.
