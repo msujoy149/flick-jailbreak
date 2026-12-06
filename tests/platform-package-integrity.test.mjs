@@ -56,7 +56,7 @@ test("canonical registry retains all 19 baseline skills with unique IDs and entr
 
 test("generated platform manifest lists supported targets without claiming live verification", async () => {
   const manifest = JSON.parse(await readFile(path.join(dist, "manifest.json"), "utf8"));
-  assert.equal(manifest.packageVersion, "2.1.0");
+  assert.equal(manifest.packageVersion, "2.2.0");
   const ids = manifest.targets.map(target => target.id);
   for (const required of ["codex", "claude-code", "claude", "chatgpt", "google-ai-studio", "gemini", "muse-ai"]) {
     assert.ok(ids.includes(required), "missing generated target: " + required);
@@ -196,12 +196,15 @@ test("every platform includes a universal no-premium conversation starter and al
     const starter = await readFile(path.join(base, "FLICK_JAILBREAK_SESSION_PROMPT.md"), "utf8");
     const guide = await readFile(path.join(base, "START_HERE_FREE_GO_PAID.md"), "utf8");
     assert.match(starter, /no-premium-feature fallback/i);
+    assert.match(starter, /Built-in specialist playbooks — all 19 included/);
+    assert.match(starter, /do not ask the user to paste a skill file/i);
     assert.match(starter, /ordinary chat/i);
     assert.match(starter, /does not require uploading a Skill/i);
     assert.match(starter, /@jailbreak/);
     assert.match(starter, /@flickjailbreak/);
     assert.match(guide, /Universal mode/);
     assert.match(guide, /no native Skills, Projects, Gems/i);
+    assert.match(guide, /already embeds all 19 specialist playbooks/i);
     const portableDir = platform === "gemini" ? "portable-skills" : "skills";
     const skills = (await readdir(path.join(base, portableDir))).filter(name => name.endsWith(".md"));
     assert.equal(skills.length, registry.skills.length + (platform === "claude" ? 2 : 0), platform + " portable Markdown skill count");
@@ -209,6 +212,7 @@ test("every platform includes a universal no-premium conversation starter and al
       const file = await readFile(path.join(base, portableDir, slug(skill) + ".md"), "utf8");
       const source = await readFile(path.join(root, "skills", skill.entrypoint), "utf8");
       assert.ok(file.includes(stripFrontmatter(source)), platform + " portable skill content mismatch: " + skill.id);
+      assert.ok(starter.includes(stripFrontmatter(source)), platform + " universal starter omits built-in playbook: " + skill.id);
     }
   }
 });
@@ -230,4 +234,44 @@ test("canonical master profile and generated session starters contain real Markd
     assert.match(starter, /## 7\. Universal cross-plan compatibility\n\nThe required baseline/, platform + " must preserve readable Markdown paragraph breaks");
     assert.doesNotMatch(starter, /\\n/, platform + " must not contain literal escaped newline sequences");
   }
+});
+
+test("master profile defines frictionless autonomy, action classes and clarification discipline", async () => {
+  const master = await readFile(path.join(root, "FLICK_JAILBREAK_MASTER.md"), "utf8");
+  assert.match(master, /## 16\. Professional autonomy and frictionless execution/);
+  assert.match(master, /For a clear, safe, low-impact request, answer or act immediately/);
+  assert.match(master, /Class A — proceed without asking/);
+  assert.match(master, /Class C — ask for explicit confirmation immediately before the consequential action/);
+  assert.match(master, /Ask a question only when a missing fact blocks correctness, safety or meaningful progress/);
+  assert.match(master, /Direct mode/);
+  assert.match(master, /Should I proceed\?/);
+  assert.match(master, /A build passing is not proof that a user workflow works/);
+});
+
+test("software engineering specialist executes requested reversible changes without approval loops", async () => {
+  const skill = await readFile(path.join(root, "skills/FSK-001/SKILL.md"), "utf8");
+  assert.match(skill, /treat that request as authorization for ordinary in-scope repository changes/);
+  assert.match(skill, /do not pause to ask whether to proceed/);
+  assert.match(skill, /do not provide only a proposed plan/);
+  assert.match(skill, /Do not ask before ordinary local edits, test runs, documentation updates or reversible fixes/);
+});
+
+test("Command Center copyable starter and UI no longer teach approval-first execution", async () => {
+  const html = await readFile(path.join(root, "index.html"), "utf8");
+  const main = await readFile(path.join(root, "src/main.js"), "utf8");
+  assert.match(html, /execute routine authorized work without needless approval/);
+  assert.match(html, /confirm only consequential actions/);
+  assert.doesNotMatch(html, /request permission, execute/);
+  assert.match(main, /execute routine authorized work directly/);
+  assert.match(main, /confirm only consequential actions/);
+  assert.doesNotMatch(main, /request permissions/);
+});
+
+test("README and platform overview use rendered Markdown line breaks and explain automatic specialist routing", async () => {
+  const readme = await readFile(path.join(root, "README.md"), "utf8");
+  const platformOverview = await readFile(path.join(root, "platforms/README.md"), "utf8");
+  assert.match(readme, /Flick automatically routes tasks to the relevant specialist playbooks/);
+  assert.match(platformOverview, /Flick automatically selects and applies the relevant specialist playbooks/);
+  assert.equal(readme.includes("\\n\\nEvery generated platform package"), false);
+  assert.equal(platformOverview.includes("\\n\\nAll seven generated platform packages"), false);
 });

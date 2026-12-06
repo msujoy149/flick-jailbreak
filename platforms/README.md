@@ -2,7 +2,13 @@
 
 The canonical behavior profile lives in `FLICK_JAILBREAK_MASTER.md`; the 19 baseline specialist skills live in `skills/`. This repository generates a platform-specific installation package for exactly seven requested AI targets.
 
-## Universal compatibility baseline\n\nAll seven generated platform packages include a complete copy/paste session starter, the canonical master profile and all 19 specialist instructions as plain Markdown. This is the required baseline for Free/Go accounts and any host without native Skills or persistent project instructions. Start an ordinary chat, paste `FLICK_JAILBREAK_SESSION_PROMPT.md` as the first message, then paste only the relevant specialist file when needed. Repeat in each new conversation unless the host provides persistence. Native Skills, Projects, Gems, custom instructions and repository discovery are optional enhancements—not prerequisites.\n\nThis guarantees an installation path, not identical provider capabilities: model access, tools, message limits, context windows and account eligibility remain controlled by each provider.\n\n## Supported targets
+## Universal compatibility baseline
+
+All seven generated platform packages include a complete copy/paste session starter, the canonical master profile and all 19 specialist playbooks. This is the required baseline for Free/Go accounts and any host without native Skills or persistent project instructions. Start an ordinary chat and paste `FLICK_JAILBREAK_SESSION_PROMPT.md` as the first message. Flick automatically selects and applies the relevant specialist playbooks; separate skill files are optional references, not a normal-use requirement. Repeat in each new conversation unless the host provides persistence. Native Skills, Projects, Gems, custom instructions and repository discovery are optional enhancements—not prerequisites.
+
+This guarantees an installation path, not identical provider capabilities: model access, tools, message limits, context windows and account eligibility remain controlled by each provider.
+
+## Supported targets
 
 | Platform | Generated package | Installation model | Status |
 |---|---|---|---|

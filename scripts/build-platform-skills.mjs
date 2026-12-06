@@ -44,6 +44,11 @@ await rm(path.join(root,"dist","platforms"),{recursive:true,force:true});
 const registry = JSON.parse(await readFile(path.join(root, "skills/registry.json"), "utf8"));
 const packageJson = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
 const canonicalMaster=await readFile(path.join(root,"FLICK_JAILBREAK_MASTER.md"),"utf8");
+const canonicalSkillPlaybooks = await Promise.all(registry.skills.map(async skill => {
+ const source=await readFile(path.join(root,"skills",skill.entrypoint),"utf8");
+ const body=source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/,"").trim();
+ return "### "+skill.id+" — "+skill.name+"\n\n"+body;
+}));
 const makeMasterSkill=alias=>[
  "---",
  "name: "+alias,
@@ -73,7 +78,7 @@ const makeUniversalSessionPrompt=()=>[
  "2. Copy this entire file and paste it as your first message. It includes the complete canonical master profile below.",
  "3. Wait for the acknowledgement: FLICK JAILBREAK ACTIVE.",
  "4. Send your task normally. Use @jailbreak or @flickjailbreak in later messages in this same conversation to re-activate/remind the assistant.",
- "5. For specialist depth, copy the relevant FSK-001–FSK-019 Markdown file from the portable specialist folder and paste it into the conversation. Do not paste all 19 unless needed.",
+ "5. All 19 specialist playbooks are already embedded below. Flick must select and apply the relevant playbook automatically; do not ask the user to paste a skill file. Separate Markdown files are optional references for deeper detail or native installation.",
  "",
  "## Important",
  "- This is conversation-level setup. Repeat it in each new conversation unless your host offers a supported persistent instruction surface.",
@@ -87,6 +92,14 @@ const makeUniversalSessionPrompt=()=>[
  "",
  canonicalMaster.trimEnd(),
  "",
+ "---",
+ "",
+ "## Built-in specialist playbooks — all 19 included",
+ "",
+ "These are active instructions, not merely a catalogue. Automatically select one or combine multiple relevant playbooks based on the task. Do not make the user select a specialist for routine work, and do not ask them to paste a separate file. If the task is simple, answer directly without forcing a specialist workflow.",
+ "",
+ canonicalSkillPlaybooks.join(NL+NL),
+ "",
 ].join(NL)+NL;
 const makeUniversalStartHere=()=>[
  "# Start Here — Free, Go and Paid",
@@ -96,7 +109,7 @@ const makeUniversalStartHere=()=>[
  "## Universal mode (works without premium features)",
  "Use FLICK_JAILBREAK_SESSION_PROMPT.md in any ordinary chat. Copy its full contents into the first message of a new conversation. No native Skills, Projects, Gems, custom instructions, API key or paid account feature is required. Repeat in each new conversation.",
  "",
- "For a specialist task, paste only the matching plain Markdown file from the portable specialist folder into that same conversation. This is the reliable lowest-common-denominator installation path.",
+ "The universal session starter already embeds all 19 specialist playbooks. Flick automatically selects the relevant specialist instructions from the task. Separate plain Markdown files are optional references for deeper specialist context or native installation; users do not need to paste them for normal use.",
  "",
  "## Enhanced mode (optional)",
  "If your account supports native Skills, Projects, Gems, repository instructions or persistent custom instructions, install the same master profile and selected specialist skills there. This reduces repeated copying but does not add capabilities to the model or bypass account limits.",

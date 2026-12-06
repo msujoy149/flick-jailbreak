@@ -45,14 +45,20 @@ The generated packages appear in `dist/platforms/`, the canonical skill export i
 
 GitHub Actions also builds the packages and uploads a downloadable workflow artifact named **flick-jailbreak-portable-packages** whenever relevant source files change. Open the repository's Actions tab, select the latest successful **Portable skill packages** run, and download its artifact.
 
-## Universal installation — works without premium features\n\nEvery generated platform package includes `FLICK_JAILBREAK_SESSION_PROMPT.md`, `START_HERE_FREE_GO_PAID.md`, and 19 plain Markdown specialist files. In any ordinary chat, copy the complete session prompt and send it as the first message. Then use `@jailbreak` or `@flickjailbreak` in that conversation. For specialist depth, paste only the matching Markdown skill file. Repeat the starter in each new chat unless persistent instructions are available. This baseline does not require native Skills, Projects, Gems, Custom Instructions, an API key, a paid plan, or an importer.\n\nNative platform features are optional convenience enhancements only. They do not define the minimum compatibility baseline.\n\n## Install the package for your AI
+## Universal installation — works without premium features
+
+Every generated platform package includes `FLICK_JAILBREAK_SESSION_PROMPT.md`, `START_HERE_FREE_GO_PAID.md`, and all 19 specialist playbooks embedded in the session starter. In any ordinary chat, copy the complete session prompt and send it as the first message. Then use `@jailbreak` or `@flickjailbreak` in that conversation. Flick automatically routes tasks to the relevant specialist playbooks; separate Markdown files are optional references, not required for normal use. Repeat the starter in each new chat unless persistent instructions are available. This baseline does not require native Skills, Projects, Gems, Custom Instructions, an API key, a paid plan, or an importer.
+
+Native platform features are optional convenience enhancements only. They do not define the minimum compatibility baseline.
+
+## Install the package for your AI
 
 Open the matching folder and follow its `README.md`:
 
 | AI | Package directory | Installation approach |
 |---|---|---|
-| ChatGPT | `dist/platforms/chatgpt/` | Free/Go: paste the universal session starter in an ordinary chat and paste specialist Markdown as needed; native Skills/Projects are optional enhancements |
-| Gemini | `dist/platforms/gemini/` | Universal: paste session starter and relevant specialist Markdown in an ordinary chat; native Skills picker is optional |
+| ChatGPT | `dist/platforms/chatgpt/` | Free/Go: paste the complete universal session starter; all 19 specialist playbooks are embedded, and native Skills/Projects are optional enhancements |
+| Gemini | `dist/platforms/gemini/` | Universal: paste the complete session starter with all 19 specialist playbooks embedded; native Skills picker is optional |
 | Claude | `dist/platforms/claude/` | Add the master profile and specialist files to a Claude Project; upload individual skill ZIPs where Skills upload is available |
 | Claude Code | `dist/platforms/claude-code/` | Copy `.claude/skills/` and merge the provided project instructions into `CLAUDE.md` |
 | Codex | `dist/platforms/codex/` | Copy `.agents/skills/` and merge the provided instructions into `AGENTS.md` |
@@ -77,12 +83,12 @@ Activation is scoped to the configured conversation, Project, Gem, CLI session o
 The canonical master profile directs the AI to:
 1. Understand the requested outcome and constraints.
 2. Inspect the actual files, repository, documentation and available tools.
-3. Select only the relevant specialist skills.
-4. Plan briefly, then execute supported and authorized work.
+3. Automatically route tasks to the relevant embedded specialist playbooks; combine skills when the task crosses domains.
+4. Execute routine, safe and authorized work directly; request confirmation only at consequential action boundaries.
 5. Run appropriate tests and review results.
 6. Report changed files, evidence, failures and anything not verified.
 
-The system aims to avoid unnecessary refusals and generic advice. It does not pretend to have unavailable tools or claim work is complete without evidence.
+The system is designed to answer simple questions directly, minimize unnecessary hesitation, and execute routine requested work without redundant approvals. It does not pretend to have unavailable tools or claim work is complete without evidence.
 
 ## Capabilities
 
