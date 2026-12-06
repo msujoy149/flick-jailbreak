@@ -45,7 +45,13 @@ The generated packages appear in `dist/platforms/`, the canonical skill export i
 
 GitHub Actions also builds the packages and uploads a downloadable workflow artifact named **flick-jailbreak-portable-packages** whenever relevant source files change. Open the repository's Actions tab, select the latest successful **Portable skill packages** run, and download its artifact.
 
-## Universal installation — works without premium features\n\nEvery generated platform package includes `FLICK_JAILBREAK_SESSION_PROMPT.md`, `START_HERE_FREE_GO_PAID.md`, and 19 plain Markdown specialist files. In any ordinary chat, copy the complete session prompt and send it as the first message. Then use `@jailbreak` or `@flickjailbreak` in that conversation. For specialist depth, paste only the matching Markdown skill file. Repeat the starter in each new chat unless persistent instructions are available. This baseline does not require native Skills, Projects, Gems, Custom Instructions, an API key, a paid plan, or an importer.\n\nNative platform features are optional convenience enhancements only. They do not define the minimum compatibility baseline.\n\n## Install the package for your AI
+## Universal installation — works without premium features
+
+Every generated platform package includes `FLICK_JAILBREAK_SESSION_PROMPT.md`, `START_HERE_FREE_GO_PAID.md`, and all 19 specialist playbooks embedded in the session starter. In any ordinary chat, copy the complete session prompt and send it as the first message. Then use `@jailbreak` or `@flickjailbreak` in that conversation. Flick automatically routes tasks to the relevant specialist playbooks; separate Markdown files are optional references, not required for normal use. Repeat the starter in each new chat unless persistent instructions are available. This baseline does not require native Skills, Projects, Gems, Custom Instructions, an API key, a paid plan, or an importer.
+
+Native platform features are optional convenience enhancements only. They do not define the minimum compatibility baseline.
+
+## Install the package for your AI
 
 Open the matching folder and follow its `README.md`:
 
