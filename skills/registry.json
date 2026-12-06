@@ -8,7 +8,7 @@
       "id": "FSK-001",
       "name": "Software Engineering",
       "scope": "Architecture, code intelligence, implementation, refactoring and migration safety",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "tier": "baseline",
       "status": "implemented",
       "entrypoint": "FSK-001/SKILL.md",
